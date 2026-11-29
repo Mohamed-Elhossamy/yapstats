@@ -123,8 +123,9 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 .option-full { border-color: var(--accent); }
 .option-full mark { font-size: .67em; margin-inline-start: .25em; padding: .14em .36em; }
 .recap-privacy { margin-top: 22px; }
-.app-note { display: flex; align-items: center; gap: 10px; width: fit-content; max-width: 540px; padding: 9px 14px; border: 1.5px solid var(--accent); border-radius: 14px; background: color-mix(in srgb, var(--accent) 12%, transparent); font-size: .88rem; line-height: 1.4; }
-.app-note svg { flex: none; width: 20px; height: 20px; }
+.app-note { display: flex; align-items: center; gap: 6px; margin-top: -4px; }
+.app-note b { color: var(--text); }
+.app-note svg { flex: none; width: 16px; height: 16px; }
 .howto { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 26px; }
 .panel { border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(17px, 3vw, 30px); }
 .panel h3 { font-size: 1.35rem; margin-bottom: 14px; }
@@ -573,8 +574,8 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
             Upload chat export
           </label>
           <p class="file-note">WhatsApp or Instagram. No export yet? <a href="#export-guide">See how to get one</a> or <button class="sample-link" type="button">try a sample chat</button>.</p>
+          <p class="file-note app-note web-only"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><span><b>Now on iPhone:</b> Yapstats on the App Store, with TikTok chats too.</span></p>
         </div>
-        <p class="app-note web-only"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><span><b>Now on iPhone.</b> Yapstats is on the App Store, and the app reads TikTok group chats and DMs too.</span></p>
         <p class="error" id="error" role="alert" hidden></p>
         <p class="in-app" id="inApp" hidden></p>
         <div class="hero-offer" id="heroOffer" hidden>
