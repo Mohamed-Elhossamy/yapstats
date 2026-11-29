@@ -16,7 +16,7 @@ for (const file of ['tiktok-data.json', 'tiktok-direct-messages.txt']) {
   await page.reload(); await page.waitForTimeout(400);
 }
 ok('the website refuses a TikTok file (JSON or TXT) and says so');
-assert.equal(await page.isVisible('.tiktok-guide'), false);
+assert.equal(await page.isVisible('.tiktok-guide.app-only'), false); // the app's TikTok steps; the web panel only points to the app
 assert.doesNotMatch(await page.textContent('.file-note'), /TikTok/); ok('the website does not offer TikTok steps');
 assert.deepEqual(errors, []); ok('no page errors');
 console.log(`${n} checks passed, ${errors.length} page errors`);

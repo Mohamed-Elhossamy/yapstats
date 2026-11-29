@@ -13,11 +13,25 @@ const page = await ctx.newPage(); page.on('pageerror', e => errors.push(String(e
 const site = 'http://127.0.0.1:8788';
 await page.goto(site + '/'); await page.waitForTimeout(700);
 
+// TikTok import is app-only. The website may name TikTok only to point to the iPhone app (and in the disclaimer).
 for (const path of ['/', '/about/', '/privacy/', '/terms/', '/export-whatsapp-chat/', '/export-instagram-messages/']) {
   const sub = await ctx.newPage(); await sub.goto(site + path);
-  assert.doesNotMatch(await sub.evaluate(() => document.body.innerText), /tiktok/i, path); await sub.close();
+  const rest = await sub.evaluate(() => {
+    document.querySelectorAll('.app-note, .tiktok-guide.web-only, .foot p:first-child').forEach(el => el.remove());
+    return document.body.innerText;
+  });
+  assert.doesNotMatch(rest, /tiktok/i, path); await sub.close();
 }
-ok('no page on the website names TikTok');
+ok('the website names TikTok only in the iPhone app note');
+{
+  const sub = await ctx.newPage(); await sub.goto(site + '/');
+  assert.ok(await sub.isVisible('.app-note'), 'app note shows on the website');
+  assert.match(await sub.innerText('.app-note'), /iPhone/);
+  await sub.evaluate(() => document.documentElement.classList.add('is-app'));
+  assert.ok(!(await sub.isVisible('.app-note')), 'app note hidden inside the app');
+  await sub.close();
+}
+ok('the iPhone app note shows on the website and hides in the app');
 
 await page.click('.file-note .sample-link');
 await page.waitForFunction(() => /\d/.test(document.querySelector('.loader-art span:last-child').dataset.count || ''), null, { timeout: 5000 });
