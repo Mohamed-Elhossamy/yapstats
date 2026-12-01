@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-itunes-app" content="app-id=6839611903">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-13pr0XTHE1MaikD0/K8zUoWnXmhxpKL3vxZkN19w3gA='; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LPrgWJVy2Byzc95G4R0JEz3JpTfqdA0EEd/h3/2zNak='; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Turn your WhatsApp chats and Instagram DMs into shareable recap cards. Find your biggest talker, busiest hour and favourite emoji on your own device.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='y' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffe45c'/%3E%3Cstop offset='1' stop-color='%23ffc62a'/%3E%3C/linearGradient%3E%3Cg id='b'%3E%3Crect x='22.5' y='23.5' width='58' height='40' rx='10'/%3E%3Cpath d='M28.5 59.5V79.5L46.5 61.5z'/%3E%3C/g%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23y)'/%3E%3Cuse href='%23b' x='4' y='4' fill='%23c4961e'/%3E%3Cuse href='%23b' fill='%2317171c'/%3E%3Cg fill='%23ffd633'%3E%3Crect x='33.9' y='36.5' width='7.2' height='16' rx='3.6'/%3E%3Crect x='47.9' y='30.5' width='7.2' height='22' rx='3.6'/%3E%3Crect x='61.9' y='38.5' width='7.2' height='14' rx='3.6'/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
@@ -550,6 +550,48 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
   .loading[data-phase="building"] .loader-art span:last-child { animation: none; }
   .sample:focus-visible img, .sample:hover img, .sample[aria-pressed=true] img, .gallery-open:hover img { transform: none; }
+}
+/* Mac app: yellow Yapstats arrows either side of the card (the same buttons VoiceOver uses on iPhone and iPad). */
+.is-app[data-device="Mac"] .viewer { --room: calc(100vw - 172px); --deck-w: min(100%, var(--room), 395px, max(118px, calc((100svh - var(--story-chrome)) * .5625))); --card-w: var(--deck-w); }
+.is-app[data-device="Mac"] .slide .card { width: var(--deck-w); } /* --card-w places the arrows; --deck-w sizes the cards */
+.is-app[data-device="Mac"] .pack--slide { width: min(100% - 4px, var(--room)); }
+.is-app[data-device="Mac"] .story-nav { position: static; }
+.is-app[data-device="Mac"] .viewer[data-offer] { --card-w: min(100% - 4px, var(--room)); } /* the offer slide is wider than a card */
+.is-app[data-device="Mac"] .story-nav .arrow { --side: max(calc((100% - 100vw) / 2 + 8px), calc(50% - var(--card-w) / 2 - 78px)); position: absolute; z-index: 3; top: calc(50% - 46px); left: var(--side); display: grid; place-items: center; width: 58px; height: 58px; min-height: 0; padding: 0; overflow: visible; clip-path: none; border: 0; border-radius: 50%; background: #ffd92e; color: #17171c; box-shadow: 0 4px 0 #b08f00, 0 10px 24px #0000004d; cursor: pointer; transition: translate 120ms var(--ease), box-shadow 120ms var(--ease), opacity 160ms var(--ease); }
+.is-app[data-device="Mac"] .story-nav #next { left: auto; right: var(--side); }
+.is-app[data-device="Mac"] .story-nav .arrow .icon { width: 28px; height: 28px; stroke-width: 2.8; }
+.is-app[data-device="Mac"] .story-nav .arrow:hover { background: #ffe14f; }
+.is-app[data-device="Mac"] .story-nav .arrow:active { translate: 0 3px; box-shadow: 0 1px 0 #b08f00, 0 6px 16px #0000004d; scale: 1; }
+.is-app[data-device="Mac"] .story-nav .arrow:disabled { opacity: 0; pointer-events: none; }
+.is-app[data-device="Mac"] .slide .card { cursor: pointer; }
+@media (min-width: 761px) {
+  .is-app[data-device="Mac"] .viewer { --deck-w: min(100%, var(--room), 600px, max(118px, calc((100svh - var(--story-chrome)) * .5625))); }
+  .is-app[data-device="Mac"] .viewer[data-offer] { --card-w: min(100% - 4px, var(--room), 600px); }
+  .is-app[data-device="Mac"] .pack--slide { width: min(100% - 4px, var(--room), 600px); }
+}
+/* iPad and Mac windows (761px and wider, the site's own desktop breakpoint). iPhones never reach this width:
+   the app is portrait-only on iPhone, so everything above stays exactly as it is there. */
+@media (min-width: 761px) {
+  .is-app #hero { min-height: calc(var(--app-h, 100svh) - 140px); align-content: center; padding-block: 12px; }
+  .is-app .hero h1 { font-size: clamp(3.2rem, 5.6vw, 5.4rem); }
+  .is-app .viewer, .is-app .result-head { width: min(100%, 640px); }
+  .is-app .slide .card { width: min(100%, 600px, max(118px, calc((100svh - var(--story-chrome)) * .5625))); }
+  .is-app .pack--slide { width: min(100% - 4px, 600px); height: min(calc(100svh - var(--story-chrome)), 1040px); }
+  .is-app .story-tools, .is-app .story-nav, .is-app .result-actions { width: min(100%, 480px); }
+  .is-app .loading-inner { width: min(100%, 520px); }
+}
+/* Wide windows: words on the left, samples on the right. The samples fan out past their box, so the box stays narrow. */
+@media (min-width: 761px) and (orientation: landscape) {
+  .is-app #hero { gap: clamp(40px, 6vw, 96px); }
+  .is-app .hero-copy { gap: 16px; }
+  .is-app .fan { width: min(70%, 430px, calc((var(--app-h, 100svh) - 230px) * .8)); margin-inline: auto; }
+}
+/* Tall windows (iPad held upright): the iPhone's one-column home, larger and centred. */
+@media (min-width: 761px) and (orientation: portrait) {
+  .is-app #hero { grid-template-columns: minmax(0, 1fr); width: min(100% - 64px, 600px); gap: 14px; }
+  .is-app .hero-copy { display: contents; }
+  .is-app .hero h1 { font-size: clamp(3.4rem, 8vw, 5rem); }
+  .is-app .fan { width: min(80%, 460px, calc((var(--app-h, 100svh) - 600px) * 1.1)); margin-inline: auto; }
 }
 </style>
 </head>
@@ -1476,6 +1518,9 @@ const PACK_PEOPLE = 40; // personal cards are drawn for the 40 biggest talkers, 
 // Inside the iPhone app the page runs in the app's web view. Apple sells the unlock there, so the web
 // checkout, the unlock link and the tip link are off; the app's native side is reached through toApp().
 const IN_APP = Boolean(globalThis.Capacitor?.isNativePlatform?.());
+// In the app on a Mac the cards move only by clicking (either half of the card, or the arrows) or with the arrow keys:
+// trackpad swipes and mouse drags are switched off there.
+const ON_MAC = IN_APP && document.documentElement.dataset.device === 'Mac';
 const toApp = message => globalThis.webkit?.messageHandlers?.yapstats?.postMessage(message);
 let packOwned = false;
 if (!IN_APP) try { packOwned = localStorage.getItem(PACK_KEY) === UNLOCK_CODE; } catch { /* storage blocked: the unlock lasts for this visit */ }
@@ -2257,6 +2302,11 @@ function settleTo(index, smooth = true, velocity = 0) {
 stripView.addEventListener('scroll', () => {
   layoutDeck();
   if (!stripView.clientWidth || drag || settle) return;
+  if (ON_MAC) { // nothing but a click moves the deck on a Mac: anything else that scrolls it is put back
+    const resting = state.index * stripView.clientWidth;
+    if (state.index >= 0 && Math.abs(stripView.scrollLeft - resting) > 1) stripView.scrollLeft = resting;
+    return;
+  }
   const position = stripView.scrollLeft / stripView.clientWidth;
   const index = Math.round(position);
   if (Math.abs(position - index) < .16) activate(index);
@@ -2269,6 +2319,7 @@ const wheelSwipe = { sum: 0, at: 0, last: 0, level: 0, peak: 0, low: 0, fell: fa
 stripView.addEventListener('wheel', event => {
   if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return; // up and down still scrolls the page
   event.preventDefault();
+  if (ON_MAC) return;
   const swipe = wheelSwipe;
   const now = event.timeStamp; // when the fingers moved: a busy page handles events late, and that must not read as a pause
   const size = Math.abs(event.deltaX) * (event.deltaMode === 1 ? 16 : 1);
@@ -2325,6 +2376,16 @@ $('viewer').addEventListener('keydown', event => {
   if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') moveBy(event.key === 'ArrowLeft' ? -1 : 1);
   else go(event.key === 'Home' ? 0 : lastSlide());
 });
+// In the app on a Mac or an iPad with a keyboard, the arrow keys move the story without first clicking into the cards.
+if (IN_APP) document.addEventListener('keydown', event => {
+  if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(event.target?.tagName) || $('viewer').contains(event.target)) return;
+  if ($('result').hidden || !$('viewer').offsetParent) return;
+  clearTimeout(nudgeTimer);
+  event.preventDefault();
+  moveBy(event.key === 'ArrowLeft' ? -1 : 1);
+});
 let stripWidth = 0;
 new ResizeObserver(() => {
   const width = stripView.clientWidth;
@@ -2346,7 +2407,7 @@ stripView.addEventListener('pointerdown', event => {
     lastX: event.clientX, lastAt: now, velocity: 0, target: event.target, moved: false };
 });
 stripView.addEventListener('pointermove', event => {
-  if (!drag || event.pointerId !== drag.id) return;
+  if (!drag || event.pointerId !== drag.id || ON_MAC) return;
   if (event.pointerType === 'mouse' && !event.buttons) {
     finishDrag(event);
     return;
@@ -2404,8 +2465,9 @@ function finishDrag(event) {
     (target === stripView.children[state.index] || target === stripView.children[state.index]?.firstElementChild) &&
     Math.hypot(delta, event.clientY - startY) < 8 && performance.now() - startedAt < 450) {
     // Story layout: the left third goes back, the rest goes on, because forward is the tap people make most.
-    const rect = stripView.getBoundingClientRect();
-    moveBy(event.clientX < rect.left + rect.width / 3 ? -1 : 1);
+    // On a Mac a click on the card's left half goes back and on its right half goes on.
+    const rect = ON_MAC ? target.closest('.slide').querySelector('.card').getBoundingClientRect() : stripView.getBoundingClientRect();
+    moveBy(event.clientX < rect.left + rect.width / (ON_MAC ? 2 : 3) ? -1 : 1);
   }
   stripView.classList.remove('dragging');
   if (edgeCard) {
@@ -2816,7 +2878,7 @@ function fillPackOffer(container, { locked, people, rankings }) {
     buy.tabIndex = 0;
     buy.addEventListener('click', () => askApp('buy'));
     buy.append(`Unlock full recap · ${PACK_PRICE}`);
-    container.querySelector('.pack-note').textContent = 'One-off purchase through Apple. No subscription. Your chat stays on this iPhone.';
+    container.querySelector('.pack-note').textContent = `One-off purchase through Apple. No subscription. Your chat stays on this ${document.documentElement.dataset.device || 'iPhone'}.`;
     const restore = Object.assign(document.createElement('button'), { type: 'button', className: 'restore', textContent: 'Restore purchase' });
     restore.addEventListener('click', () => askApp('restore'));
     container.querySelector('.pack-copy').append(restore);
