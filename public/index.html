@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QOUaA1kA7NrCsKOXkEmwNC25Cn1fY7/6HpjRWWvqo10='; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xtx81MBEq+pWsqIFrSanj+FtZQVMnm4iyiXOZRCROkQ='; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Turn your WhatsApp chats and Instagram DMs into shareable recap cards. Find your biggest talker, busiest hour and favourite emoji on your own device.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ffd92e'/%3E%3Cpath d='M16 20h32v22H28l-8 7v-7h-4z' fill='none' stroke='%2317171c' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M24 33v-4m8 6v-8m8 6v-4' stroke='%2317171c' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" type="image/svg+xml">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='y' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffe45c'/%3E%3Cstop offset='1' stop-color='%23ffc62a'/%3E%3C/linearGradient%3E%3Cg id='b'%3E%3Crect x='22.5' y='23.5' width='58' height='40' rx='10'/%3E%3Cpath d='M28.5 59.5V79.5L46.5 61.5z'/%3E%3C/g%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23y)'/%3E%3Cuse href='%23b' x='4' y='4' fill='%23c4961e'/%3E%3Cuse href='%23b' fill='%2317171c'/%3E%3Cg fill='%23ffd633'%3E%3Crect x='33.9' y='36.5' width='7.2' height='16' rx='3.6'/%3E%3Crect x='47.9' y='30.5' width='7.2' height='22' rx='3.6'/%3E%3Crect x='61.9' y='38.5' width='7.2' height='14' rx='3.6'/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
 <meta property="og:title" content="Yapstats: who really runs the group chat?">
 <meta property="og:description" content="Turn a WhatsApp or Instagram chat export into recap cards for your group. Start free. Your chat stays on your device.">
 <meta property="og:image" content="https://yapstats.tech/og.png">
@@ -67,7 +67,8 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 .icon { width: 1.2em; height: 1.2em; flex: none; vertical-align: middle; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .top { min-height: 66px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line); }
 .brand { display: inline-flex; align-items: center; gap: 8px; font-size: 1.23rem; font-weight: 850; letter-spacing: -.055em; text-decoration: none; }
-.brand-icon { display: grid; place-items: center; width: 30px; aspect-ratio: 1; border-radius: 8px; background: var(--accent); color: var(--on-accent); }
+.brand-icon { display: block; flex: none; width: 32px; aspect-ratio: 1; }
+.logo { display: block; width: 100%; height: 100%; }
 .top-link { padding-block: 11px; font-size: .88rem; font-weight: 700; text-underline-offset: .22em; color: var(--muted); }
 .top-link:hover { color: var(--text); }
 .hero { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr); align-items: center; gap: clamp(24px, 4vw, 64px); padding-block: clamp(42px, 6vw, 90px) clamp(48px, 7vw, 104px); }
@@ -358,8 +359,7 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 /* Startup: the logo lands, its three bars become the three cards, and the cards are where the home screen's samples wait. About 1.3s, once per launch. */
 .is-app .intro { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: var(--ink); pointer-events: none; animation: intro-out 360ms 1300ms var(--ease) forwards; }
 .intro > * { grid-area: 1 / 1; }
-.intro-logo { z-index: 2; display: grid; place-items: center; width: 104px; aspect-ratio: 1; border-radius: 28px; background: var(--accent); color: var(--on-accent); animation: intro-logo 1300ms var(--ease) both; }
-.intro-logo .icon { width: 62px; height: 62px; stroke-width: 2.1; }
+.intro-logo { z-index: 2; display: block; width: 110px; aspect-ratio: 1; animation: intro-logo 1300ms var(--ease) both; }
 .intro i { width: 96px; aspect-ratio: 9 / 16; border-radius: 15px; box-shadow: 5px 6px 0 #000a; animation: intro-card 820ms 470ms cubic-bezier(.34,1.4,.64,1) both; }
 .intro i:nth-of-type(1) { --x: -84px; --r: -16deg; background: #ffd92e; }
 .intro i:nth-of-type(2) { --x: 0px; --r: -3deg; z-index: 1; background: #ff9ec7; animation-delay: 530ms; }
@@ -552,12 +552,12 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 </style>
 </head>
 <body>
-<div class="app-only intro" id="intro" aria-hidden="true"><span class="intro-logo"><svg class="icon" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-4 4v-4H4zM8 10v2m4-3v4m4-3v2"/></svg></span><i data-count="4,179"></i><i></i><i></i><b>Yapstats</b></div>
+<div class="app-only intro" id="intro" aria-hidden="true"><span class="intro-logo"><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 107 107"><defs><linearGradient id="yiy" x2="0" y2="1"><stop offset="0" stop-color="#ffe45c"/><stop offset="1" stop-color="#ffc62a"/></linearGradient><g id="yib"><rect x="22.5" y="23.5" width="58" height="40" rx="10"/><path d="M28.5 59.5V79.5L46.5 61.5z"/></g></defs><rect x="7" y="7" width="100" height="100" rx="24" fill="#17171c"/><rect width="100" height="100" rx="24" fill="url(#yiy)"/><use href="#yib" x="4" y="4" fill="#c4961e"/><use href="#yib" fill="#17171c"/><g fill="#ffd633"><rect x="33.9" y="36.5" width="7.2" height="16" rx="3.6"/><rect x="47.9" y="30.5" width="7.2" height="22" rx="3.6"/><rect x="61.9" y="38.5" width="7.2" height="14" rx="3.6"/></g></svg></span><i data-count="4,179"></i><i></i><i></i><b>Yapstats</b></div>
 <p class="app-only toast" id="toast" role="status" hidden></p>
 <header class="wrap top" id="top">
   <a class="top-link" id="exportLink" href="#export-guide">How to export</a>
   <a class="brand" id="brand" href="./" aria-label="Yapstats home">
-    <span class="brand-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-4 4v-4H4zM8 10v2m4-3v4m4-3v2"/></svg></span>Yapstats
+    <span class="brand-icon" aria-hidden="true"><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 107 107"><defs><linearGradient id="yhy" x2="0" y2="1"><stop offset="0" stop-color="#ffe45c"/><stop offset="1" stop-color="#ffc62a"/></linearGradient><g id="yhb"><rect x="22.5" y="23.5" width="58" height="40" rx="10"/><path d="M28.5 59.5V79.5L46.5 61.5z"/></g></defs><rect x="7" y="7" width="100" height="100" rx="24" fill="#17171c"/><rect width="100" height="100" rx="24" fill="url(#yhy)"/><use href="#yhb" x="4" y="4" fill="#c4961e"/><use href="#yhb" fill="#17171c"/><g fill="#ffd633"><rect x="33.9" y="36.5" width="7.2" height="16" rx="3.6"/><rect x="47.9" y="30.5" width="7.2" height="22" rx="3.6"/><rect x="61.9" y="38.5" width="7.2" height="14" rx="3.6"/></g></svg></span>Yapstats
   </a>
 </header>
 <main>
@@ -1484,6 +1484,22 @@ function stroke(c, points, color, width = 10) {
   c.stroke();
 }
 
+// The Yapstats logo: yellow rounded square with a dark offset shadow, dark speech bubble with a gold shadow and three bars.
+function logoMark(c, x, y, size) {
+  const s = size / 100;
+  const at = (dx, dy, w, h, r, color) => box(c, x + dx * s, y + dy * s, w * s, h * s, r * s, color);
+  at(7, 7, 100, 100, 24, INK);
+  const fill = c.createLinearGradient(0, y, 0, y + size);
+  fill.addColorStop(0, '#ffe45c');
+  fill.addColorStop(1, '#ffc62a');
+  at(0, 0, 100, 100, 24, fill);
+  for (const [d, color] of [[4, '#c4961e'], [0, INK]]) {
+    at(22.5 + d, 23.5 + d, 58, 40, 10, color);
+    polygon(c, [[28.5, 59.5], [28.5, 79.5], [46.5, 61.5]].map(([px, py]) => [x + (px + d) * s, y + (py + d) * s]), color);
+  }
+  for (const [left, top, height] of [[33.9, 36.5, 16], [47.9, 30.5, 22], [61.9, 38.5, 14]]) at(left, top, 7.2, height, 3.6, '#ffd633');
+}
+
 function chatMark(c, x, y, scale, color) {
   const points = [[0, 0], [91, 0], [91, 58], [33, 58], [13, 77], [13, 58], [0, 58], [0, 0]];
   stroke(c, points.map(([dx, dy]) => [x + dx * scale, y + dy * scale]), color, 6 * scale);
@@ -1514,10 +1530,7 @@ function frame(c, card, meta, index, total) {
   c.fillStyle = background;
   c.fillRect(0, 0, W, H);
   c.textBaseline = 'alphabetic';
-  box(c, PAD, 73, 65, 65, 16, YELLOW);
-  for (const [offset, height] of [[14, 17], [27, 32], [40, 22]]) {
-    box(c, PAD + offset, 105 - height / 2, 8, height, 4, INK);
-  }
+  logoMark(c, PAD, 73, 65);
   text(c, SITE_URL, PAD + 86, 121, { size: 43, weight: 800, color: foreground });
   if (index != null) text(c, `${index + 1} / ${total}`, W - PAD, 121, { size: 43, align: 'right', color: muted });
   line(c, PAD, 177, INNER, divider);
