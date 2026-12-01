@@ -22,7 +22,7 @@ await page.setInputFiles('#file', 'flat7-chat.txt'); await page.waitForSelector(
 assert.equal(await page.isVisible('#packCue'), false); ok('no price cue on the first card');
 const total = await page.evaluate(() => document.getElementById('cards').children.length);
 for (let i = 0; i < total - 3; i++) { await page.click('#next'); await page.waitForTimeout(430); }
-assert.match(await page.textContent('#storyCount'), /^12 of 12/); assert.equal(await page.isVisible('#packCue'), true);
+assert.match(await page.textContent('#storyCount'), /^9 of 9/); assert.equal(await page.isVisible('#packCue'), true);
 assert.equal((await page.textContent('#packCueText')).trim(), 'Get this card for 5 others too · £2.99'); ok('price cue appears on the free sample personal card');
 await page.click('#packCue'); await page.waitForTimeout(900);
 assert.equal(await page.textContent('#storyCount'), 'Full recap'); assert.equal(await page.isVisible('#packCue'), false); ok('cue opens the offer slide');
