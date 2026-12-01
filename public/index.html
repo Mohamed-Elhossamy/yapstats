@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-itunes-app" content="app-id=6839611903">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xtx81MBEq+pWsqIFrSanj+FtZQVMnm4iyiXOZRCROkQ='; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XKIWgoi9R0479l8vK2qG1YR1leoFZbHLHU8ne0o0MtQ='; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Turn your WhatsApp chats and Instagram DMs into shareable recap cards. Find your biggest talker, busiest hour and favourite emoji on your own device.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='y' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffe45c'/%3E%3Cstop offset='1' stop-color='%23ffc62a'/%3E%3C/linearGradient%3E%3Cg id='b'%3E%3Crect x='22.5' y='23.5' width='58' height='40' rx='10'/%3E%3Cpath d='M28.5 59.5V79.5L46.5 61.5z'/%3E%3C/g%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23y)'/%3E%3Cuse href='%23b' x='4' y='4' fill='%23c4961e'/%3E%3Cuse href='%23b' fill='%2317171c'/%3E%3Cg fill='%23ffd633'%3E%3Crect x='33.9' y='36.5' width='7.2' height='16' rx='3.6'/%3E%3Crect x='47.9' y='30.5' width='7.2' height='22' rx='3.6'/%3E%3Crect x='61.9' y='38.5' width='7.2' height='14' rx='3.6'/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
@@ -600,11 +600,11 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
       <div class="recap-options">
         <article class="recap-option">
           <h3>Free recap</h3>
-          <p>The group’s highlights, top talkers, favourite emojis and awards. Save and share every card in your free recap.</p>
+          <p>The group’s highlights, top talkers, favourite emojis, awards and “Most likely to…”. Save and share every card in your free recap.</p>
         </article>
         <article class="recap-option option-full" id="fullOption" hidden>
           <h3>Full recap <mark class="offer-price">£2.99</mark></h3>
-          <p>Get individual cards with personal stats and awards, plus bonus rankings like Slowest Replier and Longest Monologue.</p>
+          <p>Get individual cards with personal stats and awards, plus bonus rankings like Power Duo, Slowest Replier and Longest Monologue.</p>
           <a class="checkout-link" target="_blank" rel="noopener noreferrer">Get full recap <span aria-hidden="true">↗</span></a>
         </article>
       </div>
@@ -800,6 +800,8 @@ const EMOJI = /[\u{1F1E6}-\u{1F1FF}]{2}|\p{Extended_Pictographic}(?:️|[\u{1F3F
 const SKIN = /[\u{1F3FB}-\u{1F3FF}]/gu;
 const WORD = /\p{L}+(?:['’]\p{L}+)*/gu;
 const LAUGH = /\b(?:a?(?:ha){2,}h?|lo+l|lmf?a+o+)\b|[😂🤣]/iu;
+const PLAN = /\b(?:plans?|book(?:ed|ing)?|tickets?|reservations?|what time|tomorrow|tonight|this weekend|(?:mon|tues|wednes|thurs|fri|satur|sun)day|\d{1,2}(?::\d\d)?\s?(?:am|pm))\b/i;
+const NAH = /\b(?:na+h+|nope|hate|worst|mid|cringe|boring)\b/i;
 // Grammar and filler words left out of "Most-used words". English only: add other languages if non-UK chats matter.
 const STOP = new Set((
   // articles, determiners and quantifiers
@@ -1235,20 +1237,26 @@ function computeStats(all, year, localTime = false) {
   const person = a => {
     let p = people.get(a);
     if (!p) people.set(a, p = { a, n: 0, text: 0, media: 0, deleted: 0, night: 0, early: 0, weekend: 0, starts: 0, quietGap: 0, replies: [], runs: 0, maxRun: 0,
-      emojis: 0, emoji: new Map(), words: 0, q: 0, caps: 0, links: 0, laughs: 0, hours: Array(24).fill(0), wd: Array(7).fill(0) });
+      emojis: 0, emoji: new Map(), words: 0, q: 0, caps: 0, links: 0, laughs: 0, laughedAt: 0, plans: 0, nah: 0, hanging: 0, days: new Set(),
+      hours: Array(24).fill(0), wd: Array(7).fill(0) });
     return p;
   };
-  let run = 0, last = null, previousTime = null, longestRun = 0;
+  let run = 0, last = null, previousTime = null, longestRun = 0, previousLaugh = false;
+  const pairs = new Map();
   const endRun = () => { if (run > 1) { last.runs++; last.maxRun = Math.max(last.maxRun, run); } };
   for (const m of msgs) {
     const clock = chatClock(m.t, localTime);
     const p = person(m.a), hour = Math.floor(clock / 36e5) % 24, day = Math.floor(clock / 864e5), wd = (day + 4) % 7; // 1 Jan 1970 was a Thursday
-    p.n++; p[m.type]++; p.hours[hour]++; p.wd[wd]++; hours[hour]++; bump(days, day);
+    p.n++; p[m.type]++; p.hours[hour]++; p.wd[wd]++; hours[hour]++; bump(days, day); p.days.add(day);
+    const before = last, beforeLaugh = previousLaugh;
+    previousLaugh = false;
     if (hour < 5) p.night++; else if (hour < 8) p.early++;
     if (wd === 0 || wd === 6) p.weekend++;
     const gap = previousTime === null ? GAP : m.t - previousTime;
     const starts = gap >= GAP;
     if (starts) p.starts++;
+    if (starts && before) before.hanging++; // the chat then went quiet for 6+ hours
+    if (!starts && before && before !== p) bump(pairs, [before.a, p.a].sort().join('\u0000'));
     if (starts && previousTime !== null) p.quietGap = Math.max(p.quietGap, gap);
     if (!starts && gap >= 0 && last !== p) p.replies.push(gap);
     if (!starts && last === p) run++; else { endRun(); run = 1; last = p; }
@@ -1271,7 +1279,14 @@ function computeStats(all, year, localTime = false) {
     if (plain.includes('?')) p.q++;
     const letters = plain.replace(/[^\p{L}]/gu, '');
     if (letters.length > 3 && letters === letters.toUpperCase() && letters !== letters.toLowerCase()) p.caps++;
-    if (LAUGH.test(plain)) p.laughs++;
+    if (LAUGH.test(plain)) {
+      p.laughs++;
+      previousLaugh = true;
+      // A laugh within 10 minutes answers the message before it, unless that was a laugh too.
+      if (before && before !== p && !starts && gap <= 6e5 && !beforeLaugh) before.laughedAt++;
+    }
+    if (PLAN.test(plain)) p.plans++;
+    if (NAH.test(plain)) p.nah++;
   }
   endRun();
   const members = [...people.values()].sort((x, y) => y.n - x.n || (x.a < y.a ? -1 : 1));
@@ -1280,7 +1295,10 @@ function computeStats(all, year, localTime = false) {
     const middle = Math.floor(r.length / 2);
     p.med = r.length < MIN_REPLIES ? null : r.length % 2 ? r[middle] : (r[middle - 1] + r[middle]) / 2;
     p.replies = r.length;
+    p.activeDays = p.days.size;
+    delete p.days;
   }
+  const duos = top(pairs, 4).map(([key, n]) => { const [a, b] = key.split('\u0000'); return { a, b, n }; });
   const keys = [...days.keys()].sort((a, b) => a - b);
   let streak = { len: 0 }, from = keys[0], busiest = { n: 0 };
   keys.forEach((k, i) => {
@@ -1289,7 +1307,7 @@ function computeStats(all, year, localTime = false) {
     if (days.get(k) > busiest.n) busiest = { day: k, n: days.get(k) };
   });
   return { total: msgs.length, members, hours, peak: hours.indexOf(Math.max(...hours)), activeDays: keys.length, longestRun, burst: peakBurst(msgs, localTime),
-    first: keys[0], last: keys[keys.length - 1], busiest, streak, emoji: top(emoji, 5), words: top(words, 8) };
+    first: keys[0], last: keys[keys.length - 1], busiest, streak, emoji: top(emoji, 5), words: top(words, 8), duos };
 }
 
 /* ---------- awards ---------- */
@@ -1314,6 +1332,37 @@ const AWARDS = [
   ['Early Bird', p => p.early, p => `${count(p.early, 'message')} between 5am and 8am`],
   ['Weekend Texter', p => p.n >= 20 ? p.weekend / p.n : 0, p => `${Math.round(p.weekend / p.n * 100)}% of their messages at the weekend`, 0.4],
 ];
+
+// "Most likely to…": a joke prediction for each row, always shown with the real number it comes from.
+// Rows go to different people where possible; a row needs its winner to really be top for that number.
+const LIKELY = [
+  ['Reply to this in 2027', p => p.med ?? -1, p => `typical reply: ${dur(p.med)}`, 18e5, S => S.members.filter(p => p.med !== null).length > 1],
+  ['Text through their own wedding', p => p.n, p => `${count(p.n, 'message')}, the most in the chat`, 1],
+  ['Start a debate at 3am', p => p.night, p => `${count(p.night, 'message')} between midnight and 5am`],
+  ['Make the chat laugh', p => p.laughedAt, p => `got a haha, lol or 😂 ${count(p.laughedAt, 'time')}`],
+  ['Plan the whole holiday', p => p.plans, p => `${count(p.plans, 'message')} about plans, days or times`],
+  ['Say “nah”', p => p.nah, p => `${count(p.nah, 'message')} with nah, nope, hate or worst`],
+  ['Leave you hanging', p => p.hanging, p => `${count(p.hanging, 'message')} followed by 6+ hours of quiet`],
+  ['Never leave the chat', p => p.activeDays, p => `in the chat on ${count(p.activeDays, 'day')}`],
+  ['Unsend it', p => p.deleted, p => `${count(p.deleted, 'deleted message')}`, 2],
+  ['Vanish, then act normal', p => p.quietGap, p => `came back after ${p.quietGap % 864e5 ? 'over ' : ''}${count(Math.floor(p.quietGap / 864e5), 'day')} of quiet`, 2 * 864e5],
+  ['Ask “wait, what time?”', p => p.q, p => `${count(p.q, 'message')} with a question mark`],
+];
+
+function mostLikely(S, limit = 5) {
+  const rows = [], times = new Map();
+  for (const most of [1, 2]) { // everyone once first, then at most twice each
+    for (const [title, score, line, min = 3, when] of LIKELY) {
+      if (rows.length >= limit || rows.some(r => r.title === title) || (when && !when(S))) continue;
+      const winner = best(S.members, score, min);
+      if (!winner || (times.get(winner.a) || 0) >= most) continue;
+      times.set(winner.a, (times.get(winner.a) || 0) + 1);
+      rows.push({ title, a: winner.a, line: line(winner) });
+    }
+  }
+  const at = new Map(LIKELY.map(([title], i) => [title, i]));
+  return rows.sort((x, y) => at.get(x.title) - at.get(y.title));
+}
 
 // For people who are not top of anything: something true about them alone, with no ranking claimed.
 function personalAward(p, i) {
@@ -1746,6 +1795,19 @@ function awardsCard(c, rows) {
   });
 }
 
+const LIKELY_THEME = { background: '#ffd92e', foreground: INK, muted: '#5c4a00', divider: '#c7a400' };
+function likelyCard(c, rows) {
+  const height = Math.min(262, Math.floor(1300 / rows.length));
+  const colors = [PAPER, '#ffd6e6', '#d8edff', '#ffdfc2', '#fff0a9'];
+  rows.forEach((row, index) => {
+    const y = 380 + index * height, x = PAD + 40, max = INNER - 80;
+    box(c, PAD, y, INNER, height - 20, 23, colors[index % colors.length]);
+    text(c, row.title, x, y + 70, { max, size: 56, min: 40, weight: 900 });
+    text(c, row.name, x, y + 132, { max, size: 50, min: 38, weight: 800 });
+    text(c, row.line, x, y + 186, { max, size: 38, min: 32, weight: 570, color: MUTED });
+  });
+}
+
 function personalCard(c, p, award, percent, tiles, color) {
   poster(c, 441, color);
   text(c, award.title, LEAD, 522, { max: LEAD_WIDTH, size: 96, min: 50, weight: 900 });
@@ -1911,7 +1973,13 @@ function buildCards(stats, meta, show, pack = 'none') {
     add(title, `${title}. ${rows.map(r => `${r.title}: ${r.name}, ${r.line}.`).join(' ')}`, c => awardsCard(c, rows), AWARD);
   }
 
-  // Full recap: five more rankings, then a personal card each. Before it is bought, the top talker's card is a free sample.
+  const likely = stats.members.length > 2 ? mostLikely(stats) : [];
+  if (likely.length >= 3) {
+    const rows = likely.map(r => ({ title: r.title, name: show(r.a), line: r.line }));
+    add('Most likely to…', `Most likely to… ${rows.map(r => `${r.title}: ${r.name}, ${r.line}.`).join(' ')} Predictions are jokes; the numbers are real.`, c => likelyCard(c, rows), LIKELY_THEME);
+  }
+
+  // Full recap: six more rankings, then a personal card each. Before it is bought, the top talker's card is a free sample.
   if (pack === 'full') {
     const slow = order(stats.members, p => p.med ?? -1, 0);
     if (slow.length > 1) personCard('Slowest replier', slow, p => dur(p.med), () => 'typical reply time', `Median time to answer. At least ${MIN_REPLIES} replies to rank.`, ORANGE, 'reply');
@@ -1919,6 +1987,18 @@ function buildCards(stats, meta, show, pack = 'none') {
     personCard('Biggest laugher', order(stats.members, p => p.laughs, 3), p => fmt(p.laughs), () => 'messages with haha, lol or 😂', '', YELLOW, 'chat');
     personCard('Question asker', order(stats.members, p => p.q, 3), p => fmt(p.q), () => 'messages with a question mark', '', PINK, 'chat');
     personCard('Longest monologue', order(stats.members, p => p.maxRun, 5), p => fmt(p.maxRun), () => 'messages in a row, uninterrupted', '', ORANGE, 'double');
+    const [duo, ...nextDuos] = stats.members.length > 2 ? stats.duos.filter(d => d.n >= 10) : [];
+    if (duo) {
+      const pair = d => `${show(d.a)} & ${show(d.b)}`;
+      add('Power duo', `Power duo. ${pair(duo)}, ${fmt(duo.n)} ${duo.n === 1 ? 'reply' : 'replies'} to each other.${nextDuos.length ? ` Also close: ${nextDuos.map(d => `${pair(d)} ${fmt(d.n)}`).join(', ')}.` : ''} Counted when one answers the other in the same conversation.`, c => {
+        winnerLead(c, pair(duo), fmt(duo.n), 'replies to each other', PINK, 'reply');
+        if (nextDuos.length) {
+          text(c, 'Also close', PAD, 1133, { size: 45, color: MUTED });
+          ranks(c, nextDuos.map((d, i) => [pair(d), fmt(d.n), i + 2]), 1240);
+        }
+        text(c, 'Counted when one answers the other.', PAD, 1674, { size: 41, min: 35, weight: 590, color: MUTED });
+      });
+    }
   }
   const personal = pack === 'full' ? stats.members.slice(0, PACK_PEOPLE) : pack === 'sample' ? stats.members.slice(0, 1) : [];
   personal.forEach((p, i) => {

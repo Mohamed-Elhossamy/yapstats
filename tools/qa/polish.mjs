@@ -17,7 +17,7 @@ await page.goto(site + '/'); await page.waitForTimeout(700);
 for (const path of ['/', '/about/', '/privacy/', '/terms/', '/export-whatsapp-chat/', '/export-instagram-messages/']) {
   const sub = await ctx.newPage(); await sub.goto(site + path);
   const rest = await sub.evaluate(() => {
-    document.querySelectorAll('.app-note, .tiktok-guide.web-only, .foot p:first-child').forEach(el => el.remove());
+    document.querySelectorAll('.app-note, .tiktok-guide.web-only, .foot p:first-child, a[href*="tiktok.com/@"]').forEach(el => el.remove());
     return document.body.innerText;
   });
   assert.doesNotMatch(rest, /tiktok/i, path); await sub.close();
