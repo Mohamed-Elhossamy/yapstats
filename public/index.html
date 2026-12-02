@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-itunes-app" content="app-id=6839611903">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LPrgWJVy2Byzc95G4R0JEz3JpTfqdA0EEd/h3/2zNak='; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-P2ect1WzDL+phx/fscae9dif4tKEOpo/Hm2E5NJb+ZE='; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Turn your WhatsApp chats and Instagram DMs into shareable recap cards. Find your biggest talker, busiest hour and favourite emoji on your own device.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='y' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffe45c'/%3E%3Cstop offset='1' stop-color='%23ffc62a'/%3E%3C/linearGradient%3E%3Cg id='b'%3E%3Crect x='22.5' y='23.5' width='58' height='40' rx='10'/%3E%3Cpath d='M28.5 59.5V79.5L46.5 61.5z'/%3E%3C/g%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23y)'/%3E%3Cuse href='%23b' x='4' y='4' fill='%23c4961e'/%3E%3Cuse href='%23b' fill='%2317171c'/%3E%3Cg fill='%23ffd633'%3E%3Crect x='33.9' y='36.5' width='7.2' height='16' rx='3.6'/%3E%3Crect x='47.9' y='30.5' width='7.2' height='22' rx='3.6'/%3E%3Crect x='61.9' y='38.5' width='7.2' height='14' rx='3.6'/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
@@ -646,7 +646,7 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
         </article>
         <article class="recap-option option-full" id="fullOption" hidden>
           <h3>Full recap <mark class="offer-price">£2.99</mark></h3>
-          <p>Get individual cards with personal stats and awards, plus “Most likely to…”, Power Duo and bonus rankings like Slowest Replier and Chat Starter.</p>
+          <p>Get individual cards with personal stats and awards, plus “Most likely to…”, Power Duo, Texting Twins, The Squad, Then vs Now, The Receipt and bonus rankings like Slowest Replier and Chat Starter.</p>
           <a class="checkout-link" target="_blank" rel="noopener noreferrer">Get full recap <span aria-hidden="true">↗</span></a>
         </article>
       </div>
@@ -757,7 +757,7 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
         <button class="btn app-only" id="savePhoto" type="button">Save</button>
         <a class="btn" id="saveCard">Save this card</a>
         <button class="btn" id="shareCard" type="button">Share this card</button>
-        <button class="btn story-guess" id="guessTalker" type="button" hidden>Guess the top talker</button>
+        <button class="btn story-guess" id="guessTalker" type="button" hidden>Play the chat quiz</button>
         <button class="btn" id="openGallery" type="button">View all cards</button>
       </div>
       <button class="pack-cue" id="packCue" type="button" hidden>
@@ -780,7 +780,7 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
     <p class="note" id="sendNote" role="status"></p>
     <dialog class="prediction" id="prediction" aria-labelledby="predictionTitle">
       <h3 id="predictionTitle">Who sent the most messages?</h3>
-      <p class="note" id="guessStatus" role="status">Pick a name before you see the leaderboard.</p>
+      <p class="note" id="guessStatus" role="status">Pick before you see it.</p>
       <div id="guessChoices" class="guess-choices"></div>
       <div class="actions">
         <button class="btn primary" id="guessReveal" type="button" hidden>See the result</button>
@@ -888,6 +888,7 @@ class ChatError extends Error {}
 const fmt = n => n.toLocaleString('en-GB');
 const count = (n, word) => `${fmt(n)} ${word}${n === 1 ? '' : 's'}`;
 const hourLabel = h => `${h % 12 || 12}${h % 24 < 12 ? 'am' : 'pm'}`;
+const clockLabel = t => { const d = new Date(t), h = d.getUTCHours(); return `${h % 12 || 12}:${String(d.getUTCMinutes()).padStart(2, '0')}${h < 12 ? 'am' : 'pm'}`; };
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const dayLabel = day => { const d = new Date(day * 864e5); return `${DAYS[d.getUTCDay()].slice(0, 3)} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
 const dur = ms => {
@@ -897,6 +898,7 @@ const dur = ms => {
 const bump = (map, key) => map.set(key, (map.get(key) || 0) + 1);
 const top = (map, n) => [...map].sort((a, b) => b[1] - a[1]).slice(0, n);
 // Highest scorer at or above min. Lists arrive sorted by message count, so ties go to the bigger talker.
+const order = (list, score, min) => list.filter(p => score(p) >= min).sort((a, b) => score(b) - score(a));
 const best = (list, score, min = 1) => list.reduce((b, p) => score(p) >= min && (!b || score(p) > score(b)) ? p : b, null);
 
 /* ---------- parsing ---------- */
@@ -1283,8 +1285,8 @@ function computeStats(all, year, localTime = false) {
       hours: Array(24).fill(0), wd: Array(7).fill(0) });
     return p;
   };
-  let run = 0, last = null, previousTime = null, longestRun = 0, previousLaugh = false;
-  const pairs = new Map();
+  let run = 0, last = null, previousTime = null, longestRun = 0, previousLaugh = false, opener = null, closer = null;
+  const pairs = new Map(), gaps = [];
   const endRun = () => { if (run > 1) { last.runs++; last.maxRun = Math.max(last.maxRun, run); } };
   for (const m of msgs) {
     const clock = chatClock(m.t, localTime);
@@ -1300,7 +1302,9 @@ function computeStats(all, year, localTime = false) {
     if (starts && before) before.hanging++; // the chat then went quiet for 6+ hours
     if (!starts && before && before !== p) bump(pairs, [before.a, p.a].sort().join('\u0000'));
     if (starts && previousTime !== null) p.quietGap = Math.max(p.quietGap, gap);
-    if (!starts && gap >= 0 && last !== p) p.replies.push(gap);
+    if (!starts && gap >= 0 && last !== p) { p.replies.push(gap); gaps.push(gap); }
+    if (!opener || m.t < opener.t) opener = m;
+    if (!closer || m.t >= closer.t) closer = m;
     if (!starts && last === p) run++; else { endRun(); run = 1; last = p; }
     longestRun = Math.max(longestRun, run);
     previousTime = m.t;
@@ -1341,6 +1345,10 @@ function computeStats(all, year, localTime = false) {
     delete p.days;
   }
   const duos = top(pairs, 4).map(([key, n]) => { const [a, b] = key.split('\u0000'); return { a, b, n }; });
+  gaps.sort((a, b) => a - b);
+  const half = Math.floor(gaps.length / 2);
+  const replyMed = gaps.length < MIN_REPLIES ? null : gaps.length % 2 ? gaps[half] : (gaps[half - 1] + gaps[half]) / 2;
+  const moment = m => m && { a: m.a, day: dayLabel(Math.floor(chatClock(m.t, localTime) / 864e5)), time: clockLabel(chatClock(m.t, localTime)) };
   const keys = [...days.keys()].sort((a, b) => a - b);
   let streak = { len: 0 }, from = keys[0], busiest = { n: 0 };
   keys.forEach((k, i) => {
@@ -1348,8 +1356,20 @@ function computeStats(all, year, localTime = false) {
     if (k - from + 1 > streak.len) streak = { len: k - from + 1, from, to: k };
     if (days.get(k) > busiest.n) busiest = { day: k, n: days.get(k) };
   });
+  // Then vs now: the first and last 30 days of the period, only when it spans 90+ days.
+  let thenNow = null;
+  if (keys.length && keys[keys.length - 1] - keys[0] >= 90) {
+    const windows = [{ to: keys[0] + 30 }, { from: keys[keys.length - 1] - 29 }].map(w => ({ ...w, n: 0, by: new Map(), hours: Array(24).fill(0) }));
+    for (const m of msgs) {
+      const clock = chatClock(m.t, localTime), day = Math.floor(clock / 864e5);
+      const w = day < windows[0].to ? windows[0] : day >= windows[1].from ? windows[1] : null;
+      if (w) { w.n++; bump(w.by, m.a); w.hours[Math.floor(clock / 36e5) % 24]++; }
+    }
+    if (windows.every(w => w.n >= 10)) thenNow = windows.map(w => ({ n: w.n, leader: top(w.by, 2), peak: w.hours.indexOf(Math.max(...w.hours)) }));
+  }
   return { total: msgs.length, members, hours, peak: hours.indexOf(Math.max(...hours)), activeDays: keys.length, longestRun, burst: peakBurst(msgs, localTime),
-    first: keys[0], last: keys[keys.length - 1], busiest, streak, emoji: top(emoji, 5), words: top(words, 8), duos };
+    first: keys[0], last: keys[keys.length - 1], busiest, streak, emoji: top(emoji, 5), words: top(words, 8), duos,
+    replyMed, opener: moment(opener), closer: moment(closer), thenNow };
 }
 
 /* ---------- awards ---------- */
@@ -1429,6 +1449,84 @@ function assignAwards(S) {
   if (S.members.length > 2 && !got.has(quiet.a)) got.set(quiet.a, { title: 'Quiet One', line: `${count(quiet.n, 'message')}, the fewest in the chat` });
   S.members.filter(p => !got.has(p.a)).forEach((p, i) => got.set(p.a, personalAward(p, i)));
   return S.members.map(p => ({ a: p.a, ...got.get(p.a) }));
+}
+
+/* ---------- identity cards: status, habitat, twins, quiz ---------- */
+
+// "Chat status": one of six joke relationship statuses for the whole chat. Each comes from one real number,
+// checked in this order, and the card shows that number.
+const STATUSES = ['One-sided', 'Married', 'Long distance', 'It’s complicated', 'Situationship', 'Going steady'];
+function chatStatus(S, show = a => a) {
+  if (S.total < 50 || S.activeDays < 7 || S.members.length < 2) return null;
+  const span = S.last - S.first + 1, daily = S.activeDays / span;
+  const leader = S.members[0], share = leader.n / S.total;
+  const deleted = S.members.reduce((n, p) => n + p.deleted, 0);
+  const days = `${fmt(S.activeDays)} of ${count(span, 'day')}`;
+  if (S.members.length > 2 && share >= .5 && leader.n > S.members[1].n)
+    return { title: 'One-sided', line: `${show(leader.a)} sent ${Math.round(share * 100)}% of the messages`, rule: 'One person sent half or more of all messages.' };
+  if (span >= 14 && daily >= .8) return { title: 'Married', line: `messages on ${days}`, rule: 'Messages on 80% or more of days.' };
+  if (S.replyMed !== null && S.replyMed >= 36e5) return { title: 'Long distance', line: `typical reply: ${dur(S.replyMed)}`, rule: 'The typical reply across the chat takes an hour or more.' };
+  if (deleted >= 5 && deleted / S.total >= .01) return { title: 'It’s complicated', line: count(deleted, 'deleted message'), rule: '1% or more of messages were deleted.' };
+  if (span >= 30 && daily <= .35) return { title: 'Situationship', line: `messages on only ${days}`, rule: 'Messages on 35% or fewer of days.' };
+  return { title: 'Going steady', line: `messages on ${days}`, rule: 'None of the others fit: a steady chat.' };
+}
+
+// "Where your chat lives": a joke place picked from the busiest hour and the weekend share. Both numbers are shown.
+const HABITATS = [ // [first hour, weekday place, weekend place]
+  [0, 'A kebab shop at 3am'], [5, 'The bus stop at 7am'], [9, 'The back row of a 9am lecture', 'The brunch queue'],
+  [12, 'The lunch queue'], [14, 'A meeting that could’ve been an email', 'A beer garden'],
+  [17, 'The bus home', 'The pre-drinks kitchen'], [20, 'The sofa, two episodes in'], [22, 'Under the duvet, brightness on low'],
+];
+function chatHabitat(S) {
+  if (S.total < 30) return null;
+  const weekend = S.members.reduce((n, p) => n + p.weekend, 0) / S.total;
+  const afterMidnight = S.hours.slice(0, 5).reduce((n, h) => n + h, 0) / S.total;
+  const [, weekday, weekendPlace] = HABITATS.filter(([from]) => from <= S.peak).pop();
+  const isWeekend = weekend >= .45 && weekendPlace;
+  return { place: isWeekend ? weekendPlace : weekday, peak: S.peak, weekend: Math.round(weekend * 100), night: Math.round(afterMidnight * 100) };
+}
+
+// "Texting twins": the two people whose messages fall in the most similar hours of the day.
+// Overlap = the share of each one's messages that line up hour by hour (0–100%).
+function textingTwins(S) {
+  const pool = S.members.filter(p => p.n >= 30).slice(0, 12);
+  if (S.members.length < 3 || pool.length < 2) return null;
+  let pick = null;
+  for (let i = 0; i < pool.length; i++) for (let j = i + 1; j < pool.length; j++) {
+    const a = pool[i], b = pool[j];
+    const overlap = a.hours.reduce((sum, n, h) => sum + Math.min(n / a.n, b.hours[h] / b.n), 0);
+    if (!pick || overlap > pick.overlap + 1e-9) pick = { a, b, overlap };
+  }
+  return pick.overlap >= .5 ? { ...pick, percent: Math.floor(pick.overlap * 100) } : null;
+}
+
+// The chat quiz: up to five questions, each only when one person (or emoji) is clearly top.
+// Choices are the answer plus the biggest talkers, in alphabetical order.
+const QUIZ = [
+  ['Who sent the most messages?', p => p.n, p => count(p.n, 'message'), 1],
+  ['Who replies fastest?', p => p.med === null ? -1 : 1e12 - p.med, p => `typical reply: ${dur(p.med)}`, 0],
+  ['Who texts most after midnight?', p => p.night, p => `${count(p.night, 'message')} between midnight and 5am`, 3],
+  ['Who wakes the chat up most?', p => p.starts, p => `started ${count(p.starts, 'conversation')}`, 2],
+  ['Who sends the most emojis?', p => p.emojis, p => count(p.emojis, 'emoji'), 3],
+  ['Who asks the most questions?', p => p.q, p => `${count(p.q, 'message')} with a question mark`, 3],
+];
+function chatQuiz(S, show = a => a, limit = 5) {
+  const front = S.members.slice(0, 4);
+  if (front.length < 3 || new Set(front.map(p => show(p.a))).size < front.length) return [];
+  const questions = [];
+  for (const [question, score, fact, min] of QUIZ) {
+    const ranked = order(S.members, score, min);
+    if (!ranked.length || (ranked[1] && score(ranked[1]) === score(ranked[0]))) continue;
+    const winner = ranked[0];
+    const names = [winner, ...front.filter(p => p !== winner)].slice(0, 4).map(p => show(p.a));
+    if (new Set(names).size < 3) continue;
+    questions.push({ question, answer: show(winner.a), choices: [...new Set(names)].sort((a, b) => a.localeCompare(b)), fact: `${show(winner.a)}: ${fact(winner)}` });
+  }
+  if (S.emoji.length >= 3 && S.emoji[0][1] > S.emoji[1][1]) {
+    const choices = S.emoji.slice(0, 4).map(([e]) => e);
+    questions.push({ question: 'Which emoji did the chat use most?', answer: choices[0], choices: [...choices].sort(), fact: `${choices[0]} appeared ${count(S.emoji[0][1], 'time')}` });
+  }
+  return questions.slice(0, limit);
 }
 
 
@@ -1928,7 +2026,176 @@ function buildHighlights(stats, meta, show) {
   };
 }
 
-const order = (list, score, min) => list.filter(p => score(p) >= min).sort((a, b) => score(b) - score(a));
+
+/* ---------- identity cards ---------- */
+
+// Greedy word wrap for big display lines; returns the y after the last line.
+function wrapped(c, value, x, y, { max = INNER, size = 96, lineHeight = size * 1.08, lines = 3, weight = 900, color = INK } = {}) {
+  font(c, size, weight);
+  const rows = [];
+  for (const word of String(value).split(' ')) {
+    const next = rows.length ? `${rows[rows.length - 1]} ${word}` : word;
+    if (rows.length && c.measureText(next).width <= max) rows[rows.length - 1] = next;
+    else rows.push(word);
+  }
+  if (rows.length > lines) rows.splice(lines - 1, rows.length, rows.slice(lines - 1).join(' '));
+  rows.forEach((row, i) => text(c, row, x, y + i * lineHeight, { max, size, min: Math.round(size * .6), weight, color }));
+  return y + (rows.length - 1) * lineHeight;
+}
+
+function tiles(c, list, y) {
+  const half = (INNER - 24) / 2, colors = ['#fff0a9', '#ffd6e6', '#d8edff', '#ffdfc2'];
+  list.forEach(([label, value, weight = 900], i) => {
+    const x = PAD + (i % 2) * (half + 24), top = y + Math.floor(i / 2) * 254;
+    box(c, x, top, half, 230, 27, colors[i % 4]);
+    text(c, label, x + 30, top + 84, { max: half - 60, size: 44, min: 32 });
+    text(c, value, x + 30, top + 179, { max: half - 60, size: 68, min: 38, weight });
+  });
+}
+
+const STATUS_THEME = { background: '#ffd6e6', foreground: INK, muted: '#7a3a57', divider: '#e3a5c1' };
+function statusCard(c, status) {
+  poster(c, 470, PINK);
+  text(c, 'Relationship status', LEAD, 475, { max: LEAD_WIDTH, size: 46, weight: 760, color: '#6d2246' });
+  text(c, status.title, LEAD, 640, { max: LEAD_WIDTH, size: 150, min: 74, weight: 900 });
+  text(c, status.line, LEAD, 750, { max: LEAD_WIDTH, size: 52, min: 36, weight: 740 });
+  STATUSES.forEach((name, i) => {
+    const y = 950 + i * 112, on = name === status.title;
+    box(c, PAD, y, INNER, 96, 22, on ? INK : PAPER);
+    box(c, PAD + 30, y + 24, 48, 48, 12, on ? YELLOW : '#f1dbe4');
+    if (on) stroke(c, [[PAD + 42, y + 49], [PAD + 52, y + 60], [PAD + 68, y + 36]], INK, 8);
+    text(c, name, PAD + 104, y + 64, { max: INNER - 140, size: 50, weight: on ? 900 : 640, color: on ? PAPER : '#6b5560' });
+  });
+  text(c, status.rule, PAD, 1700, { size: 38, min: 30, weight: 590, color: '#7a3a57' });
+}
+
+function habitatCard(c, h) {
+  const color = h.peak < 5 || h.peak >= 22 ? BLUE : h.peak < 12 ? YELLOW : h.peak < 17 ? ORANGE : PINK;
+  poster(c, 560, color);
+  text(c, 'Your chat lives in', LEAD, 480, { max: LEAD_WIDTH, size: 50, weight: 760 });
+  wrapped(c, h.place, LEAD, 620, { max: LEAD_WIDTH, size: 104, lines: 3 });
+  text(c, 'Picked from', PAD, 1150, { size: 45, color: MUTED });
+  ranks(c, [['Busiest hour', `${hourLabel(h.peak)}–${hourLabel(h.peak + 1)}`], ['At the weekend', `${h.weekend}%`], ['After midnight', `${h.night}%`]], 1258);
+  text(c, 'A joke from when your chat is busiest. The numbers are real.', PAD, 1680, { size: 38, min: 30, weight: 590, color: MUTED });
+}
+
+function twinsCard(c, tw, show) {
+  winnerLead(c, `${show(tw.a.a)} & ${show(tw.b.a)}`, `${tw.percent}%`, 'match in the hours they text', BLUE, 'double');
+  const peak = p => hourLabel(p.hours.indexOf(Math.max(...p.hours)));
+  const fav = p => top(p.emoji, 1)[0]?.[0] || '–';
+  const wpm = p => p.text ? (p.words / p.text).toFixed(1) : '–';
+  text(c, `${show(tw.a.a)} · ${show(tw.b.a)}`, PAD, 1080, { size: 45, color: MUTED });
+  tiles(c, [['Peak hour', `${peak(tw.a)} · ${peak(tw.b)}`], ['Favourite emoji', `${fav(tw.a)} · ${fav(tw.b)}`, 400],
+    ['Words per message', `${wpm(tw.a)} · ${wpm(tw.b)}`], ['Messages', `${fmt(tw.a.n)} · ${fmt(tw.b.n)}`]], 1120);
+  text(c, 'Share of each one’s messages that land in the same hours.', PAD, 1700, { size: 38, min: 30, weight: 590, color: MUTED });
+}
+
+const MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
+const RECEIPT_THEME = { background: '#2b2a30', foreground: PAPER, muted: '#c9c6bd', divider: '#4a4950' };
+function receiptCard(c, rows, total, meta) {
+  const x = PAD + 30, w = INNER - 60, top0 = 360, bottom = 1690;
+  c.fillStyle = '#121215';
+  c.fillRect(x + 14, top0 + 14, w, bottom - top0);
+  const paper = (dx, color) => {
+    c.fillStyle = color;
+    c.beginPath();
+    c.moveTo(x + dx, top0 + dx);
+    c.lineTo(x + w + dx, top0 + dx);
+    for (let i = 0, teeth = 18; i <= teeth; i++) c.lineTo(x + w + dx - i * w / teeth, bottom + dx - (i % 2 ? 0 : 22));
+    c.closePath();
+    c.fill();
+  };
+  paper(0, '#fbf8ef');
+  const mono = (value, px, y, align = 'left', weight = 700, at = align === 'center' ? x + w / 2 : align === 'right' ? x + w - 44 : x + 44) => {
+    c.font = `${weight} ${px}px ${MONO}`;
+    c.fillStyle = INK;
+    c.textAlign = align;
+    let shown = String(value);
+    while (shown.length > 2 && c.measureText(shown).width > w - 88) shown = shown.slice(0, -2) + '…';
+    c.fillText(shown, at, y);
+    c.textAlign = 'left';
+  };
+  const dashes = y => { c.fillStyle = '#9b978c'; for (let i = x + 44; i < x + w - 44; i += 22) c.fillRect(i, y, 12, 3); };
+  mono('YAPSTATS', 64, 450, 'center', 900);
+  mono(meta.group.toUpperCase(), 34, 505, 'center', 600);
+  mono(`PERIOD ${meta.period}`, 30, 548, 'center', 500);
+  dashes(585);
+  rows.forEach(([label, value], i) => {
+    const y = 650 + i * 62;
+    mono(label, 36, y, 'left', 600);
+    mono(value, 36, y, 'right', 800);
+  });
+  const end = 650 + rows.length * 62;
+  dashes(end - 22);
+  mono('TOTAL', 52, end + 52, 'left', 900);
+  mono(`${fmt(total)} MSGS`, 52, end + 52, 'right', 900);
+  dashes(end + 92);
+  c.fillStyle = INK;
+  let bx = x + 120;
+  for (let i = 0; bx < x + w - 120; i++) { const bw = [4, 9, 3, 6, 12, 3][(i * 7 + total) % 6]; c.fillRect(bx, end + 130, bw, 110); bx += bw + 7; }
+  mono('THANK YOU FOR YAPPING', 34, end + 300, 'center', 800);
+}
+
+function thenNowCard(c, tn, show) {
+  const half = (INNER - 30) / 2;
+  tn.forEach((w, i) => {
+    const x = PAD + i * (half + 30), color = i ? PINK : YELLOW;
+    box(c, x + 12, 392, half, 820, 32, INK);
+    box(c, x, 380, half, 820, 32, color);
+    text(c, i ? 'Last 30 days' : 'First 30 days', x + 34, 470, { max: half - 68, size: 46, weight: 820 });
+    text(c, fmt(w.n), x + 34, 640, { max: half - 68, size: 150, min: 64, weight: 900 });
+    text(c, w.n === 1 ? 'message' : 'messages', x + 34, 705, { max: half - 68, size: 44 });
+    line(c, x + 34, 770, half - 68, '#17171c33');
+    text(c, 'Top talker', x + 34, 850, { max: half - 68, size: 40, color: MUTED });
+    text(c, show(w.leader[0][0]), x + 34, 925, { max: half - 68, size: 58, min: 36, weight: 900 });
+    text(c, 'Busiest hour', x + 34, 1035, { max: half - 68, size: 40, color: MUTED });
+    text(c, `${hourLabel(w.peak)}–${hourLabel(w.peak + 1)}`, x + 34, 1110, { max: half - 68, size: 58, min: 36, weight: 900 });
+  });
+  const change = Math.round((tn[1].n / tn[0].n - 1) * 100);
+  text(c, change === 0 ? 'Same pace' : `${change > 0 ? 'Up' : 'Down'} ${Math.abs(change)}%`, PAD, 1420, { size: 130, min: 70, weight: 900 });
+  text(c, 'messages in the last 30 days vs the first 30', PAD, 1500, { size: 46, min: 34, color: MUTED });
+  const same = tn[0].leader[0][0] === tn[1].leader[0][0];
+  text(c, same ? `${show(tn[0].leader[0][0])} held the top spot.` : `New top talker: ${show(tn[1].leader[0][0])}.`, PAD, 1620, { size: 50, min: 34, weight: 820 });
+}
+
+function bookendsCard(c, opener, closer, show) {
+  [[opener, 'Opened the chat', YELLOW, 380], [closer, 'Had the last word', BLUE, 1010]].forEach(([m, label, color, y], i) => {
+    const x = i ? PAD + 90 : PAD, width = INNER - 90;
+    box(c, x + 12, y + 12, width, 500, 40, INK);
+    box(c, x, y, width, 500, 40, color);
+    polygon(c, i ? [[x + width - 90, y + 500], [x + width - 20, y + 590], [x + width - 170, y + 500]] : [[x + 90, y + 500], [x + 20, y + 590], [x + 170, y + 500]], color);
+    text(c, label, x + 52, y + 110, { max: width - 104, size: 48, weight: 780 });
+    text(c, show(m.a), x + 52, y + 270, { max: width - 104, size: 120, min: 58, weight: 900 });
+    text(c, `${m.day} · ${m.time}`, x + 52, y + 400, { max: width - 104, size: 52, min: 34, weight: 720 });
+  });
+  text(c, 'The first and last messages in this recap.', PAD, 1700, { size: 38, min: 30, weight: 590, color: MUTED });
+}
+
+const SQUAD_THEME = { background: '#221b29', foreground: PAPER, muted: '#dbccdf', divider: '#54485a' };
+function squadCard(c, people) {
+  const w = (INNER - 34) / 2, h = 640;
+  people.forEach((p, i) => {
+    const solo = people.length === 3 && i === 2;
+    const x = solo ? PAD + (INNER - w) / 2 : PAD + (i % 2) * (w + 34), y = 372 + Math.floor(i / 2) * (h + 40);
+    const color = [YELLOW, PINK, BLUE, ORANGE][i];
+    box(c, x + 12, y + 12, w, h, 30, '#0d0b10');
+    box(c, x, y, w, h, 30, color);
+    c.save();
+    c.beginPath();
+    if (c.roundRect) c.roundRect(x + 22, y + 22, w - 44, 260, 20); else c.rect(x + 22, y + 22, w - 44, 260);
+    c.clip();
+    box(c, x + 22, y + 22, w - 44, 260, 20, PAPER);
+    for (let s = -260; s < w; s += 46) polygon(c, [[x + s, y + 282], [x + s + 22, y + 282], [x + s + 282, y + 22], [x + s + 260, y + 22]], '#17171c0d');
+    c.restore();
+    box(c, x + 40, y + 42, 120, 58, 29, INK);
+    text(c, `No. ${p.rank}`, x + 100, y + 84, { max: 104, size: 34, weight: 900, color: YELLOW, align: 'center' });
+    text(c, p.name, x + 42, y + 220, { max: w - 84, size: 76, min: 40, weight: 900 });
+    text(c, p.award, x + 34, y + 360, { max: w - 68, size: 46, min: 30, weight: 900 });
+    line(c, x + 34, y + 400, w - 68, '#17171c40');
+    text(c, fmt(p.n), x + 34, y + 520, { max: w - 68, size: 104, min: 50, weight: 900 });
+    text(c, `messages · ${p.percent}%`, x + 34, y + 590, { max: w - 68, size: 38, min: 28, weight: 700 });
+  });
+}
 
 function buildCards(stats, meta, show, pack = 'none') {
   const cards = [];
@@ -1997,6 +2264,9 @@ function buildCards(stats, meta, show, pack = 'none') {
     add('Longest streak', `${stats.streak.len} days in a row with a message, ${from} to ${to}.`, c => streakCard(c, stats.streak.len, from, to));
   }
 
+  const status = chatStatus(stats, show);
+  if (status) add('Chat status', `Chat status: ${status.title}, ${status.line}. ${status.rule} Statuses are jokes; the number is real.`, c => statusCard(c, status), STATUS_THEME);
+
   const given = assignAwards(stats);
   const awards = given.map(a => ({ name: show(a.a), title: a.title, line: a.line }));
   const pages = Math.ceil(awards.length / 6);
@@ -2028,6 +2298,25 @@ function buildCards(stats, meta, show, pack = 'none') {
         text(c, 'Counted when one answers the other.', PAD, 1674, { size: 41, min: 35, weight: 590, color: MUTED });
       });
     }
+    if (stats.members.length > 2) {
+      const squad = stats.members.slice(0, 4).map((p, i) => ({ rank: i + 1, name: show(p.a), n: p.n, percent: share(p.n), award: given.find(a => a.a === p.a).title }));
+      add('The squad', `The squad. ${squad.map(p => `No. ${p.rank} ${p.name}: ${p.award}, ${count(p.n, 'message')}, ${p.percent}% of the chat.`).join(' ')}`, c => squadCard(c, squad), SQUAD_THEME);
+    }
+    const twins = textingTwins(stats);
+    if (twins) {
+      add('Texting twins', `Texting twins: ${show(twins.a.a)} and ${show(twins.b.a)}, a ${twins.percent}% match in the hours they text. Messages ${fmt(twins.a.n)} and ${fmt(twins.b.n)}.`, c => twinsCard(c, twins, show));
+    }
+    const habitat = chatHabitat(stats);
+    if (habitat) {
+      add('Where your chat lives', `Your chat lives in: ${habitat.place}. Busiest hour ${hourLabel(habitat.peak)} to ${hourLabel(habitat.peak + 1)}, ${habitat.weekend}% of messages at the weekend, ${habitat.night}% after midnight. A joke from when the chat is busiest; the numbers are real.`, c => habitatCard(c, habitat));
+    }
+    if (stats.thenNow) {
+      const [then, now] = stats.thenNow;
+      add('Then vs now', `First 30 days: ${count(then.n, 'message')}, top talker ${show(then.leader[0][0])}. Last 30 days: ${count(now.n, 'message')}, top talker ${show(now.leader[0][0])}.`, c => thenNowCard(c, stats.thenNow, show));
+    }
+    if (stats.opener && stats.closer) {
+      add('First & last word', `Opened the chat: ${show(stats.opener.a)}, ${stats.opener.day} at ${stats.opener.time}. Had the last word: ${show(stats.closer.a)}, ${stats.closer.day} at ${stats.closer.time}.`, c => bookendsCard(c, stats.opener, stats.closer, show));
+    }
     if (stats.burst) {
       const burst = stats.burst;
       add('The chat blew up', `Peak ten-minute stretch: ${count(burst.size, 'message')}, starting ${burst.day} at ${burst.time}. ${show(burst.sender)} sent ${count(burst.sent, 'message')} in that stretch.`,
@@ -2045,6 +2334,16 @@ function buildCards(stats, meta, show, pack = 'none') {
     personCard('Biggest laugher', order(stats.members, p => p.laughs, 3), p => fmt(p.laughs), () => 'messages with haha, lol or 😂', '', YELLOW, 'chat');
     personCard('Question asker', order(stats.members, p => p.q, 3), p => fmt(p.q), () => 'messages with a question mark', '', PINK, 'chat');
     personCard('Longest monologue', order(stats.members, p => p.maxRun, 5), p => fmt(p.maxRun), () => 'messages in a row, uninterrupted', '', ORANGE, 'double');
+    const sum = key => stats.members.reduce((n, p) => n + p[key], 0);
+    const bigDays = n => `${fmt(n)} ${n === 1 ? 'DAY' : 'DAYS'}`;
+    const silence = Math.max(0, ...stats.members.map(p => p.quietGap));
+    const receipt = [
+      ['ACTIVE DAYS', fmt(stats.activeDays)], ['PEOPLE', fmt(stats.members.length)], ['EMOJIS', fmt(sum('emojis'))],
+      ['HAHA / LOL / 😂', fmt(sum('laughs'))], ['QUESTIONS', fmt(sum('q'))], ['MEDIA', fmt(sum('media'))], ['LINKS', fmt(sum('links'))],
+      ['DELETED', fmt(sum('deleted'))], ['LONGEST STREAK', bigDays(stats.streak.len)], ['LONGEST QUIET', silence >= 864e5 ? bigDays(Math.floor(silence / 864e5)) : dur(silence).toUpperCase()],
+      ['TOP YAPPER', `${show(stats.members[0].a)} ${fmt(stats.members[0].n)}`.toUpperCase()],
+    ];
+    add('The receipt', `The receipt. ${receipt.map(([k, v]) => `${k.toLowerCase()}: ${v.toLowerCase()}`).join(', ')}. Total ${count(stats.total, 'message')}.`, c => receiptCard(c, receipt, stats.total, meta), RECEIPT_THEME);
   }
   const personal = pack === 'full' ? stats.members.slice(0, PACK_PEOPLE) : pack === 'sample' ? stats.members.slice(0, 1) : [];
   personal.forEach((p, i) => {
@@ -2108,13 +2407,8 @@ function recapFor(chat, year, group, show, mode = packMode()) {
     period: singleYear ? String(year || first) : `${first}–${last}`,
     when: singleYear ? `in ${year || first}` : 'in this export',
   };
-  const frontRunners = stats.members.slice(0, 4).map(person => show(person.a));
-  const canPredict = frontRunners.length >= 3 && stats.members[0].n > stats.members[1].n &&
-    new Set(frontRunners).size === frontRunners.length;
-  const prediction = canPredict ? {
-    answer: frontRunners[0],
-    choices: frontRunners.sort((a, b) => a.localeCompare(b)),
-  } : null;
+  const questions = chatQuiz(stats, show);
+  const prediction = questions.length >= 3 ? { questions } : null;
   const cards = buildCards(stats, meta, show, mode);
   const people = stats.members.slice(0, PACK_PEOPLE).map(person => show(person.a));
   // What buying would add: the full set is the free cards, then the extra rankings, then one personal card each.
@@ -2643,18 +2937,20 @@ function hideGallery(focus = false) {
   }
 }
 
+const quizState = { at: 0, score: 0 };
 function closePrediction() {
   if ($('prediction').open) $('prediction').close();
   $('guessChoices').replaceChildren();
-  $('guessStatus').textContent = 'Pick a name before you see the leaderboard.';
   $('guessReveal').hidden = true;
 }
 
-function openPrediction() {
-  const quiz = state.prediction;
-  if (!quiz || state.index !== 0 || $('prediction').open) return;
-  closePrediction();
-  const choices = quiz.choices.map(name => {
+// The chat quiz: one question at a time, each answered from the real numbers, then a score.
+function askQuestion() {
+  const { questions } = state.prediction, item = questions[quizState.at];
+  $('predictionTitle').textContent = item.question;
+  $('guessStatus').textContent = `Question ${quizState.at + 1} of ${questions.length}. Pick before you see it.`;
+  $('guessReveal').hidden = true;
+  const choices = item.choices.map(name => {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'btn ghost';
@@ -2663,17 +2959,46 @@ function openPrediction() {
       if (choices.some(choice => choice.disabled)) return;
       for (const choice of choices) choice.disabled = true;
       button.classList.add('selected');
-      $('guessStatus').textContent = name === quiz.answer ? 'You called it.' : 'Good guess. See who came first.';
+      const right = name === item.answer;
+      if (right) quizState.score++;
+      $('guessStatus').textContent = `${right ? 'You called it.' : 'Not quite.'} ${item.fact}.`;
       if (!reducedMotion.matches) {
         $('guessStatus').animate([{ opacity: .35, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }],
           { duration: 230, easing: storyEase });
       }
+      const last = quizState.at === questions.length - 1;
+      $('guessReveal').textContent = last ? 'See my score' : 'Next question';
       $('guessReveal').hidden = false;
       $('guessReveal').focus({ preventScroll: true });
     });
     return button;
   });
   $('guessChoices').replaceChildren(...choices);
+}
+
+function quizNext() {
+  const { questions } = state.prediction;
+  if ($('guessReveal').textContent === 'See the cards') {
+    closePrediction();
+    stripView.focus({ preventScroll: true });
+    go(1);
+    return;
+  }
+  quizState.at++;
+  if (quizState.at < questions.length) return askQuestion();
+  const { score } = quizState, total = questions.length;
+  $('predictionTitle').textContent = `You got ${score} of ${total}`;
+  $('guessStatus').textContent = score === total ? 'You know this chat inside out.' : score >= total / 2 ? 'You know this chat pretty well.' : 'Were you even in this chat?';
+  $('guessChoices').replaceChildren();
+  $('guessReveal').textContent = 'See the cards';
+  $('guessReveal').focus({ preventScroll: true });
+}
+
+function openPrediction() {
+  if (!state.prediction || state.index !== 0 || $('prediction').open) return;
+  closePrediction();
+  Object.assign(quizState, { at: 0, score: 0 });
+  askQuestion();
   $('prediction').showModal();
 }
 
@@ -3146,11 +3471,7 @@ $('save').addEventListener('click', save);
 $('shareCard').addEventListener('click', shareCurrentCard);
 $('guessTalker').addEventListener('click', openPrediction);
 $('guessClose').addEventListener('click', closePrediction);
-$('guessReveal').addEventListener('click', () => {
-  closePrediction();
-  stripView.focus({ preventScroll: true });
-  go(1);
-});
+$('guessReveal').addEventListener('click', quizNext);
 $('openGallery').addEventListener('click', showGallery);
 $('packCue').addEventListener('click', () => {
   stripView.focus({ preventScroll: true });
@@ -3330,7 +3651,7 @@ if (IN_APP) {
   // The app sells the unlock through Apple only: the website's checkout, tip and long-guide links are not part of it.
   for (const link of document.querySelectorAll('.checkout-link, .guide-links, #tipLink, .foot-links a[href*="export"]')) link.remove();
   $('openGallery').textContent = 'All cards';
-  $('guessTalker').textContent = 'Guess top talker';
+  $('guessTalker').textContent = 'Chat quiz';
   $('file').labels[0].lastChild.textContent = ' Choose a chat export ';
   document.querySelector('.file-note').textContent = 'WhatsApp, Instagram or TikTok. Never uploaded.';
   document.querySelector('.foot p').textContent = 'Not affiliated with, endorsed by or connected to WhatsApp, Meta or TikTok.';
