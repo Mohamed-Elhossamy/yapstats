@@ -1,3 +1,4 @@
+import { socialFetch, socialCron } from './social.mjs';
 const prefix = '/recap-email/';
 const minute = 60_000;
 const day = 24 * 60 * minute;
@@ -88,9 +89,12 @@ function stub(env, id) {
   return env.DELIVERIES.get(env.DELIVERIES.idFromName(id));
 }
 
+export { SocialPoster } from './social.mjs';
+
 export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
+    if (pathname.startsWith('/s/') || pathname.startsWith('/social/')) return socialFetch(request, env);
     if (!pathname.startsWith(prefix)) return env.ASSETS.fetch(request);
     const route = pathname.slice(prefix.length);
     if (request.method === 'GET' && route === 'available') return json({ enabled: configured(env) });
@@ -130,6 +134,9 @@ export default {
     } catch {
       return json({ error: 'The recap service could not complete that request. Try again shortly.' }, 502);
     }
+  },
+  scheduled(event, env, ctx) {
+    socialCron(env, ctx);
   },
 };
 

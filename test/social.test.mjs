@@ -1,0 +1,162 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { SocialPoster, socialFetch, RAW } from '../social.mjs';
+
+// In-memory Durable Object storage.
+function storage() {
+  const map = new Map();
+  return {
+    map,
+    async get(k) { return structuredClone(map.get(k)); },
+    async put(k, v) { map.set(k, structuredClone(v)); },
+    async delete(k) { map.delete(k); },
+    async list({ prefix }) { return new Map([...map].filter(([k]) => k.startsWith(prefix))); },
+  };
+}
+
+const env = { SITE_ORIGIN: 'https://yapstats.tech', SOCIAL_KEY: 'k'.repeat(24), IG_APP_ID: 'igapp', IG_APP_SECRET: 'igsecret',
+  TIKTOK_CLIENT_KEY: 'ttkey', TIKTOK_CLIENT_SECRET: 'ttsecret' };
+const T0 = Date.parse('2026-12-03T21:00:00Z');
+const queue = { posts: [
+  { id: '2026-12-03-2100', at: '2026-12-03T21:00:00Z', ai: true,
+    ig: { media: ['media/2026-12-03-2100/ig-01.jpg', 'media/2026-12-03-2100/ig-02.jpg'], caption: 'cap' },
+    tt: { media: ['media/2026-12-03-2100/tt-01.jpg', 'media/2026-12-03-2100/tt-02.jpg'], title: 't', description: 'cap' } },
+  { id: '2026-12-04-2100', at: '2026-12-04T21:00:00Z', ai: false,
+    ig: { media: ['media/2026-12-04-2100/ig-01.jpg'], caption: 'single' },
+    tt: { media: ['media/2026-12-04-2100/tt-01.jpg'], title: 't2', description: 'single' } },
+] };
+
+// Fake APIs. `plan` lets a test change behaviour.
+function fakeNet(plan = {}) {
+  const calls = [];
+  let n = 0;
+  globalThis.fetch = async (url, init = {}) => {
+    url = String(url);
+    const body = init.body instanceof URLSearchParams ? Object.fromEntries(init.body) : init.body ? JSON.parse(init.body) : null;
+    calls.push({ url, body });
+    const reply = (data, status = 200) => new Response(JSON.stringify(data), { status });
+    if (url.startsWith(RAW + 'queue.json')) return reply(queue);
+    if (url.includes('/media_publish')) { if (plan.publishThrows) throw new Error('socket hang up'); return reply({ id: 'POSTED' + ++n }); }
+    if (/graph\.instagram\.com\/v26\.0\/C\d+\?/.test(url)) return reply({ status_code: plan.status || 'FINISHED' });
+    if (url.includes('graph.instagram.com/v26.0/IGID/media')) return reply({ id: 'C' + ++n });
+    if (url.includes('/post/publish/content/init/')) {
+      if (plan.ttRefuse) return reply({ error: { code: plan.ttRefuse, message: 'no' } }, 400);
+      return reply({ data: { publish_id: 'P' + ++n }, error: { code: 'ok' } });
+    }
+    if (url.includes('/post/publish/status/fetch/')) return reply({ data: { status: plan.ttStatus || 'SEND_TO_USER_INBOX' }, error: { code: 'ok' } });
+    if (url.includes('/v2/oauth/token/')) return reply({ access_token: 'A2', refresh_token: 'R2', expires_in: 7200, refresh_expires_in: 15552000, open_id: 'O', scope: 'user.info.basic,video.upload' });
+    throw new Error('unexpected ' + url);
+  };
+  return calls;
+}
+
+async function poster(now = T0, connected = true) {
+  const s = storage();
+  const p = new SocialPoster({ storage: s }, env);
+  if (connected) {
+    await s.put('ig', { token: 'IGT', userId: 'IGID', username: 'yapstats', refreshedAt: now, expires: now + 50 * 864e5 });
+    await s.put('tt', { access: 'TTA', accessExp: now + 36e5, refresh: 'R1', refreshExp: now + 100 * 864e5, openId: 'O' });
+  }
+  return { p, s };
+}
+
+test('a due carousel is published once on Instagram and sent once to TikTok drafts', async () => {
+  const calls = fakeNet();
+  const { p, s } = await poster();
+  await p.run(T0 + 60_000);
+  await p.run(T0 + 6 * 60_000);
+  await p.run(T0 + 11 * 60_000);
+  const state = s.map.get('post:2026-12-03-2100');
+  assert.equal(state.ig.stage, 'done');
+  assert.equal(state.tt.stage, 'done');
+  assert.equal(calls.filter(c => c.url.includes('/media_publish')).length, 1);
+  assert.equal(calls.filter(c => c.url.includes('/content/init/')).length, 1);
+  const carousel = calls.find(c => c.body?.media_type === 'CAROUSEL');
+  assert.equal(carousel.body.is_ai_generated, 'true');
+  assert.equal(carousel.body.children.split(',').length, 2);
+  const children = calls.filter(c => c.body?.is_carousel_item);
+  assert.ok(children.every(c => c.body.image_url.startsWith('https://yapstats.tech/s/media/') && !('is_ai_generated' in c.body)));
+  const draft = calls.find(c => c.url.includes('/content/init/')).body;
+  assert.equal(draft.post_mode, 'MEDIA_UPLOAD');
+  assert.equal(draft.is_aigc, true);
+  assert.equal(draft.source_info.photo_images.length, 2);
+  assert.equal(s.map.has('post:2026-12-04-2100'), false); // not due yet
+});
+
+test('posts are not touched before their time', async () => {
+  const calls = fakeNet();
+  const { p } = await poster();
+  await p.run(T0 - 60_000);
+  assert.equal(calls.filter(c => !c.url.startsWith(RAW)).length, 0);
+});
+
+test('a post more than 3 hours late is skipped, not posted', async () => {
+  const calls = fakeNet();
+  const { p, s } = await poster(T0 + 4 * 36e5);
+  await p.run(T0 + 4 * 36e5);
+  assert.equal(s.map.get('post:2026-12-03-2100').ig.stage, 'missed');
+  assert.equal(s.map.get('post:2026-12-03-2100').tt.stage, 'missed');
+  assert.equal(calls.filter(c => c.url.includes('/media')).length, 0);
+});
+
+test('a lost reply to media_publish is never published twice', async () => {
+  fakeNet({ publishThrows: true });
+  const { p, s } = await poster();
+  await p.run(T0 + 60_000);
+  assert.equal(s.map.get('post:2026-12-03-2100').ig.stage, 'publishing');
+  const calls = fakeNet({ status: 'PUBLISHED' }); // Instagram did publish it
+  await p.run(T0 + 6 * 60_000);
+  assert.equal(s.map.get('post:2026-12-03-2100').ig.stage, 'done');
+  assert.equal(calls.filter(c => c.url.includes('/media_publish')).length, 0);
+});
+
+test('a TikTok refusal is retried, a spam refusal is not', async () => {
+  fakeNet({ ttRefuse: 'internal_error' });
+  const { p, s } = await poster();
+  await p.run(T0 + 60_000);
+  assert.equal(s.map.get('post:2026-12-03-2100').tt.stage, undefined);
+  assert.equal(s.map.get('post:2026-12-03-2100').tt.tries, 1);
+  fakeNet({ ttRefuse: 'spam_risk_too_many_pending_share' });
+  await p.run(T0 + 6 * 60_000);
+  assert.equal(s.map.get('post:2026-12-03-2100').tt.stage, 'failed');
+});
+
+test('TikTok tokens are refreshed before expiry and the rotated refresh token is stored', async () => {
+  const calls = fakeNet();
+  const { p, s } = await poster();
+  await s.put('tt', { access: 'TTA', accessExp: T0 + 60_000, refresh: 'R1', refreshExp: T0 + 100 * 864e5, openId: 'O' });
+  await p.run(T0 + 60_000);
+  assert.equal(s.map.get('tt').refresh, 'R2');
+  assert.equal(calls.find(c => c.url.includes('/oauth/token/')).body.refresh_token, 'R1');
+  assert.equal(calls.find(c => c.url.includes('/content/init/')).url.length > 0, true);
+});
+
+test('nothing posts when no account is connected, and admin routes need the key', async () => {
+  const calls = fakeNet();
+  const { p } = await poster(T0, false);
+  await p.run(T0 + 60_000);
+  assert.equal(calls.filter(c => !c.url.startsWith(RAW)).length, 0);
+  assert.equal((await p.fetch(new Request('https://yapstats.tech/social/status'))).status, 404);
+  assert.equal((await p.fetch(new Request(`https://yapstats.tech/social/status?key=${'x'.repeat(24)}`))).status, 404);
+  assert.equal((await p.fetch(new Request(`https://yapstats.tech/social/status?key=${env.SOCIAL_KEY}`))).status, 200);
+  const login = await p.fetch(new Request(`https://yapstats.tech/social/tiktok/login?key=${env.SOCIAL_KEY}`));
+  assert.equal(login.status, 302);
+  assert.match(login.headers.get('location'), /scope=user\.info\.basic%2Cvideo\.upload/);
+});
+
+test('callbacks reject a state that was never issued', async () => {
+  fakeNet();
+  const { p, s } = await poster(T0, false);
+  const r = await p.fetch(new Request('https://yapstats.tech/social/tiktok/callback?code=abc&state=forged'));
+  assert.equal(r.status, 400);
+  assert.equal(s.map.has('tt'), false);
+});
+
+test('the media route only serves queue images', async () => {
+  globalThis.fetch = async () => new Response('jpg', { status: 200 });
+  const ok = await socialFetch(new Request('https://yapstats.tech/s/media/2026-12-03-2100/ig-01.jpg'), env);
+  assert.equal(ok.status, 200);
+  assert.equal(ok.headers.get('content-type'), 'image/jpeg');
+  for (const bad of ['/s/README.md', '/s/media/../queue.json', '/s/media/2026-12-03-2100/x.png', '/social/cron'])
+    assert.equal((await socialFetch(new Request('https://yapstats.tech' + bad), env)).status, 404, bad);
+});

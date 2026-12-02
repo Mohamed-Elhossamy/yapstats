@@ -6,7 +6,9 @@
     "directory": "./public",
     "binding": "ASSETS",
     "run_worker_first": [
-      "/recap-email/*"
+      "/recap-email/*",
+      "/s/*",
+      "/social/*"
     ]
   },
   "vars": {
@@ -20,6 +22,10 @@
       {
         "name": "DELIVERIES",
         "class_name": "RecapDelivery"
+      },
+      {
+        "name": "SOCIAL",
+        "class_name": "SocialPoster"
       }
     ]
   },
@@ -29,8 +35,19 @@
       "new_sqlite_classes": [
         "RecapDelivery"
       ]
+    },
+    {
+      "tag": "social-v1",
+      "new_sqlite_classes": [
+        "SocialPoster"
+      ]
     }
   ],
+  "triggers": {
+    "crons": [
+      "*/5 * * * *"
+    ]
+  },
   "ratelimits": [
     {
       "name": "RECAP_UPLOAD_LIMIT",
