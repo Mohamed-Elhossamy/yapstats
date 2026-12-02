@@ -14,7 +14,7 @@ function storage() {
   };
 }
 
-const env = { SITE_ORIGIN: 'https://yapstats.tech', SOCIAL_KEY: 'k'.repeat(24), IG_APP_ID: 'igapp', IG_APP_SECRET: 'igsecret',
+const env = { SITE_ORIGIN: 'https://yapstats.tech', SOCIAL_KEY: 'k'.repeat(24), IG_APP_ID: 'igapp', IG_CONFIG_ID: 'cfg', IG_APP_SECRET: 'igsecret',
   TIKTOK_CLIENT_KEY: 'ttkey', TIKTOK_CLIENT_SECRET: 'ttsecret' };
 const T0 = Date.parse('2026-12-03T21:00:00Z');
 const queue = { posts: [
@@ -36,14 +36,17 @@ function fakeNet(plan = {}) {
     calls.push({ url, body });
     const reply = (data, status = 200) => new Response(JSON.stringify(data), { status });
     if (url.startsWith(RAW + 'queue.json')) return reply(queue);
+    if (url.includes('/media') && plan.revoked) return reply({ error: { code: 190, message: 'revoked' } }, 400);
     if (url.includes('/media_publish')) { if (plan.publishThrows) throw new Error('socket hang up'); return reply({ id: 'POSTED' + ++n }); }
-    if (/graph\.instagram\.com\/v26\.0\/C\d+\?/.test(url)) return reply({ status_code: plan.status || 'FINISHED' });
-    if (url.includes('graph.instagram.com/v26.0/IGID/media')) return reply({ id: 'C' + ++n });
+    if (/graph\.facebook\.com\/v25\.0\/C\d+\?/.test(url)) return reply({ status_code: plan.status || 'FINISHED' });
+    if (url.includes('graph.facebook.com/v25.0/IGID/media')) return reply({ id: 'C' + ++n });
     if (url.includes('/post/publish/content/init/')) {
       if (plan.ttRefuse) return reply({ error: { code: plan.ttRefuse, message: 'no' } }, 400);
       return reply({ data: { publish_id: 'P' + ++n }, error: { code: 'ok' } });
     }
     if (url.includes('/post/publish/status/fetch/')) return reply({ data: { status: plan.ttStatus || 'SEND_TO_USER_INBOX' }, error: { code: 'ok' } });
+    if (url.includes('graph.facebook.com/v25.0/oauth/access_token')) return reply({ access_token: 'SUAT', token_type: 'bearer' });
+    if (url.includes('/me/assigned_instagram_accounts')) return reply({ data: [{ id: 'IGID', username: 'yapstats' }] });
     if (url.includes('/v2/oauth/token/')) return reply({ access_token: 'A2', refresh_token: 'R2', expires_in: 7200, refresh_expires_in: 15552000, open_id: 'O', scope: 'user.info.basic,video.upload' });
     throw new Error('unexpected ' + url);
   };
@@ -159,4 +162,32 @@ test('the media route only serves queue images', async () => {
   assert.equal(ok.headers.get('content-type'), 'image/jpeg');
   for (const bad of ['/s/README.md', '/s/media/../queue.json', '/s/media/2026-12-03-2100/x.png', '/social/cron'])
     assert.equal((await socialFetch(new Request('https://yapstats.tech' + bad), env)).status, 404, bad);
+});
+
+test('Instagram connects through Unified Login and stores the shared account', async () => {
+  const calls = fakeNet();
+  const { p, s } = await poster(T0, false);
+  const login = await p.fetch(new Request(`https://yapstats.tech/social/instagram/login?key=${env.SOCIAL_KEY}`));
+  const to = new URL(login.headers.get('location'));
+  assert.equal(to.origin + to.pathname, 'https://www.facebook.com/dialog/oauth');
+  assert.equal(to.searchParams.get('config_id'), 'cfg');
+  assert.equal(to.searchParams.get('redirect_uri'), 'https://yapstats.tech/social/instagram/callback');
+  const done = await p.fetch(new Request(`https://yapstats.tech/social/instagram/callback?code=abc&state=${to.searchParams.get('state')}`));
+  assert.equal(done.status, 200);
+  const ig = s.map.get('ig');
+  assert.equal(ig.userId, 'IGID');
+  assert.equal(ig.token, 'SUAT');
+  assert.ok(ig.expires > T0 + 50 * 365 * 864e5);
+  assert.equal(calls.find(c => c.url.includes('oauth/access_token')).url.includes('client_secret=igsecret'), true);
+});
+
+test('a revoked Instagram token stops Instagram posting instead of failing every post', async () => {
+  fakeNet({ revoked: true });
+  const { p, s } = await poster();
+  await p.run(T0 + 60_000);
+  assert.equal(s.map.get('ig').broken, true);
+  const calls = fakeNet();
+  await p.run(T0 + 6 * 60_000);
+  assert.equal(calls.filter(c => c.url.includes('graph.facebook.com')).length, 0);
+  assert.equal(s.map.get('post:2026-12-03-2100').tt.stage, 'done'); // TikTok carries on
 });

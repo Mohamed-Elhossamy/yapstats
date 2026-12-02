@@ -1,5 +1,6 @@
 // Social poster: every 5 minutes the cron reads the queue from the social-queue branch on GitHub,
-// publishes due posts to Instagram (Instagram API with Instagram Login) and sends them to the
+// publishes due posts to Instagram (Instagram API with Unified Login: a never-expiring
+// Business Integration System User token on graph.facebook.com) and sends them to the
 // TikTok inbox as drafts (Content Posting API, MEDIA_UPLOAD). State lives in one Durable Object.
 //
 // Public routes: /s/media/<id>/<file>.jpg serves queue images from yapstats.tech, because Instagram and
@@ -7,7 +8,7 @@
 // Admin routes need ?key=<SOCIAL_KEY>: /social/status, /social/run, /social/instagram/login, /social/tiktok/login.
 
 export const RAW = 'https://raw.githubusercontent.com/Mohamed-Elhossamy/yapstats/social-queue/';
-const IG_API = 'https://graph.instagram.com/v26.0';
+const IG_API = 'https://graph.facebook.com/v25.0';
 const TT_API = 'https://open.tiktokapis.com/v2';
 const MEDIA = /^media\/\d{4}-\d\d-\d\d-\d{4}\/(?:ig|tt)-\d\d\.jpg$/;
 const GRACE = 3 * 36e5;          // a post more than 3 hours late is skipped, not dumped late
@@ -90,13 +91,13 @@ export class SocialPoster {
 
   async login(provider) {
     const env = this.env;
-    if (provider === 'ig' && !(env.IG_APP_ID && env.IG_APP_SECRET)) return html('Instagram not set up', 'IG_APP_ID and IG_APP_SECRET are missing.', 400);
+    if (provider === 'ig' && !(env.IG_APP_ID && env.IG_CONFIG_ID && env.IG_APP_SECRET)) return html('Instagram not set up', 'IG_APP_ID, IG_CONFIG_ID and IG_APP_SECRET are needed.', 400);
     if (provider === 'tt' && !(env.TIKTOK_CLIENT_KEY && env.TIKTOK_CLIENT_SECRET)) return html('TikTok not set up', 'TIKTOK_CLIENT_KEY and TIKTOK_CLIENT_SECRET are missing.', 400);
     const state = crypto.randomUUID();
     await this.storage.put(`oauth:${state}`, { provider, exp: Date.now() + 15 * 60_000 });
     const target = provider === 'ig'
-      ? 'https://www.instagram.com/oauth/authorize?' + new URLSearchParams({ client_id: env.IG_APP_ID, redirect_uri: this.redirect('ig'),
-        response_type: 'code', scope: 'instagram_business_basic,instagram_business_content_publish', state })
+      ? 'https://www.facebook.com/dialog/oauth?' + new URLSearchParams({ client_id: env.IG_APP_ID, config_id: env.IG_CONFIG_ID,
+        override_default_response_type: 'true', redirect_uri: this.redirect('ig'), response_type: 'code', state })
       : 'https://www.tiktok.com/v2/auth/authorize/?' + new URLSearchParams({ client_key: env.TIKTOK_CLIENT_KEY, redirect_uri: this.redirect('tt'),
         response_type: 'code', scope: 'user.info.basic,video.upload', state });
     return Response.redirect(target, 302);
@@ -110,19 +111,18 @@ export class SocialPoster {
     const code = (url.searchParams.get('code') || '').replace(/#_$/, '');
     if (!code) return html('Not connected', escape(url.searchParams.get('error_description') || url.searchParams.get('error') || 'No code returned.'), 400);
     if (provider === 'ig') {
-      const short = await this.form('https://api.instagram.com/oauth/access_token', { client_id: this.env.IG_APP_ID,
-        client_secret: this.env.IG_APP_SECRET, grant_type: 'authorization_code', redirect_uri: this.redirect('ig'), code });
-      const first = short.data?.[0] || short;
-      if (!first.access_token) throw new Error(`Instagram token exchange failed: ${JSON.stringify(short).slice(0, 300)}`);
-      const long = await this.get('https://graph.instagram.com/access_token?' + new URLSearchParams({ grant_type: 'ig_exchange_token',
-        client_secret: this.env.IG_APP_SECRET, access_token: first.access_token }));
-      if (!long.access_token) throw new Error(`Instagram long-lived token failed: ${JSON.stringify(long).slice(0, 300)}`);
-      const me = await this.get(`${IG_API}/me?` + new URLSearchParams({ fields: 'user_id,username', access_token: long.access_token }));
-      if (!me.user_id) throw new Error(`Instagram profile lookup failed: ${JSON.stringify(me).slice(0, 300)}`);
-      await this.storage.put('ig', { token: long.access_token, userId: String(me.user_id), username: me.username,
-        refreshedAt: Date.now(), expires: Date.now() + (long.expires_in || 5_184_000) * 1000 });
-      await this.log('-', 'instagram', `connected @${me.username}`);
-      return html('Instagram connected', `Posting as @${escape(me.username)}.`);
+      const token = await this.get(`${IG_API}/oauth/access_token?` + new URLSearchParams({ client_id: this.env.IG_APP_ID,
+        client_secret: this.env.IG_APP_SECRET, redirect_uri: this.redirect('ig'), code }));
+      if (!token.access_token) throw new Error(`Instagram token exchange failed: ${JSON.stringify(token).slice(0, 300)}`);
+      const list = await this.get(`${IG_API}/me/assigned_instagram_accounts?` + new URLSearchParams({ fields: 'id,username', access_token: token.access_token }));
+      const accounts = (list.data || []).filter(a => a.id);
+      if (!accounts.length) return html('No Instagram account shared', `Log in again and share your Instagram account. (${escape(JSON.stringify(list).slice(0, 200))})`, 400);
+      const wanted = this.env.IG_USERNAME ? accounts.find(a => a.username === this.env.IG_USERNAME) : accounts[0];
+      if (!wanted) return html('Wrong Instagram account', `Shared: ${escape(accounts.map(a => '@' + a.username).join(', '))}.`, 400);
+      await this.storage.put('ig', { token: token.access_token, userId: String(wanted.id), username: wanted.username || wanted.id,
+        refreshedAt: Date.now(), expires: token.expires_in ? Date.now() + token.expires_in * 1000 : Date.now() + 100 * 365 * 864e5 });
+      await this.log('-', 'instagram', `connected @${wanted.username}`);
+      return html('Instagram connected', `Posting as @${escape(wanted.username || wanted.id)}.`);
     }
     const token = await this.form(`${TT_API}/oauth/token/`, { client_key: this.env.TIKTOK_CLIENT_KEY,
       client_secret: this.env.TIKTOK_CLIENT_SECRET, code, grant_type: 'authorization_code', redirect_uri: this.redirect('tt') });
@@ -215,20 +215,11 @@ export class SocialPoster {
   }
 
   async instagramAccount(now) {
+    // Unified Login issues a system-user token that does not expire, so there is nothing to refresh.
     const ig = await this.storage.get('ig');
-    if (!ig) return null;
-    if (now - ig.refreshedAt > 7 * 864e5) { // long-lived tokens last 60 days; refresh weekly
-      const fresh = await this.get('https://graph.instagram.com/refresh_access_token?' + new URLSearchParams({ grant_type: 'ig_refresh_token', access_token: ig.token }));
-      if (fresh.access_token) {
-        Object.assign(ig, { token: fresh.access_token, refreshedAt: now, expires: now + (fresh.expires_in || 5_184_000) * 1000 });
-        await this.storage.put('ig', ig);
-        await this.log('-', 'instagram', 'token refreshed');
-      } else {
-        await this.log('-', 'instagram', `token refresh failed: ${JSON.stringify(fresh).slice(0, 200)}`);
-        if (ig.expires - now < 5 * 864e5) await this.alert('Instagram needs reconnecting', 'Open /social/instagram/login?key=… to reconnect.', 'ig-refresh');
-      }
-    }
-    return ig.expires > now ? ig : null;
+    if (!ig || ig.expires <= now) return null;
+    if (ig.broken) return null;
+    return ig;
   }
 
   async tiktokAccount(now) {
@@ -254,29 +245,36 @@ export class SocialPoster {
   // Instagram: create containers, wait for FINISHED, publish once.
   async instagramStep(post, s, ig, now) {
     const base = `${IG_API}/${ig.userId}`;
-    const check = body => { if (body.error || body._status >= 400) throw new ApiError(body.error?.message || `HTTP ${body._status}`, body._status >= 500 || body.error?.is_transient); return body; };
+    const check = async body => {
+      if (!body.error && body._status < 400) return body;
+      if (body.error?.code === 190) { // token revoked: stop and ask for a reconnect instead of failing every post
+        await this.storage.put('ig', { ...ig, broken: true });
+        await this.alert('Instagram needs reconnecting', 'The access token was revoked. Open /social/instagram/login?key=… to reconnect.', 'ig-token');
+      }
+      throw new ApiError(body.error?.message || `HTTP ${body._status}`, body._status >= 500 || !!body.error?.is_transient);
+    };
     if (!s.stage || s.stage === 'children') {
       const media = post.ig.media;
       if (media.length === 1) {
-        const body = check(await this.form(`${base}/media`, { image_url: this.mediaUrl(media[0]), caption: post.ig.caption,
+        const body = await check(await this.form(`${base}/media`, { image_url: this.mediaUrl(media[0]), caption: post.ig.caption,
           ...(post.ai ? { is_ai_generated: 'true' } : {}), access_token: ig.token }));
         Object.assign(s, { stage: 'wait', container: body.id, since: now });
       } else {
         s.stage = 'children';
         s.children ||= [];
         for (let i = s.children.length; i < media.length; i++) {
-          const body = check(await this.form(`${base}/media`, { image_url: this.mediaUrl(media[i]), is_carousel_item: 'true', access_token: ig.token }));
+          const body = await check(await this.form(`${base}/media`, { image_url: this.mediaUrl(media[i]), is_carousel_item: 'true', access_token: ig.token }));
           s.children.push(body.id);
           await this.save();
         }
-        const body = check(await this.form(`${base}/media`, { media_type: 'CAROUSEL', children: s.children.join(','), caption: post.ig.caption,
+        const body = await check(await this.form(`${base}/media`, { media_type: 'CAROUSEL', children: s.children.join(','), caption: post.ig.caption,
           ...(post.ai ? { is_ai_generated: 'true' } : {}), access_token: ig.token }));
         Object.assign(s, { stage: 'wait', container: body.id, since: now });
       }
       await this.save(); // keep the container id even if a later step stops the run
     }
     if (s.stage === 'wait' || s.stage === 'publishing') {
-      const status = check(await this.get(`${IG_API}/${s.container}?` + new URLSearchParams({ fields: 'status_code', access_token: ig.token })));
+      const status = await check(await this.get(`${IG_API}/${s.container}?` + new URLSearchParams({ fields: 'status_code', access_token: ig.token })));
       if (status.status_code === 'PUBLISHED') { s.stage = 'done'; await this.log(post.id, 'ig', 'published'); return; }
       if (status.status_code === 'ERROR' || status.status_code === 'EXPIRED') throw new ApiError(`container ${status.status_code}`, false);
       if (status.status_code !== 'FINISHED') {
@@ -285,7 +283,7 @@ export class SocialPoster {
       }
       s.stage = 'publishing';
       await this.save();
-      const published = check(await this.form(`${base}/media_publish`, { creation_id: s.container, access_token: ig.token }));
+      const published = await check(await this.form(`${base}/media_publish`, { creation_id: s.container, access_token: ig.token }));
       Object.assign(s, { stage: 'done', mediaId: published.id });
       await this.log(post.id, 'ig', `published ${published.id}`);
     }
