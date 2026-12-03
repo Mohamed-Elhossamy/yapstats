@@ -9,6 +9,8 @@
 //    Browsers without Ed25519 in WebCrypto ask /licence/verify, which checks the same signature here.
 
 export const MAX_DEVICES = 3;
+// Polar's API. Tests may point the sandbox at a local fake with POLAR_API_ORIGIN; production always uses api.polar.sh.
+export const polarApi = env => env.POLAR_SANDBOX === 'true' ? env.POLAR_API_ORIGIN || 'https://sandbox-api.polar.sh' : 'https://api.polar.sh';
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 const headers = { 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex, nofollow', 'referrer-policy': 'no-referrer' };
 const reply = (data, status = 200) => Response.json(data, { status, headers });
@@ -104,8 +106,7 @@ export class LicenceLedger {
   }
 
   async polarCheckout(id) {
-    const api = this.env.POLAR_SANDBOX === 'true' ? 'https://sandbox-api.polar.sh' : 'https://api.polar.sh';
-    const response = await fetch(`${api}/v1/checkouts/${id}`, {
+    const response = await fetch(`${polarApi(this.env)}/v1/checkouts/${id}`, {
       headers: { authorization: `Bearer ${this.env.POLAR_ACCESS_TOKEN}` },
       signal: AbortSignal.timeout(10_000),
     });

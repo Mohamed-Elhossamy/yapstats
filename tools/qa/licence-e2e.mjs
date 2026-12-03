@@ -2,6 +2,7 @@
 // Polar's sandbox (default) or an in-process fake Polar (--mock).
 //
 //   node tools/qa/licence-e2e.mjs --mock
+//   node tools/qa/licence-e2e.mjs --mock --wrangler   # the worker runs in local workerd via `npx wrangler dev`
 //   node tools/qa/licence-e2e.mjs                 # sandbox: reads ~/.yapstats/polar-sandbox.env
 //   node tools/qa/licence-e2e.mjs --headed        # sandbox, but you type the test card yourself in the opened window
 //
@@ -12,14 +13,18 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { generateKeyPairSync, randomUUID } from 'node:crypto';
-import { mkdtempSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
 import { tmpdir, homedir } from 'node:os';
 import { join } from 'node:path';
-import { startLocalWorker } from './local-worker.mjs';
+import { rewritePage, startLocalWorker } from './local-worker.mjs';
 
 const MOCK = process.argv.includes('--mock');
+const WRANGLER = process.argv.includes('--wrangler'); // run the worker under `wrangler dev` (workerd) instead of Node
 const HEADED = process.argv.includes('--headed');
-const PORT = 8788;
+const PORT = WRANGLER ? 8787 : 8788;
+const FAKE_PORT = 8789;
+const FAKE_ORIGIN = `http://127.0.0.1:${FAKE_PORT}`;
 const ORIGIN = `http://127.0.0.1:${PORT}`;
 const API = 'https://sandbox-api.polar.sh';
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
@@ -71,42 +76,85 @@ function fakeCheckout({ products, metadata = {}, success_url }) {
   return checkout;
 }
 
-// Everything the worker sends to Polar or Resend goes through here.
+// In Node, the worker's Resend call is answered here, so no email goes out. Under wrangler dev the fake buyer has no
+// email, so the worker never calls Resend at all.
 globalThis.fetch = async (input, init = {}) => {
   const url = new URL(input instanceof Request ? input.url : input);
   if (url.hostname === 'api.resend.com') {
     sentMail.push(JSON.parse(init.body));
     return new Response('{"id":"e2e"}', { status: 201 });
   }
-  if (url.hostname === 'api.polar.sh') throw new Error('The worker called production Polar during a sandbox test');
-  if (MOCK && url.hostname === 'sandbox-api.polar.sh') {
-    const id = url.pathname.match(/\/v1\/checkouts\/([0-9a-f-]{36})$/)?.[1];
-    if ((init.method || 'GET') === 'POST') return Response.json(fakeCheckout(JSON.parse(init.body)), { status: 201 });
-    const checkout = fake.checkouts.get(id);
-    return checkout ? Response.json(checkout) : Response.json({ detail: 'Not found' }, { status: 404 });
-  }
+  if (url.hostname === 'api.polar.sh') throw new Error('The worker called production Polar during a test');
   return realFetch(input, init);
 };
 
-const localPay = url => url.replace('https://sandbox.polar.sh', ORIGIN); // fake Polar's pages are served locally
-// Fake Polar's hosted pages, served by the local server: a checkout link and a checkout page with a Pay button.
-async function fakePolarPages(request) {
+// Fake Polar (--mock): its API and hosted pages on FAKE_ORIGIN. The worker reaches it through POLAR_API_ORIGIN, which
+// only takes effect when POLAR_SANDBOX is "true". Checkout URLs carry a Polar host because the worker accepts no other.
+const localPay = url => url.replace('https://sandbox.polar.sh/__fake-polar', FAKE_ORIGIN);
+async function fakePolar(request) {
   const url = new URL(request.url);
-  if (!url.pathname.startsWith('/__fake-polar/')) return null;
-  if (url.pathname === '/__fake-polar/link') {
+  if (url.pathname === '/v1/checkouts/' && request.method === 'POST') return Response.json(fakeCheckout(await request.json()), { status: 201 });
+  const apiId = url.pathname.match(/^\/v1\/checkouts\/([0-9a-f-]{36})$/)?.[1];
+  if (apiId) {
+    if (request.headers.get('authorization') !== `Bearer ${token}`) return Response.json({ detail: 'Unauthorized' }, { status: 401 });
+    const checkout = fake.checkouts.get(apiId);
+    return checkout ? Response.json(checkout) : Response.json({ detail: 'Not found' }, { status: 404 });
+  }
+  if (url.pathname === '/link') {
     const checkout = fakeCheckout({ products: [productId], success_url: `${ORIGIN}/?checkout_id={CHECKOUT_ID}` });
     return Response.redirect(localPay(checkout.url), 303);
   }
-  const id = url.pathname.split('/').pop();
+  const id = url.pathname.match(/^\/pay\/([0-9a-f-]{36})$/)?.[1];
   const checkout = fake.checkouts.get(id);
   if (!checkout) return new Response('no checkout', { status: 404 });
   if (request.method === 'POST') {
     checkout.status = 'succeeded';
-    checkout.customer_email = 'buyer@example.com';
+    checkout.customer_email = WRANGLER ? null : 'buyer@example.com';
     return Response.redirect(checkout.success_url.replace('{CHECKOUT_ID}', id), 303);
   }
-  return new Response(`<!doctype html><form method="post"><input name="email" value="buyer@example.com"><button id="pay">Pay £2.99</button></form>`,
-    { headers: { 'content-type': 'text/html' } });
+  return new Response(`<!doctype html><form method="post"><button id="pay">Pay £2.99</button></form>`, { headers: { 'content-type': 'text/html' } });
+}
+async function startFakePolar() {
+  const server = createServer(async (req, res) => {
+    const chunks = [];
+    for await (const chunk of req) chunks.push(chunk);
+    const response = await fakePolar(new Request(FAKE_ORIGIN + req.url, { method: req.method, headers: req.headers,
+      body: ['GET', 'HEAD'].includes(req.method) ? undefined : Buffer.concat(chunks) }));
+    res.writeHead(response.status, Object.fromEntries(response.headers));
+    res.end(Buffer.from(await response.arrayBuffer()));
+  });
+  await new Promise(resolve => server.listen(FAKE_PORT, '127.0.0.1', resolve));
+  return server;
+}
+
+// Run the real worker under `wrangler dev` (local workerd), with a copy of public/ whose page carries this run's public key.
+async function startWrangler(vars, secrets, constants) {
+  const repo = new URL('../../', import.meta.url).pathname;
+  const dir = join(repo, '.wrangler', 'e2e');
+  rmSync(dir, { recursive: true, force: true });
+  mkdirSync(dir, { recursive: true });
+  cpSync(join(repo, 'public'), join(dir, 'public'), { recursive: true });
+  writeFileSync(join(dir, 'public', 'index.html'), rewritePage(readFileSync(join(repo, 'public', 'index.html'), 'utf8'), constants));
+  const config = JSON.parse(readFileSync(join(repo, 'wrangler.jsonc'), 'utf8'));
+  config.main = join(repo, 'worker.mjs');
+  config.assets.directory = join(dir, 'public');
+  config.vars = { ...config.vars, ...vars };
+  delete config.triggers; // no social-poster cron during the test
+  writeFileSync(join(dir, 'wrangler.jsonc'), JSON.stringify(config, null, 2));
+  writeFileSync(join(dir, '.dev.vars'), Object.entries(secrets).map(([k, v]) => `${k}=${v}`).join('\n') + '\n', { mode: 0o600 });
+  const child = spawn('npx', ['--yes', 'wrangler@4', 'dev', '--config', join(dir, 'wrangler.jsonc'), '--ip', '127.0.0.1', '--port', String(PORT),
+    '--persist-to', join(dir, 'state'), '--show-interactive-dev-session=false'], { cwd: dir, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
+  let output = '';
+  child.stdout.on('data', d => { output += d; });
+  child.stderr.on('data', d => { output += d; });
+  for (let i = 0; i < 240; i++) {
+    await sleep(500);
+    if (child.exitCode !== null) throw new Error(`wrangler dev exited:\n${output.slice(-2000)}`);
+    try { if ((await realFetch(ORIGIN + '/')).ok) break; } catch {}
+    if (i === 239) throw new Error(`wrangler dev did not start:\n${output.slice(-2000)}`);
+  }
+  const version = output.match(/wrangler (\d+\.\d+\.\d+)/)?.[1];
+  return { output: () => output, version, close: async () => { try { process.kill(-child.pid, 'SIGTERM'); } catch {} await sleep(500); rmSync(join(dir, '.dev.vars'), { force: true }); } };
 }
 
 // ---------- Chrome over the DevTools protocol ----------
@@ -216,12 +264,13 @@ function syntheticChat() {
 }
 
 // ---------- run ----------
-let server;
+let server, fakeServer;
 try {
   if (MOCK) {
     productId = randomUUID();
-    token = 'fake';
-    checkoutLinkUrl = `${ORIGIN}/__fake-polar/link`;
+    token = 'fake-' + randomUUID();
+    checkoutLinkUrl = `${FAKE_ORIGIN}/link`;
+    fakeServer = await startFakePolar();
   } else {
     const vars = readSandboxEnv();
     token = vars.POLAR_SANDBOX_TOKEN;
@@ -241,13 +290,13 @@ try {
     });
   }
 
-  server = await startLocalWorker({
-    port: PORT,
-    vars: { POLAR_SANDBOX: 'true', POLAR_ACCESS_TOKEN: token, POLAR_PRODUCT_ID: productId, LICENCE_PRIVATE_KEY: privateKey,
-      RECAP_EMAIL_ENABLED: 'true', RESEND_API_KEY: 'e2e-not-used', EMAIL_FROM: 'recaps@send.yapstats.tech' },
-    constants: { LICENCE_PUBLIC_KEY: publicKey, CHECKOUT_URL: checkoutLinkUrl },
-    intercept: fakePolarPages,
-  });
+  const vars = { SITE_ORIGIN: ORIGIN, POLAR_SANDBOX: 'true', POLAR_PRODUCT_ID: productId, RECAP_EMAIL_ENABLED: 'true',
+    EMAIL_FROM: 'recaps@send.yapstats.tech', ...(MOCK ? { POLAR_API_ORIGIN: FAKE_ORIGIN } : {}) };
+  const secrets = { POLAR_ACCESS_TOKEN: token, LICENCE_PRIVATE_KEY: privateKey, RESEND_API_KEY: 'e2e-not-used' };
+  const constants = { LICENCE_PUBLIC_KEY: publicKey, CHECKOUT_URL: checkoutLinkUrl };
+  server = WRANGLER ? await startWrangler(vars, secrets, constants)
+    : await startLocalWorker({ port: PORT, vars: { ...vars, ...secrets }, constants });
+  console.log(WRANGLER ? `worker running in workerd (wrangler ${server.version || '?'}) at ${ORIGIN}` : `worker running in Node at ${ORIGIN}`);
   const activate = (checkout, deviceId) => realFetch(`${ORIGIN}/licence/activate`, { method: 'POST',
     headers: { origin: ORIGIN, 'content-type': 'application/json' }, body: JSON.stringify({ checkout, device: deviceId }) });
 
@@ -356,10 +405,9 @@ try {
     await phone.ev(`document.getElementById('prepareEmailRecap').click()`);
     const url = await phone.until(`!document.getElementById('emailCheckout').hidden && document.getElementById('emailCheckout').href`, 60_000, 'checkout URL');
     assert.match(url, /^https:\/\/sandbox(-buy)?\.polar\.sh\//);
-    const created = [...server.env.DELIVERIES.objects.values()].at(-1);
-    const delivery = await created.storage.get('delivery');
     // Polar's own record of the success URL keeps the placeholder.
-    const checkout = MOCK ? fake.checkouts.get(delivery.checkoutId) : await polar(`/v1/checkouts/${delivery.checkoutId}`);
+    const checkoutId = url.match(/([0-9a-f-]{36})(?:[/?#]|$)/)?.[1];
+    const checkout = MOCK ? [...fake.checkouts.values()].find(c => c.metadata?.yapstats_delivery) : await polar(`/v1/checkouts/${checkoutId}`);
     assert.match(checkout.success_url, /\?checkout_id=\{CHECKOUT_ID\}&recap-email=return#/);
     const polarTab = await tab(phone.context); // the link opens a new tab in the same browser
     await phone.ev(`document.getElementById('emailCheckout').click()`);
@@ -382,9 +430,10 @@ try {
   console.log('FAIL setup:', error.message);
 } finally {
   await server?.close();
+  fakeServer?.close();
   chrome.kill();
   const failed = results.filter(r => !r.ok).length;
-  console.log(`\n${results.length - failed}/${results.length} passed${MOCK ? ' (fake Polar)' : ' (Polar sandbox)'}. Screenshots: ${profile}`);
+  console.log(`\n${results.length - failed}/${results.length} passed (${MOCK ? 'fake Polar' : 'Polar sandbox'}, worker in ${WRANGLER ? 'workerd via wrangler dev' : 'Node'}). Screenshots: ${profile}`);
   writeFileSync(join(profile, 'results.json'), JSON.stringify(results, null, 2));
   process.exit(failed ? 1 : 0);
 }

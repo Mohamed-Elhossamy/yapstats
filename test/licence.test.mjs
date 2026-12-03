@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import vm from 'node:vm';
 import worker from '../worker.mjs';
-import { LicenceLedger, MAX_DEVICES, signLicence } from '../licence.mjs';
+import { LicenceLedger, MAX_DEVICES, polarApi, signLicence } from '../licence.mjs';
 
 const site = 'https://yapstats.tech';
 const product = 'd3d54df7-8c45-4edd-81ae-f26c7c5503e2';
@@ -200,6 +200,12 @@ test('the page holds only a 32-byte public key and no unlock code', () => {
   assert.doesNotMatch(page, /UNLOCK_CODE|yap-1e656267c3|PACK_KEY|PRIVATE/);
   const key = /const LICENCE_PUBLIC_KEY = '([A-Za-z0-9_-]+)'/.exec(page)[1];
   assert.equal(Buffer.from(key, 'base64url').length, 32);
+});
+
+test('a POLAR_API_ORIGIN override only applies to the sandbox', () => {
+  assert.equal(polarApi({ POLAR_API_ORIGIN: 'http://127.0.0.1:1' }), 'https://api.polar.sh');
+  assert.equal(polarApi({ POLAR_SANDBOX: 'true' }), 'https://sandbox-api.polar.sh');
+  assert.equal(polarApi({ POLAR_SANDBOX: 'true', POLAR_API_ORIGIN: 'http://127.0.0.1:1' }), 'http://127.0.0.1:1');
 });
 
 test('both checkout routes send the buyer back with the {CHECKOUT_ID} placeholder', async () => {
