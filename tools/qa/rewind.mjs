@@ -22,7 +22,7 @@ writeFileSync('duo-chat.txt', duo.join('\n') + '\n');
 
 const bodies = file => [...new Set(readFileSync(file, 'utf8').split('\n').map(line => line.replace(/^\[[^\]]*\] [^:]*: /, '').trim()))]
   .filter(text => text.length >= 6);
-const stageText = page => page.evaluate(() => document.getElementById('rewind').hidden ? null : document.getElementById('rewindStage').innerText.replace(/\s+/g, ' ').trim());
+const stageText = page => page.evaluate(() => { const r = document.getElementById('rewind'); return r.hidden || r.classList.contains('is-done') ? null : document.getElementById('rewindStage').innerText.replace(/\s+/g, ' ').trim(); });
 
 // Watches the intro from upload to the end, keeping every screen it showed.
 async function watchIntro(page, file) {
@@ -67,7 +67,8 @@ const count = page => page.textContent('#storyCount');
   console.log('   intro:', screens.join(' | '), `(${ms} ms)`);
   assert.equal(screens[0], 'Hold on…');
   assert.ok(screens.some(s => /^We just read [\d,]+ messages on this device\. Nobody else saw them\.$/.test(s)));
-  assert.ok(screens.some(s => /^Rewind to the very first message of 2026 \S.* (Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d{1,2} \w{3} 2026 · \d{1,2}:\d\d[ap]m$/.test(s)), 'who and when');
+  assert.ok(!screens.some(s => /-\d/.test(s)), 'the count never goes below 0');
+  assert.ok(screens.some(s => /^Rewind to the very first message of 2026 \S.* \d{1,2}:\d\d[ap]m (Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d{1,2} \w{3} 2026$/.test(s)), 'who and when');
   assert.equal(screens.at(-1), 'Before we show you anything… quick quiz 👀');
   ok('intro: Hold on, the message count, the first message of the year, then the quiz screen');
   assert.ok(ms <= 8400, `${ms} ms`); ok('intro lasts 8 seconds at most');
@@ -115,10 +116,10 @@ const count = page => page.textContent('#storyCount');
   await page.goto(SITE); await page.waitForTimeout(500);
   await page.click('.start-sample'); await page.waitForSelector('#rewind:not([hidden])');
   await page.waitForTimeout(200); const first = await stageText(page);
-  await page.click('#rewindStage'); await page.waitForTimeout(150);
+  await page.click('#rewindStage'); await page.waitForTimeout(450); // the old screen leaves, then the next comes in
   assert.notEqual(await stageText(page), first); ok('a tap moves the intro on');
   await page.click('#rewindSkip'); await page.waitForTimeout(200);
-  assert.equal(await page.isHidden('#rewind'), true); ok('Skip ends the intro');
+  assert.equal(await stageText(page), null); ok('Skip ends the intro');
   await page.waitForSelector('#prediction[open]'); await page.click('#guessClose'); await page.waitForTimeout(300);
   await page.click('#next'); await page.waitForTimeout(600); await page.click('#openGallery'); await page.waitForSelector('#gallery:not([hidden])');
   const [one] = await Promise.all([page.waitForEvent('download'), page.click('.gallery-item a >> nth=0')]);

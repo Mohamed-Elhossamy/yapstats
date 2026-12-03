@@ -35,7 +35,7 @@ let pass = 0; const ok = (name) => { pass++; console.log('ok', name); };
 let page = await open({ viewport: { width: 390, height: 700 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
 assert.match(await count(page), /^1 of \d+/); 
 // nudge runs once and returns to rest
-await page.waitForTimeout(950);
+await page.waitForTimeout(1450);
 assert.ok(await page.evaluate(() => document.getElementById('cards').scrollLeft > 5), 'nudge moved the strip');
 await page.waitForTimeout(900); await idle(page);
 assert.equal(await page.evaluate(() => document.getElementById('cards').scrollLeft), 0); ok('nudge plays and returns to rest');

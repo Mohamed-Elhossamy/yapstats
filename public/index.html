@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-itunes-app" content="app-id=6839611903">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RMjzROCxYPvZe6Lp2K006f38UXzeVEWF3MvSWG3DjiY='; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-M6QW4+8kvFOcKKiTW2i7Gt0KUuNIQucQOEs1wKpT/sg='; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Turn your WhatsApp chats and Instagram DMs into shareable recap cards. Find your biggest talker, busiest hour and favourite emoji on your own device.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='y' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffe45c'/%3E%3Cstop offset='1' stop-color='%23ffc62a'/%3E%3C/linearGradient%3E%3Cg id='b'%3E%3Crect x='22.5' y='23.5' width='58' height='40' rx='10'/%3E%3Cpath d='M28.5 59.5V79.5L46.5 61.5z'/%3E%3C/g%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23y)'/%3E%3Cuse href='%23b' x='4' y='4' fill='%23c4961e'/%3E%3Cuse href='%23b' fill='%2317171c'/%3E%3Cg fill='%23ffd633'%3E%3Crect x='33.9' y='36.5' width='7.2' height='16' rx='3.6'/%3E%3Crect x='47.9' y='30.5' width='7.2' height='22' rx='3.6'/%3E%3Crect x='61.9' y='38.5' width='7.2' height='14' rx='3.6'/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
@@ -288,24 +288,50 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 .start-sample { min-height: 44px; padding: 0; }
 .is-app .start-sample { display: none; } /* the app's lede already offers the sample chat */
 /* Group Chat Rewind intro: full screen, tap to go on. */
-.rewind { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 72px 28px 64px; background: radial-gradient(120% 80% at 50% 0%, #2b2140, #131317 70%); color: #fffbf1; text-align: center; cursor: pointer; overscroll-behavior: contain; }
+.rewind { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 84px 24px 64px; background: #ffd92e; color: #17171c; text-align: center; cursor: pointer; overscroll-behavior: contain; transition: background-color 380ms var(--ease); }
 .rewinding body { overflow: hidden; }
-.rewind-skip { position: absolute; top: max(14px, env(safe-area-inset-top)); right: 16px; min-height: 44px; padding: 8px 18px; border: 1px solid #ffffff40; border-radius: 999px; background: #ffffff14; color: #fffbf1; font-weight: 750; cursor: pointer; }
-.rewind-skip:focus-visible { outline-color: #ffd92e; }
-.rewind-stages { width: min(100%, 520px); }
-.rewind-stage { display: grid; justify-items: center; gap: 10px; }
+.rewind-top { position: absolute; top: max(14px, env(safe-area-inset-top)); left: 16px; right: 16px; display: flex; align-items: center; gap: 14px; }
+.rewind-progress { flex: 1; display: flex; gap: 5px; }
+.rewind-progress span { flex: 1; height: 5px; border-radius: 3px; background: #17171c26; overflow: hidden; }
+.rewind-progress i { display: block; height: 100%; background: #17171c; transform: scaleX(0); transform-origin: left; }
+.rewind-skip { flex: none; min-height: 44px; padding: 8px 18px; border: 2px solid #17171c; border-radius: 999px; background: #fffbf1; color: #17171c; font-weight: 800; box-shadow: 0 3px 0 #17171c; cursor: pointer; }
+.rewind-skip:active { translate: 0 2px; box-shadow: 0 1px 0 #17171c; }
+.rewind-skip:focus-visible { outline-color: #17171c; }
+.rewind-stages { width: min(100%, 460px); }
+.rewind-stage { display: grid; justify-items: center; gap: 18px; }
 .rewind-stage > * { margin: 0; }
-.rewind-big { font-size: clamp(2.4rem, 11vw, 4.4rem); font-weight: 900; letter-spacing: -.05em; line-height: 1.02; }
-.rewind-small { font-size: clamp(1.1rem, 4.6vw, 1.5rem); font-weight: 720; color: #e2dcef; text-wrap: balance; }
-.rewind-number { font-size: clamp(3.6rem, 19vw, 7rem); font-weight: 900; letter-spacing: -.06em; line-height: 1; color: #ffd92e; font-variant-numeric: tabular-nums; }
-.rewind-name { font-size: clamp(2.6rem, 13vw, 5rem); font-weight: 900; letter-spacing: -.05em; line-height: 1.02; color: #ffd92e; overflow-wrap: anywhere; }
-.rewind-when { font-size: clamp(1.05rem, 4.4vw, 1.35rem); font-weight: 700; color: #fffbf1; }
-.rewind-note { margin-top: 14px !important; padding: 10px 16px; border-radius: 14px; background: #ffffff14; font-size: clamp(1rem, 4.2vw, 1.25rem); font-weight: 700; }
-.rewind-tap { position: absolute; bottom: max(20px, env(safe-area-inset-bottom)); left: 0; right: 0; color: #b9b3c7; font-size: .8rem; font-weight: 650; }
+.rewind-big { font-size: clamp(3rem, 15vw, 5.6rem); font-weight: 900; letter-spacing: -.06em; line-height: .95; }
+.rewind-small { max-width: 16ch; font-size: clamp(1.35rem, 6.2vw, 1.9rem); font-weight: 820; letter-spacing: -.03em; line-height: 1.1; text-wrap: balance; }
+.rewind-poster { display: grid; justify-items: center; padding: 18px 30px 20px; border: 3px solid #17171c; border-radius: 26px; background: #ffd92e; box-shadow: 9px 9px 0 #17171c; rotate: -2.5deg; }
+.rewind-number { font-size: clamp(3.8rem, 20vw, 7.2rem); font-weight: 900; letter-spacing: -.065em; line-height: .95; font-variant-numeric: tabular-nums; }
+.rewind-unit { font-size: clamp(1.1rem, 5vw, 1.5rem); font-weight: 820; letter-spacing: -.02em; }
+.rewind-note { display: flex; align-items: center; gap: 8px; margin-top: 10px !important; max-width: 300px; padding: 11px 18px; border-radius: 22px; background: #17171c; color: #fffbf1; font-size: clamp(.95rem, 4vw, 1.1rem); font-weight: 720; text-align: left; text-wrap: balance; }
+.rewind-note .icon { flex: none; width: 18px; height: 18px; fill: none; stroke: #ffd92e; stroke-width: 2.2; }
+.rewind-bubble { position: relative; display: grid; gap: 12px; width: min(100%, 330px); padding: 18px 20px 14px; border: 3px solid #17171c; border-radius: 26px 26px 26px 8px; background: #fffbf1; box-shadow: 9px 9px 0 #17171c; text-align: left; rotate: -1.5deg; }
+.rewind-name { color: #c2185b; font-size: clamp(1.9rem, 10vw, 2.9rem); font-weight: 900; letter-spacing: -.05em; line-height: 1; overflow-wrap: anywhere; }
+.rewind-bars { display: grid; gap: 9px; }
+.rewind-bars i { display: block; height: 15px; border-radius: 8px; background: #dbd7cc; }
+.rewind-bars i:last-child { width: 62%; }
+.rewind-time { justify-self: end; color: #535258; font-size: .95rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.rewind-when { padding: 8px 16px; border: 2px solid #17171c; border-radius: 999px; background: #fffbf1; font-size: clamp(1rem, 4.4vw, 1.2rem); font-weight: 800; }
+.rewind-sticker { padding: 16px 26px; border: 3px solid #17171c; border-radius: 22px; background: #ffd92e; box-shadow: 8px 8px 0 #17171c; font-size: clamp(2.6rem, 13vw, 4.4rem); font-weight: 900; letter-spacing: -.055em; line-height: 1; rotate: 3deg; }
+.rewind-typing { display: inline-flex; gap: 7px; padding: 15px 20px; border: 3px solid #17171c; border-radius: 24px 24px 24px 7px; background: #fffbf1; box-shadow: 6px 6px 0 #17171c; }
+.rewind-typing i { width: 11px; height: 11px; border-radius: 50%; background: #17171c; animation: rewind-dot 900ms ease-in-out infinite; }
+.rewind-typing i:nth-child(2) { animation-delay: 150ms; }
+.rewind-typing i:nth-child(3) { animation-delay: 300ms; }
+@keyframes rewind-dot { 0%, 60%, 100% { translate: 0 0; opacity: .35; } 30% { translate: 0 -6px; opacity: 1; } }
+.rewind-tap { position: absolute; bottom: max(20px, env(safe-area-inset-bottom)); left: 0; right: 0; color: #17171cad; font-size: .85rem; font-weight: 700; }
+.rewind:focus { outline: none; }
+.rewind.is-done { cursor: default; pointer-events: none; }
+.rewind-skip, .rewind-tap { transition: opacity 200ms ease; }
+.rewind.is-done .rewind-skip, .rewind.is-done .rewind-tap { opacity: 0; }
+.prediction.from-intro::backdrop { background: transparent; }
+.prediction.from-intro { animation: none; margin: auto; border: 3px solid #17171c; background: #fffbf1; color: #17171c; box-shadow: 9px 9px 0 #17171c; }
+.vh:focus { outline: none; } /* the hidden recap heading takes focus for screen readers; a ring there is a stray speck */
 /* Hook screens: one line before a key card. */
 .viewer { position: relative; }
-.hook { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; padding: 24px; border-radius: 18px; background: #17171c; color: #fffbf1; cursor: pointer; }
-.hook p { max-width: 15ch; font-size: clamp(2rem, 9vw, 3.1rem); font-weight: 900; letter-spacing: -.045em; line-height: 1.06; text-align: center; text-wrap: balance; }
+.hook { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; padding: 24px; border: 3px solid #17171c; border-radius: 24px; background: #ffd92e; color: #17171c; cursor: pointer; }
+.hook p { max-width: 13ch; margin: 0; padding: 22px 24px; border: 3px solid #17171c; border-radius: 28px 28px 28px 8px; background: #fffbf1; box-shadow: 9px 9px 0 #17171c; font-size: clamp(1.9rem, 8.6vw, 2.8rem); font-weight: 900; letter-spacing: -.05em; line-height: 1.04; text-align: left; text-wrap: balance; rotate: -2deg; }
 @media (max-width: 760px) {
   .hero { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .hero-copy { display: contents; } /* lets the sample cards sit between the upload button and the paid offer */
@@ -582,6 +608,7 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 .load-track span::before { content: ""; display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ffd92e, #ff7eb6); clip-path: inset(0 calc((1 - var(--load, 0)) * 100%) 0 0 round 99px); transition: clip-path 380ms var(--ease); }
 @media (prefers-reduced-motion: reduce) {
   .is-app .intro { display: none; }
+  .rewind-typing i { animation: none; opacity: .6; }
   .loading::before, .loader-art span, .loader-art span::before, .sample, .slide .card, .pack--slide { animation: none !important; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
   .loading[data-phase="building"] .loader-art span:last-child { animation: none; }
@@ -636,7 +663,7 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 <div class="app-only intro" id="intro" aria-hidden="true"><span class="intro-logo"><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 107 107"><defs><linearGradient id="yiy" x2="0" y2="1"><stop offset="0" stop-color="#ffe45c"/><stop offset="1" stop-color="#ffc62a"/></linearGradient><g id="yib"><rect x="22.5" y="23.5" width="58" height="40" rx="10"/><path d="M28.5 59.5V79.5L46.5 61.5z"/></g></defs><rect x="7" y="7" width="100" height="100" rx="24" fill="#17171c"/><rect width="100" height="100" rx="24" fill="url(#yiy)"/><use href="#yib" x="4" y="4" fill="#c4961e"/><use href="#yib" fill="#17171c"/><g fill="#ffd633"><rect x="33.9" y="36.5" width="7.2" height="16" rx="3.6"/><rect x="47.9" y="30.5" width="7.2" height="22" rx="3.6"/><rect x="61.9" y="38.5" width="7.2" height="14" rx="3.6"/></g></svg></span><i data-count="4,179"></i><i></i><i></i><b>Yapstats</b></div>
 <p class="app-only toast" id="toast" role="status" hidden></p>
 <div class="rewind" id="rewind" role="dialog" aria-modal="true" aria-label="Group Chat Rewind intro. Tap to go on." tabindex="-1" hidden>
-  <button class="rewind-skip" id="rewindSkip" type="button">Skip</button>
+  <div class="rewind-top"><div class="rewind-progress" id="rewindProgress" aria-hidden="true"></div><button class="rewind-skip" id="rewindSkip" type="button">Skip</button></div>
   <div class="rewind-stages" id="rewindStage" aria-live="polite"></div>
   <p class="rewind-tap" aria-hidden="true">Tap to go on</p>
 </div>
@@ -3346,11 +3373,14 @@ function quizNext() {
 }
 
 function openPrediction(event, fromIntro = false) {
-  if (!state.prediction || state.index !== 0 || $('prediction').open) return;
+  if (!state.prediction || state.index !== 0 || $('prediction').open) return false;
   closePrediction();
   Object.assign(quizState, { at: 0, score: 0, fromIntro });
   askQuestion();
+  $('prediction').classList.toggle('from-intro', fromIntro); // sits on the intro's dark background, no grey haze
   $('prediction').showModal();
+  if (fromIntro) enter($('prediction'));
+  return true;
 }
 
 
@@ -3376,69 +3406,142 @@ const tag = (name, className, value) => Object.assign(document.createElement(nam
 
 // The intro: about 8 seconds at most, tap anywhere to move on, Skip to leave. It shows how many messages were read
 // and who sent the first message of the latest year, and when. It never shows what any message said.
-const rewind = { at: -1, steps: [], timer: 0, frame: 0, finish: null };
+const rewind = { at: -1, steps: [], timer: 0, frame: 0, token: 0, finish: null };
 function rewindSteps(facts, show, quiz) {
   const steps = [
-    [1000, () => [tag('p', 'rewind-big', 'Hold on…')]],
-    [2700, stage => {
+    // someone is typing…
+    [900, YELLOW, () => [tag('p', 'rewind-big', 'Hold on…'), typingBubble()]],
+    [2600, PAPER, stage => {
       const number = tag('b', 'rewind-number', '0');
-      const note = tag('p', 'rewind-note', 'on this device. Nobody else saw them.');
+      const block = tag('div', 'rewind-poster', '');
+      block.append(number, tag('span', 'rewind-unit', facts.total === 1 ? 'message' : 'messages'));
+      const note = tag('p', 'rewind-note', '');
+      note.append(lockIcon(), tag('span', '', 'on this device. Nobody else saw them.'));
       const started = performance.now();
       const step = now => {
-        const t = reducedMotion.matches ? 1 : Math.min(1, (now - started) / 1200);
+        const t = reducedMotion.matches ? 1 : Math.min(1, Math.max(0, (now - started) / 1200)); // a frame can be stamped just before `started`
         number.textContent = fmt(Math.round(facts.total * (1 - (1 - t) ** 3)));
         if (t < 1 && stage.isConnected) rewind.frame = requestAnimationFrame(step);
       };
       step(started);
       enter(note, 1300);
-      return [tag('p', 'rewind-small', 'We just read'), number, tag('p', 'rewind-small', facts.total === 1 ? 'message' : 'messages'), note];
+      return [tag('p', 'rewind-small', 'We just read'), block, note];
     }],
-    [2600, () => [tag('p', 'rewind-small', `Rewind to the very first message of ${facts.year}`), tag('b', 'rewind-name', show(facts.first.a)),
-      tag('p', 'rewind-when', `${facts.first.day} · ${facts.first.time}`)]],
+    // The first message of the year as a chat bubble: who and when, with bars where the words would be.
+    [2500, BLUE, () => {
+      const bubble = tag('div', 'rewind-bubble', '');
+      const bars = tag('span', 'rewind-bars', '');
+      bars.append(tag('i', '', ''), tag('i', '', ''));
+      bubble.append(tag('b', 'rewind-name', show(facts.first.a)), bars, tag('span', 'rewind-time', facts.first.time));
+      return [tag('p', 'rewind-small', `Rewind to the very first message of ${facts.year}`), bubble, tag('p', 'rewind-when', facts.first.day)];
+    }],
   ];
-  if (quiz) steps.push([1500, () => [tag('p', 'rewind-small', 'Before we show you anything…'), tag('p', 'rewind-big', 'quick quiz 👀')]]);
+  if (quiz) steps.push([1400, PINK, () => [tag('p', 'rewind-small', 'Before we show you anything…'), tag('p', 'rewind-sticker', 'quick quiz 👀')]]);
   return steps;
+}
+function typingBubble() {
+  const bubble = tag('span', 'rewind-typing', '');
+  bubble.append(tag('i', '', ''), tag('i', '', ''), tag('i', '', ''));
+  return bubble;
+}
+function lockIcon() {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('class', 'icon');
+  svg.innerHTML = '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/>';
+  return svg;
+}
+// The screen on show leaves quickly (up and out, or a fade with reduced motion) before the next one comes in.
+function leave(element, duration = 160) {
+  const frames = reducedMotion.matches ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-18px) scale(.97)' }];
+  return element.animate(frames, { duration, easing: 'cubic-bezier(.4, 0, 1, 1)', fill: 'forwards' }).finished.catch(() => {});
 }
 function rewindStep(index) {
   clearTimeout(rewind.timer);
   cancelAnimationFrame(rewind.frame);
-  if (index >= rewind.steps.length) return endRewind();
+  if (index >= rewind.steps.length) return finishRewind();
   rewind.at = index;
-  const [ms, build] = rewind.steps[index];
-  const stage = tag('div', 'rewind-stage', '');
-  $('rewindStage').replaceChildren(stage);
-  const parts = build(stage);
-  stage.append(...parts);
-  parts.forEach((part, i) => { if (!part.getAnimations().length) enter(part, i * 90); });
-  rewind.timer = setTimeout(() => rewindStep(index + 1), ms);
+  const token = ++rewind.token, old = $('rewindStage').firstElementChild;
+  (old ? leave(old) : Promise.resolve()).then(() => {
+    if (token !== rewind.token) return;
+    const [ms, background, build] = rewind.steps[index];
+    $('rewind').style.backgroundColor = background;
+    [...$('rewindProgress').children].forEach((segment, i) => {
+      const fill = segment.firstElementChild;
+      fill.getAnimations().forEach(animation => animation.cancel());
+      fill.style.transform = i < index ? 'none' : 'scaleX(0)';
+      if (i === index && reducedMotion.matches) fill.style.transform = 'none';
+      else if (i === index) fill.animate([{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: ms, easing: 'linear', fill: 'forwards' });
+    });
+    const stage = tag('div', 'rewind-stage', '');
+    $('rewindStage').replaceChildren(stage);
+    const parts = build(stage);
+    stage.append(...parts);
+    parts.forEach((part, i) => { if (!part.getAnimations().length) enter(part, i * 90); });
+    rewind.timer = setTimeout(() => rewindStep(index + 1), ms);
+  });
 }
 function playRewind(facts, show, quiz) {
   endRewind();
+  $('rewind').classList.remove('is-done');
   if (!facts) return Promise.resolve();
   rewind.steps = rewindSteps(facts, show, quiz);
+  $('rewindProgress').replaceChildren(...rewind.steps.map(() => { const segment = tag('span', '', ''); segment.append(tag('i', '', '')); return segment; }));
   $('rewind').hidden = false;
   document.documentElement.classList.add('rewinding');
-  $('rewindSkip').focus({ preventScroll: true });
+  $('rewind').focus({ preventScroll: true }); // not Skip: a focus ring on it would be the first thing you see
   return new Promise(resolve => {
     rewind.finish = resolve;
     rewindStep(0);
   });
 }
-function endRewind() {
+// The intro is over (last screen, Skip or Escape): its words fade, its dark background stays until revealDeck,
+// so the quiz can open over it and nothing flashes in between.
+function finishRewind() {
+  if (rewind.at < 0) return;
   clearTimeout(rewind.timer);
   cancelAnimationFrame(rewind.frame);
   rewind.at = -1;
-  $('rewind').hidden = true;
-  $('rewindStage').replaceChildren();
-  document.documentElement.classList.remove('rewinding');
+  rewind.token++;
+  $('rewind').classList.add('is-done');
+  const stage = $('rewindStage').firstElementChild;
+  if (stage) leave(stage, 200);
   const finish = rewind.finish;
   rewind.finish = null;
   finish?.();
 }
-$('rewindSkip').addEventListener('click', event => { event.stopPropagation(); endRewind(); });
-$('rewind').addEventListener('click', () => rewindStep(rewind.at + 1));
+// Straight back to no intro at all (leaving the recap, or a new chat).
+function endRewind() {
+  clearTimeout(rewind.timer);
+  cancelAnimationFrame(rewind.frame);
+  rewind.at = -1;
+  rewind.token++;
+  rewind.finish = null;
+  $('rewind').getAnimations().forEach(animation => animation.cancel());
+  $('rewind').hidden = true;
+  $('rewind').classList.remove('is-done');
+  $('rewindStage').replaceChildren();
+  document.documentElement.classList.remove('rewinding');
+}
+// The dark intro background fades away while card 1 springs up into place.
+function revealDeck() {
+  const overlay = $('rewind');
+  $('groupTitle').focus({ preventScroll: true });
+  if (!overlay.hidden) {
+    const fade = overlay.animate([{ opacity: 1 }, { opacity: 0 }], { duration: reducedMotion.matches ? 240 : 460, easing: 'ease-out', fill: 'forwards' });
+    fade.finished.then(endRewind, () => {});
+  }
+  if (!reducedMotion.matches) {
+    stripView.animate([{ opacity: 0, transform: 'translateY(48px) scale(.9)' }, { opacity: 1, transform: 'none' }],
+      { duration: 820, delay: 70, easing: SPRING, fill: 'backwards' });
+  }
+  clearTimeout(nudgeTimer);
+  nudgeTimer = setTimeout(nudge, 1300);
+}
+$('rewindSkip').addEventListener('click', event => { event.stopPropagation(); finishRewind(); });
+$('rewind').addEventListener('click', () => { if (rewind.at >= 0) rewindStep(rewind.at + 1); });
 $('rewind').addEventListener('keydown', event => {
-  if (event.key === 'Escape') { event.preventDefault(); endRewind(); }
+  if (rewind.at < 0) return;
+  if (event.key === 'Escape') { event.preventDefault(); finishRewind(); }
   else if ((event.key === 'ArrowRight' || event.key === ' ') && event.target !== $('rewindSkip')) { event.preventDefault(); rewindStep(rewind.at + 1); }
 });
 
@@ -3450,6 +3553,13 @@ function showHook(card) {
   hookedCards.add(card.title);
   const hook = $('hook');
   hook.firstElementChild.textContent = card.hook;
+  // Cover exactly the card it comes before, whatever size the deck is.
+  const image = stripView.children[state.index]?.querySelector('img'), viewer = $('viewer').getBoundingClientRect();
+  if (image) {
+    const box = image.getBoundingClientRect();
+    Object.assign(hook.style, { inset: 'auto', left: `${box.left - viewer.left}px`, top: `${box.top - viewer.top}px`,
+      width: `${box.width}px`, height: `${box.height}px`, borderRadius: getComputedStyle(image).borderRadius });
+  }
   hook.hidden = false;
   enter(hook.firstElementChild);
   clearTimeout(hookTimer);
@@ -3620,15 +3730,8 @@ async function render(uploadStartedAt = null) {
       const quiz = Boolean(state.prediction && typeof $('prediction').showModal === 'function');
       playRewind(recap.rewind, name => names.get(name) || name, quiz).then(() => {
         if (job !== state.job) return;
-        $('groupTitle').focus({ preventScroll: true });
-        if (quiz) return openPrediction(null, true);
-        if (!reducedMotion.matches) {
-          stripView.animate(
-            [{ transform: 'translateY(14px) scale(.985)', opacity: .68 }, { transform: 'none', opacity: 1 }],
-            { duration: 430, easing: SPRING }
-          );
-        }
-        nudgeTimer = setTimeout(nudge, 900);
+        if (quiz && openPrediction(null, true)) return; // the cards appear when the quiz closes
+        revealDeck();
       });
     }
   } catch (error) {
@@ -3957,10 +4060,10 @@ $('guessTalker').addEventListener('click', openPrediction);
 $('guessClose').addEventListener('click', closePrediction);
 // The quiz from the intro, however it is closed: show that the deck moves.
 $('prediction').addEventListener('close', () => {
+  $('prediction').classList.remove('from-intro');
   if (!quizState.fromIntro) return;
   quizState.fromIntro = false;
-  clearTimeout(nudgeTimer);
-  nudgeTimer = setTimeout(nudge, 600);
+  revealDeck();
 });
 $('guessReveal').addEventListener('click', quizNext);
 $('openGallery').addEventListener('click', showGallery);
