@@ -1,13 +1,16 @@
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
-const require = createRequire('/opt/npm-tools/node_modules/');
-const { chromium } = require('playwright');
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+const require = createRequire(process.env.PW_MODULES || '/opt/npm-tools/node_modules/');
+const { chromium } = require(process.env.PW_PACKAGE || 'playwright');
+const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
 const errors = []; page.on('pageerror', e => errors.push(String(e)));
 await page.goto('http://127.0.0.1:8788/');
 await page.setInputFiles('#file', 'flat7-chat.txt');
-await page.waitForSelector('#result:not([hidden])'); await page.waitForTimeout(2600);
+await page.waitForSelector('#result:not([hidden])');
+await page.addStyleTag({ content: '#hook { display: none !important; }' }); // hook screens are checked in rewind.mjs
+await page.click('#rewindSkip'); if (await page.isVisible('#prediction')) await page.click('#guessClose');
+await page.waitForTimeout(2600);
 const b = await page.locator('#cards').boundingBox(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
 const count = async () => (await page.textContent('#storyCount')).split(' ')[0];
 const rest = () => page.evaluate(() => { const s = document.getElementById('cards'); const i = Math.round(s.scrollLeft / s.clientWidth); return { exact: s.scrollLeft === i * s.clientWidth, flat: s.children[i].firstElementChild.style.transform === '', settling: s.classList.contains('settling') }; });

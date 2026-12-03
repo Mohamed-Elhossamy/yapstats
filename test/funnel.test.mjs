@@ -32,6 +32,20 @@ test('a step from the site is counted by day, step and browser kind, and nothing
   assert.deepEqual(Object.fromEntries(values), { [`${day}|view|tiktok`]: 2, [`${day}|recap|ios`]: 1 });
 });
 
+test('a share is counted like the other steps, with an empty body, and the page sends it once per load', async () => {
+  const { values, post } = fixture();
+  assert.equal((await post('/e/share?k=android')).status, 204);
+  const day = new Date().toISOString().slice(0, 10);
+  assert.deepEqual(Object.fromEntries(values), { [`${day}|share|android`]: 1 });
+  const { readFile } = await import('node:fs/promises');
+  const page = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
+  assert.match(page, /const shared = \(\) => \{ if \(fromFile\) track\('share'\); \};/);
+  for (const caller of ['async function send()', 'async function shareCurrentCard()', 'function save()']) {
+    const body = page.slice(page.indexOf(caller), page.indexOf('\n}\n', page.indexOf(caller)));
+    assert.match(body, /shared\(\)/, caller);
+  }
+});
+
 test('unknown steps, unknown kinds, other sites and GETs are refused without counting', async () => {
   const { values, post, send } = fixture();
   assert.equal((await post('/e/hack?k=ios')).status, 400);

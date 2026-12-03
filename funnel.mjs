@@ -3,7 +3,7 @@
 // and no IP address is stored (the rate limit uses it only in passing, like every Cloudflare request).
 // Read the totals at GET /e/stats?key=<STATS_KEY> once the STATS_KEY secret is set; without it that page does not exist.
 
-export const STEPS = ['view', 'guide', 'sample', 'file', 'recap', 'error', 'offer', 'buy', 'checkout', 'paid'];
+export const STEPS = ['view', 'guide', 'sample', 'file', 'recap', 'error', 'offer', 'buy', 'checkout', 'paid', 'share'];
 export const KINDS = ['ios', 'android', 'desktop', 'tiktok', 'instagram', 'facebook', 'other'];
 const steps = new Set(STEPS), kinds = new Set(KINDS);
 const noStore = { 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex, nofollow' };

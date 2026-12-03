@@ -2,7 +2,7 @@
 
 These scripts drive the real page in headless Chrome. They were written in a Claude cloud workspace and assume:
 
-- Playwright at `/opt/npm-tools/node_modules/` and Chrome at `/usr/bin/google-chrome` (change the two lines at the top of each script elsewhere)
+- Playwright at `/opt/npm-tools/node_modules/` and Chrome at `/usr/bin/google-chrome`. Elsewhere set `PW_MODULES` (the `node_modules/` folder holding Playwright), `PW_PACKAGE` (for example `playwright-core`) and `CHROME` (the Chrome binary)
 - the site served at `http://127.0.0.1:8788/`
 
 Run from this folder:
@@ -13,9 +13,14 @@ node mkchat.mjs && node demo.mjs && printf 'not a chat\n' > junk.txt   # synthet
 node hash.mjs        # REQUIRED after every edit to the inline script: updates the CSP hash in public/index.html
 node interact.mjs    # 22 checks: taps, drags, keyboard, year chips, gallery, reduced motion, resize
 node wheel2.mjs      # 10 checks: trackpad swipes, including hard swipes that must turn one card only
-node checks2.mjs     # 12 checks: offer cue, phone layout, error state, end actions, unlocked state
+node checks2.mjs     # 13 checks: offer cue, phone layout, error state, end actions, unlocked state
 node mktiktok.mjs && node tiktok.mjs   # 3 checks: the website refuses TikTok files (the import is app-only, checked in app/test)
-node polish.mjs      # 6 checks: sample chat, loading cards, unlock lands on the first new card, no TikTok wording on the website
+node polish.mjs      # 7 checks: sample chat, loading cards, unlock lands on the first new card, no TikTok wording on the website
+node rewind.mjs      # 26 checks: Group Chat Rewind intro (steps, 8 s cap, tap, Skip, reduced motion, no message text), hook screens,
+                     # Send it to the chat + the share count, yapstats.tech on every image, a two-person chat, 375px/390px/desktop
 ```
+
+The other scripts skip the intro and hide hook screens (`enterRecap`), so they test what they tested before. `interact.mjs`, `checks2.mjs`
+and `polish.mjs` need the local worker (`node local-worker.mjs`) for `/__test/licence`, not the plain file server.
 
 `*.txt` files and the TikTok test files here are generated and ignored by git.

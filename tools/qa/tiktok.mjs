@@ -2,9 +2,9 @@
 // and the export guide does not show TikTok steps. Run mktiktok.mjs first. The import itself is checked in app/test.
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
-const require = createRequire('/opt/npm-tools/node_modules/');
-const { chromium } = require('playwright');
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+const require = createRequire(process.env.PW_MODULES || '/opt/npm-tools/node_modules/');
+const { chromium } = require(process.env.PW_PACKAGE || 'playwright');
+const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 const errors = []; let n = 0; const ok = name => { n++; console.log('ok', name); };
 const ctx = await browser.newContext({ viewport: { width: 390, height: 700 }, hasTouch: true, isMobile: true });
 const page = await ctx.newPage(); page.on('pageerror', e => errors.push(String(e)));
