@@ -3,14 +3,14 @@
 // Business Integration System User token on graph.facebook.com) and sends them to the
 // TikTok inbox as drafts (Content Posting API, MEDIA_UPLOAD). State lives in one Durable Object.
 //
-// Public routes: /s/media/<id>/<file>.jpg serves queue images from yapstats.tech, because Instagram and
+// Public routes: /s/media/<id>/<file>.jpg and /s/media/<id>/video.mp4 serve queue media from yapstats.tech, because Instagram and
 // TikTok fetch media by URL and TikTok only pulls from a verified URL prefix.
 // Admin routes need ?key=<SOCIAL_KEY>: /social/status, /social/run, /social/instagram/login, /social/tiktok/login.
 
 export const RAW = 'https://raw.githubusercontent.com/Mohamed-Elhossamy/yapstats/social-queue/';
 const IG_API = 'https://graph.facebook.com/v25.0';
 const TT_API = 'https://open.tiktokapis.com/v2';
-const MEDIA = /^media\/\d{4}-\d\d-\d\d-\d{4}\/(?:ig|tt)-\d\d\.jpg$/;
+const MEDIA = /^media\/\d{4}-\d\d-\d\d-\d{4}\/(?:(?:ig|tt)-\d\d\.jpg|video\.mp4)$/;
 const GRACE = 3 * 36e5;          // a post more than 3 hours late is skipped, not dumped late
 const MAX_TRIES = 3;
 const WAIT_LIMIT = 2 * 36e5;     // give up on a container/draft still processing after 2 hours
@@ -28,12 +28,12 @@ export async function socialFetch(request, env) {
   if (url.pathname.startsWith('/s/')) {
     const path = url.pathname.slice(3);
     if (!MEDIA.test(path) || !['GET', 'HEAD'].includes(request.method)) return new Response('Not found', { status: 404 });
-    const upstream = await fetch(RAW + path, { cf: { cacheTtl: 300 } });
+    const range = request.headers.get('range');
+    const upstream = await fetch(RAW + path, { cf: { cacheTtl: 300 }, ...(range ? { headers: { range } } : {}) });
     if (!upstream.ok) return new Response('Not found', { status: 404 });
-    return new Response(request.method === 'HEAD' ? null : upstream.body, {
-      headers: { 'content-type': 'image/jpeg', 'cache-control': 'public, max-age=3600',
-        ...(upstream.headers.get('content-length') ? { 'content-length': upstream.headers.get('content-length') } : {}) },
-    });
+    const headers = { 'content-type': path.endsWith('.mp4') ? 'video/mp4' : 'image/jpeg', 'cache-control': 'public, max-age=3600', 'accept-ranges': 'bytes' };
+    for (const h of ['content-length', 'content-range']) if (upstream.headers.get(h)) headers[h] = upstream.headers.get(h);
+    return new Response(request.method === 'HEAD' ? null : upstream.body, { status: upstream.status, headers });
   }
   const allowed = ['/social/status', '/social/run', '/social/instagram/login', '/social/instagram/callback',
     '/social/tiktok/login', '/social/tiktok/callback'];
@@ -253,6 +253,12 @@ export class SocialPoster {
       }
       throw new ApiError(body.error?.message || `HTTP ${body._status}`, body._status >= 500 || !!body.error?.is_transient);
     };
+    if (!s.stage && post.ig.video) {
+      const body = await check(await this.form(`${base}/media`, { media_type: 'REELS', video_url: this.mediaUrl(post.ig.video), caption: post.ig.caption,
+        share_to_feed: 'true', ...(post.ai ? { is_ai_generated: 'true' } : {}), access_token: ig.token }));
+      Object.assign(s, { stage: 'wait', container: body.id, since: now });
+      await this.save();
+    }
     if (!s.stage || s.stage === 'children') {
       const media = post.ig.media;
       if (media.length === 1) {
@@ -294,7 +300,10 @@ export class SocialPoster {
     if (!s.stage) {
       s.stage = 'initiating';
       await this.save();
-      const body = await this.tiktok('/post/publish/content/init/', {
+      const body = post.tt.video
+        // Inbox video uploads take only the video: TikTok has no caption field here, so the caption is added in the app.
+        ? await this.tiktok('/post/publish/inbox/video/init/', { source_info: { source: 'PULL_FROM_URL', video_url: this.mediaUrl(post.tt.video) } }, tt.access)
+        : await this.tiktok('/post/publish/content/init/', {
         media_type: 'PHOTO', post_mode: 'MEDIA_UPLOAD', ...(post.ai ? { is_aigc: true } : {}),
         post_info: { title: post.tt.title, description: post.tt.description },
         source_info: { source: 'PULL_FROM_URL', photo_cover_index: 0, photo_images: post.tt.media.map(m => this.mediaUrl(m)) },

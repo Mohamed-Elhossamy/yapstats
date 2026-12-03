@@ -24,6 +24,9 @@ const queue = { posts: [
   { id: '2026-12-04-2100', at: '2026-12-04T21:00:00Z', ai: false,
     ig: { media: ['media/2026-12-04-2100/ig-01.jpg'], caption: 'single' },
     tt: { media: ['media/2026-12-04-2100/tt-01.jpg'], title: 't2', description: 'single' } },
+  { id: '2026-12-05-1830', at: '2026-12-05T18:30:00Z', type: 'video', ai: false,
+    ig: { video: 'media/2026-12-05-1830/video.mp4', caption: 'reel' },
+    tt: { video: 'media/2026-12-05-1830/video.mp4', title: 'v', description: 'reel' } },
 ] };
 
 // Fake APIs. `plan` lets a test change behaviour.
@@ -40,7 +43,7 @@ function fakeNet(plan = {}) {
     if (url.includes('/media_publish')) { if (plan.publishThrows) throw new Error('socket hang up'); return reply({ id: 'POSTED' + ++n }); }
     if (/graph\.facebook\.com\/v25\.0\/C\d+\?/.test(url)) return reply({ status_code: plan.status || 'FINISHED' });
     if (url.includes('graph.facebook.com/v25.0/IGID/media')) return reply({ id: 'C' + ++n });
-    if (url.includes('/post/publish/content/init/')) {
+    if (url.includes('/post/publish/content/init/') || url.includes('/post/publish/inbox/video/init/')) {
       if (plan.ttRefuse) return reply({ error: { code: plan.ttRefuse, message: 'no' } }, 400);
       return reply({ data: { publish_id: 'P' + ++n }, error: { code: 'ok' } });
     }
@@ -190,4 +193,42 @@ test('a revoked Instagram token stops Instagram posting instead of failing every
   await p.run(T0 + 6 * 60_000);
   assert.equal(calls.filter(c => c.url.includes('graph.facebook.com')).length, 0);
   assert.equal(s.map.get('post:2026-12-03-2100').tt.stage, 'done'); // TikTok carries on
+});
+
+test('a due video becomes one Instagram Reel and one TikTok video draft, with no AI label', async () => {
+  const calls = fakeNet();
+  const V0 = Date.parse('2026-12-05T18:30:00Z');
+  const { p, s } = await poster(V0);
+  await s.put('post:2026-12-03-2100', { ig: { stage: 'done' }, tt: { stage: 'done' } });
+  await s.put('post:2026-12-04-2100', { ig: { stage: 'done' }, tt: { stage: 'done' } });
+  await p.run(V0 + 60_000);
+  await p.run(V0 + 6 * 60_000);
+  const state = s.map.get('post:2026-12-05-1830');
+  assert.equal(state.ig.stage, 'done');
+  assert.equal(state.tt.stage, 'done');
+  const reel = calls.find(c => c.body?.media_type === 'REELS').body;
+  assert.equal(reel.video_url, 'https://yapstats.tech/s/media/2026-12-05-1830/video.mp4');
+  assert.equal(reel.share_to_feed, 'true');
+  assert.equal('is_ai_generated' in reel, false);
+  assert.equal(calls.filter(c => c.url.includes('/media_publish')).length, 1);
+  const draft = calls.filter(c => c.url.includes('/inbox/video/init/'));
+  assert.equal(draft.length, 1);
+  assert.deepEqual(draft[0].body, { source_info: { source: 'PULL_FROM_URL', video_url: 'https://yapstats.tech/s/media/2026-12-05-1830/video.mp4' } });
+  assert.equal(calls.filter(c => c.url.includes('/content/init/')).length, 0);
+});
+
+test('the media route serves queue videos as video/mp4 and passes byte ranges through', async () => {
+  let seen;
+  globalThis.fetch = async (url, init = {}) => {
+    seen = { url: String(url), range: init.headers?.range };
+    return new Response('abc', { status: 206, headers: { 'content-length': '3', 'content-range': 'bytes 0-2/10' } });
+  };
+  const res = await socialFetch(new Request('https://yapstats.tech/s/media/2026-12-05-1830/video.mp4', { headers: { range: 'bytes=0-2' } }), env);
+  assert.equal(res.status, 206);
+  assert.equal(res.headers.get('content-type'), 'video/mp4');
+  assert.equal(res.headers.get('content-range'), 'bytes 0-2/10');
+  assert.equal(seen.url, RAW + 'media/2026-12-05-1830/video.mp4');
+  assert.equal(seen.range, 'bytes=0-2');
+  const bad = await socialFetch(new Request('https://yapstats.tech/s/media/2026-12-05-1830/other.mp4'), env);
+  assert.equal(bad.status, 404);
 });
