@@ -37,9 +37,9 @@ await page.click('.start-sample');
 for (let t = Date.now(); !(await page.evaluate(() => /\d/.test(document.querySelector('.loader-art span:last-child').dataset.count || ''))); await page.waitForTimeout(50))
   if (Date.now() - t > 5000) throw new Error('the loader never showed a count');
 ok('loading screen counts the messages read on its front card');
-await page.waitForSelector('#result:not([hidden])', { timeout: 30000 });
+await page.waitForSelector('#result:not([hidden])', { state: 'attached', timeout: 30000 });
 await page.addStyleTag({ content: '#hook { display: none !important; }' });
-await page.click('#rewindSkip'); if (await page.isVisible('#prediction')) await page.click('#guessClose');
+await page.click('#rewindSkip'); if (await page.isVisible('#prediction')) await page.click('#guessClose'); await page.waitForSelector('html:not(.deck-waiting)', { state: 'attached' });
 const free = Number((await page.textContent('#storyCount')).match(/^1 of (\d+)/)[1]);
 assert.match(await page.evaluate(() => document.body.innerText), /Flat 12 \(sample\)/); ok(`the sample chat opens a ${free}-card recap`);
 assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true); ok('recap has no sideways overflow');

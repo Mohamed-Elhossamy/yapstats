@@ -16,8 +16,10 @@ node wheel2.mjs      # 10 checks: trackpad swipes, including hard swipes that mu
 node checks2.mjs     # 13 checks: offer cue, phone layout, error state, end actions, unlocked state
 node mktiktok.mjs && node tiktok.mjs   # 3 checks: the website refuses TikTok files (the import is app-only, checked in app/test)
 node polish.mjs      # 7 checks: sample chat, loading cards, unlock lands on the first new card, no TikTok wording on the website
-node rewind.mjs      # 26 checks: Group Chat Rewind intro (steps, 8 s cap, tap, Skip, reduced motion, no message text), hook screens,
-                     # Send it to the chat + the share count, yapstats.tech on every image, a two-person chat, 375px/390px/desktop
+node rewind.mjs      # 27 checks: Group Chat Rewind intro (steps, 8 s cap, tap, Skip, reduced motion, no message text), hook screens,
+                     # Send it to the chat + the share count, yapstats.tech on every image, a two-person chat, 375px/390px/desktop,
+                     # and no card painted in any frame before the quiz closes
+node sound.mjs       # 9 checks: sounds only after a tap, intro/quiz/swipe sounds, the off switch is remembered, no audio files
 ```
 
 The other scripts skip the intro and hide hook screens (`enterRecap`), so they test what they tested before. `interact.mjs`, `checks2.mjs`

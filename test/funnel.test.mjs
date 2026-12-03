@@ -39,7 +39,7 @@ test('a share is counted like the other steps, with an empty body, and the page 
   assert.deepEqual(Object.fromEntries(values), { [`${day}|share|android`]: 1 });
   const { readFile } = await import('node:fs/promises');
   const page = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
-  assert.match(page, /const shared = \(\) => \{ if \(fromFile\) track\('share'\); \};/);
+  assert.match(page, /const shared = \(\) => \{ sfx\.play\('saved'\); if \(fromFile\) track\('share'\); \};/);
   for (const caller of ['async function send()', 'async function shareCurrentCard()', 'function save()']) {
     const body = page.slice(page.indexOf(caller), page.indexOf('\n}\n', page.indexOf(caller)));
     assert.match(body, /shared\(\)/, caller);

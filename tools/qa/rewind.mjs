@@ -187,5 +187,31 @@ for (const [width, height, mobile] of [[390, 844, true], [375, 812, true], [1280
   await ctx.close();
 }
 
+// No flash: from upload until the quiz closes, the cards are never painted, not even for one frame behind the intro
+// (Safari can paint a frame Chrome skips, so the cards must be invisible, not just covered).
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  await ctx.addInitScript(() => {
+    window.__frames = [];
+    const tick = () => {
+      const result = document.getElementById('result'), quiz = document.getElementById('prediction');
+      if (result) window.__frames.push({ cards: !result.hidden && getComputedStyle(result).visibility !== 'hidden', quiz: !!quiz?.open, closed: !!window.__quizClosed });
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+  const page = await ctx.newPage(); page.on('pageerror', e => errors.push(String(e)));
+  await page.goto(SITE); await page.waitForTimeout(500);
+  await page.setInputFiles('#file', 'flat7-chat.txt');
+  await page.waitForSelector('#prediction[open]', { timeout: 20000 });
+  await page.evaluate(() => { window.__quizClosed = true; });
+  await page.click('#guessClose'); await page.waitForTimeout(900);
+  const frames = await page.evaluate(() => window.__frames);
+  assert.ok(frames.length > 100, `${frames.length} frames`);
+  assert.equal(frames.filter(f => f.cards && !f.closed).length, 0);
+  assert.ok(frames.at(-1).cards); ok(`no card painted in ${frames.filter(f => !f.closed).length} frames before the quiz closes, then they appear`);
+  await ctx.close();
+}
+
 await browser.close();
 assert.deepEqual(errors, []); console.log(n, 'checks passed, 0 page errors');

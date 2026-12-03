@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-itunes-app" content="app-id=6839611903">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-M6QW4+8kvFOcKKiTW2i7Gt0KUuNIQucQOEs1wKpT/sg='; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/nxtSHo2upXHAqxv4K1plMiugY8ygtdVQIKPoetyFZ0='; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Turn your WhatsApp chats and Instagram DMs into shareable recap cards. Find your biggest talker, busiest hour and favourite emoji on your own device.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='y' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffe45c'/%3E%3Cstop offset='1' stop-color='%23ffc62a'/%3E%3C/linearGradient%3E%3Cg id='b'%3E%3Crect x='22.5' y='23.5' width='58' height='40' rx='10'/%3E%3Cpath d='M28.5 59.5V79.5L46.5 61.5z'/%3E%3C/g%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23y)'/%3E%3Cuse href='%23b' x='4' y='4' fill='%23c4961e'/%3E%3Cuse href='%23b' fill='%2317171c'/%3E%3Cg fill='%23ffd633'%3E%3Crect x='33.9' y='36.5' width='7.2' height='16' rx='3.6'/%3E%3Crect x='47.9' y='30.5' width='7.2' height='22' rx='3.6'/%3E%3Crect x='61.9' y='38.5' width='7.2' height='14' rx='3.6'/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
@@ -290,12 +290,22 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 /* Group Chat Rewind intro: full screen, tap to go on. */
 .rewind { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 84px 24px 64px; background: #ffd92e; color: #17171c; text-align: center; cursor: pointer; overscroll-behavior: contain; transition: background-color 380ms var(--ease); }
 .rewinding body { overflow: hidden; }
+.deck-waiting #result { visibility: hidden; } /* a new recap waits behind the intro and quiz, unpainted */
 .rewind-top { position: absolute; top: max(14px, env(safe-area-inset-top)); left: 16px; right: 16px; display: flex; align-items: center; gap: 14px; }
 .rewind-progress { flex: 1; display: flex; gap: 5px; }
 .rewind-progress span { flex: 1; height: 5px; border-radius: 3px; background: #17171c26; overflow: hidden; }
 .rewind-progress i { display: block; height: 100%; background: #17171c; transform: scaleX(0); transform-origin: left; }
 .rewind-skip { flex: none; min-height: 44px; padding: 8px 18px; border: 2px solid #17171c; border-radius: 999px; background: #fffbf1; color: #17171c; font-weight: 800; box-shadow: 0 3px 0 #17171c; cursor: pointer; }
 .rewind-skip:active { translate: 0 2px; box-shadow: 0 1px 0 #17171c; }
+.rewind-sound { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 2px solid #17171c; border-radius: 50%; background: #fffbf1; color: #17171c; box-shadow: 0 3px 0 #17171c; cursor: pointer; }
+.rewind-sound:active { translate: 0 2px; box-shadow: 0 1px 0 #17171c; }
+.rewind-sound .icon { width: 22px; height: 22px; }
+.sound-toggle .icon { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sound-toggle .icon path:first-child { fill: currentColor; }
+.sound-toggle[aria-pressed="true"] .sound-off, .sound-toggle[aria-pressed="false"] .sound-on { display: none; }
+.sound-setting { gap: 8px; }
+.sound-setting .icon { width: 20px; height: 20px; }
+.rewind.is-done .rewind-sound { opacity: 0; }
 .rewind-skip:focus-visible { outline-color: #17171c; }
 .rewind-stages { width: min(100%, 460px); }
 .rewind-stage { display: grid; justify-items: center; gap: 18px; }
@@ -666,7 +676,7 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 <div class="app-only intro" id="intro" aria-hidden="true"><span class="intro-logo"><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 107 107"><defs><linearGradient id="yiy" x2="0" y2="1"><stop offset="0" stop-color="#ffe45c"/><stop offset="1" stop-color="#ffc62a"/></linearGradient><g id="yib"><rect x="22.5" y="23.5" width="58" height="40" rx="10"/><path d="M28.5 59.5V79.5L46.5 61.5z"/></g></defs><rect x="7" y="7" width="100" height="100" rx="24" fill="#17171c"/><rect width="100" height="100" rx="24" fill="url(#yiy)"/><use href="#yib" x="4" y="4" fill="#c4961e"/><use href="#yib" fill="#17171c"/><g fill="#ffd633"><rect x="33.9" y="36.5" width="7.2" height="16" rx="3.6"/><rect x="47.9" y="30.5" width="7.2" height="22" rx="3.6"/><rect x="61.9" y="38.5" width="7.2" height="14" rx="3.6"/></g></svg></span><i data-count="4,179"></i><i></i><i></i><b>Yapstats</b></div>
 <p class="app-only toast" id="toast" role="status" hidden></p>
 <div class="rewind" id="rewind" role="dialog" aria-modal="true" aria-label="Group Chat Rewind intro. Tap to go on." tabindex="-1" hidden>
-  <div class="rewind-top"><div class="rewind-progress" id="rewindProgress" aria-hidden="true"></div><button class="rewind-skip" id="rewindSkip" type="button">Skip</button></div>
+  <div class="rewind-top"><div class="rewind-progress" id="rewindProgress" aria-hidden="true"></div><button class="rewind-sound sound-toggle" type="button" aria-pressed="true" aria-label="Sounds"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="sound-on" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="sound-off" d="m16 9.5 5 5m0-5-5 5"/></svg></button><button class="rewind-skip" id="rewindSkip" type="button">Skip</button></div>
   <div class="rewind-stages" id="rewindStage" aria-live="polite"></div>
   <p class="rewind-tap" aria-hidden="true">Tap to go on</p>
 </div>
@@ -824,6 +834,7 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
             <summary>Edit names</summary>
             <div class="name-list" id="nameList"></div>
           </details>
+          <button class="btn ghost sound-toggle sound-setting" type="button" aria-pressed="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="sound-on" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="sound-off" d="m16 9.5 5 5m0-5-5 5"/></svg><span>Sounds</span></button>
           <button class="btn ghost" id="again" type="button">Use another chat</button>
         </div>
       </details>
@@ -2699,7 +2710,105 @@ function track(step) {
   fetch(`/e/${step}?k=${BROWSER_KIND}`, { method: 'POST', keepalive: true }).catch(() => {});
 }
 // A card from the visitor's own chat was shared or saved: "Send it to the chat", Share, Save, Save all or a gallery save.
-const shared = () => { if (fromFile) track('share'); };
+/* ---------- sound ---------- */
+// Short sounds made on the device with the Web Audio API: no audio files, nothing downloaded, nothing sent.
+// Quiet, and only for a few moments. On iPhone they follow the silent switch and play alongside music (ambient).
+// Settings and the intro's speaker button turn them off; the choice is remembered on this device.
+const SOUND_KEY = 'yapstats-sound';
+const sfx = (() => {
+  const Context = globalThis.AudioContext || globalThis.webkitAudioContext;
+  const last = {};
+  let on = true, ctx = null, out = null, noise = null;
+  try { on = localStorage.getItem(SOUND_KEY) !== 'off'; } catch { /* storage blocked: sounds stay on for this visit */ }
+  // Browsers only start audio from a tap or a key press, so this runs on every one (it is cheap after the first).
+  function wake() {
+    if (!on || !Context) return;
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = 'ambient';
+      if (!ctx) {
+        ctx = new Context();
+        const squash = ctx.createDynamicsCompressor();
+        squash.threshold.value = -20;
+        squash.ratio.value = 6;
+        out = ctx.createGain();
+        out.gain.value = .3;
+        out.connect(squash).connect(ctx.destination);
+        noise = ctx.createBuffer(1, ctx.sampleRate / 2, ctx.sampleRate);
+        const data = noise.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      }
+      if (ctx.state !== 'running') ctx.resume().catch(() => {});
+    } catch { ctx = null; }
+  }
+  function envelope(gain, t, peak, attack, length) {
+    gain.gain.setValueAtTime(.0001, t);
+    gain.gain.exponentialRampToValueAtTime(peak, t + attack);
+    gain.gain.exponentialRampToValueAtTime(.0001, t + length);
+  }
+  function tone(freq, { at = 0, length = .14, type = 'sine', peak = .4, glide = 0, attack = .006 } = {}) {
+    const t = ctx.currentTime + at, osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    if (glide) osc.frequency.exponentialRampToValueAtTime(glide, t + length * .8);
+    envelope(gain, t, peak, attack, length);
+    osc.connect(gain).connect(out);
+    osc.start(t);
+    osc.stop(t + length + .03);
+  }
+  // Filtered noise: taps, whooshes, paper.
+  function rush({ at = 0, length = .14, peak = .2, from = 1800, to = 0, q = 1.2 } = {}) {
+    const t = ctx.currentTime + at, source = ctx.createBufferSource(), filter = ctx.createBiquadFilter(), gain = ctx.createGain();
+    source.buffer = noise;
+    filter.type = 'bandpass';
+    filter.Q.value = q;
+    filter.frequency.setValueAtTime(from, t);
+    if (to) filter.frequency.exponentialRampToValueAtTime(to, t + length);
+    envelope(gain, t, peak, .01, length);
+    source.connect(filter).connect(gain).connect(out);
+    source.start(t, Math.random() * .3);
+    source.stop(t + length + .03);
+  }
+  const notes = (list, gap, options) => list.forEach((freq, i) => tone(freq, { ...options, at: (options.at || 0) + i * gap }));
+  const cues = {
+    typing: () => [0, .11, .24, .52, .63].forEach(at => rush({ at, length: .035, peak: .22, from: 3400, q: 4 })), // someone typing
+    tick: step => tone(520 * 2 ** (Math.min(step, 24) / 24), { length: .05, type: 'triangle', peak: .13 }), // the count going up
+    counted: () => notes([1046.5, 1568], .07, { length: .35, type: 'triangle', peak: .24 }),
+    message: () => { tone(380, { glide: 1150, length: .12, peak: .36 }); tone(1480, { at: .07, length: .22, peak: .13 }); }, // a message arriving
+    sticker: () => { rush({ length: .1, peak: .12, from: 5000 }); notes([659, 880, 1319], .065, { length: .2, type: 'triangle', peak: .2 }); },
+    skip: () => rush({ length: .22, peak: .15, from: 3000, to: 500, q: .8 }),
+    reveal: () => { rush({ length: .35, peak: .13, from: 400, to: 2600, q: .7 }); notes([523, 784], .12, { at: .18, length: .3, type: 'triangle', peak: .17 }); },
+    swipe: () => rush({ length: .12, peak: .08, from: 900, to: 2400, q: .9 }), // a card turning
+    hook: () => tone(294, { glide: 587, length: .42, type: 'triangle', peak: .15, attack: .08 }),
+    right: () => notes([784, 1175], .09, { length: .26, type: 'triangle', peak: .28 }),
+    wrong: () => tone(247, { glide: 175, length: .3, type: 'triangle', peak: .24 }),
+    score: () => notes([523, 659, 784, 1046.5], .085, { length: .32, type: 'triangle', peak: .22 }),
+    finale: () => {
+      notes([523, 659, 784, 1046.5, 1319], .075, { length: .4, type: 'triangle', peak: .2 });
+      [0, .09, .2, .33].forEach(at => tone(2093 + Math.random() * 900, { at: .38 + at, length: .12, peak: .06 }));
+    },
+    saved: () => { rush({ length: .05, peak: .2, from: 2500, q: 2 }); tone(1760, { at: .05, length: .16, peak: .15 }); },
+    unlocked: () => notes([392, 523, 659, 784, 1046.5], .07, { length: .45, type: 'triangle', peak: .22 }),
+    oops: () => tone(196, { glide: 147, length: .28, type: 'triangle', peak: .2 }),
+  };
+  function play(name, arg) {
+    if (!on || !ctx || ctx.state === 'closed' || document.hidden) return;
+    const now = performance.now();
+    if (now - (last[name] || 0) < 60) return; // a fast swipe is not a rattle
+    last[name] = now;
+    try { cues[name](arg); } catch { /* sound is never essential */ }
+  }
+  function set(value) {
+    on = value;
+    try { localStorage.setItem(SOUND_KEY, value ? 'on' : 'off'); } catch { /* storage blocked: this visit only */ }
+    if (value) wake();
+    else ctx?.suspend().catch(() => {});
+  }
+  return { play, wake, set, get on() { return on; } };
+})();
+addEventListener('pointerdown', sfx.wake, { capture: true, passive: true });
+addEventListener('keydown', sfx.wake, { capture: true });
+
+const shared = () => { sfx.play('saved'); if (fromFile) track('share'); };
 
 /* Full recap licence (website only). A licence is "<payload>.<signature>", both base64url. The payload names the Polar
    checkout and this browser's random device ID. The Worker signs it with Ed25519 after Polar confirms the payment;
@@ -2813,6 +2922,7 @@ function activate(index) {
   const last = stripView.children.length - 1;
   $('result').style.setProperty('--p', (index / Math.max(1, last)).toFixed(3)); // drives the glow behind the cards
   if (IN_APP && previous) toApp({ type: index === last ? 'success' : 'tick' });
+  if (previous) sfx.play(index === last ? 'finale' : 'swipe');
   const slide = stripView.children[index];
   slide.removeAttribute('aria-hidden');
   slide.inert = false;
@@ -3341,6 +3451,7 @@ function askQuestion() {
       button.classList.add('selected');
       const right = name === item.answer;
       if (right) quizState.score++;
+      sfx.play(right ? 'right' : 'wrong');
       $('guessStatus').textContent = `${right ? 'You called it.' : 'Not quite.'} ${item.fact}.`;
       if (!reducedMotion.matches) {
         $('guessStatus').animate([{ opacity: .35, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }],
@@ -3369,6 +3480,7 @@ function quizNext() {
   if (quizState.at < questions.length) return askQuestion();
   const { score } = quizState, total = questions.length;
   $('predictionTitle').textContent = `You got ${score} of ${total}`;
+  sfx.play('score');
   $('guessStatus').textContent = score === total ? 'You know this chat inside out.' : score >= total / 2 ? 'You know this chat pretty well.' : 'Were you even in this chat?';
   $('guessChoices').replaceChildren();
   $('guessReveal').textContent = 'See the cards';
@@ -3409,11 +3521,11 @@ const tag = (name, className, value) => Object.assign(document.createElement(nam
 
 // The intro: about 8 seconds at most, tap anywhere to move on, Skip to leave. It shows how many messages were read
 // and who sent the first message of the latest year, and when. It never shows what any message said.
-const rewind = { at: -1, steps: [], timer: 0, frame: 0, token: 0, finish: null };
+const rewind = { at: -1, steps: [], timer: 0, frame: 0, token: 0, finish: null, done: null };
 function rewindSteps(facts, show, quiz) {
   const steps = [
     // someone is typing…
-    [900, YELLOW, () => [tag('p', 'rewind-big', 'Hold on…'), typingBubble()]],
+    [900, YELLOW, () => { sfx.play('typing'); return [tag('p', 'rewind-big', 'Hold on…'), typingBubble()]; }],
     [2600, PAPER, stage => {
       const number = tag('b', 'rewind-number', '0');
       const block = tag('div', 'rewind-poster', '');
@@ -3421,9 +3533,12 @@ function rewindSteps(facts, show, quiz) {
       const note = tag('p', 'rewind-note', '');
       note.append(lockIcon(), tag('span', '', 'on this device. Nobody else saw them.'));
       const started = performance.now();
+      let counted = false;
       const step = now => {
         const t = reducedMotion.matches ? 1 : Math.min(1, Math.max(0, (now - started) / 1200)); // a frame can be stamped just before `started`
         number.textContent = fmt(Math.round(facts.total * (1 - (1 - t) ** 3)));
+        if (t < 1) sfx.play('tick', Math.round(t * 24));
+        else if (!counted) { counted = true; sfx.play('counted'); }
         if (t < 1 && stage.isConnected) rewind.frame = requestAnimationFrame(step);
       };
       step(started);
@@ -3436,10 +3551,11 @@ function rewindSteps(facts, show, quiz) {
       const bars = tag('span', 'rewind-bars', '');
       bars.append(tag('i', '', ''), tag('i', '', ''));
       bubble.append(tag('b', 'rewind-name', show(facts.first.a)), bars, tag('span', 'rewind-time', facts.first.time));
+      sfx.play('message');
       return [tag('p', 'rewind-small', `Rewind to the very first message of ${facts.year}`), bubble, tag('p', 'rewind-when', facts.first.day)];
     }],
   ];
-  if (quiz) steps.push([1400, PINK, () => [tag('p', 'rewind-small', 'Before we show you anything…'), tag('p', 'rewind-sticker', 'quick quiz 👀')]]);
+  if (quiz) steps.push([1400, PINK, () => { sfx.play('sticker'); return [tag('p', 'rewind-small', 'Before we show you anything…'), tag('p', 'rewind-sticker', 'quick quiz 👀')]; }]);
   return steps;
 }
 function typingBubble() {
@@ -3492,10 +3608,11 @@ function playRewind(facts, show, quiz) {
   $('rewind').hidden = false;
   document.documentElement.classList.add('rewinding');
   $('rewind').focus({ preventScroll: true }); // not Skip: a focus ring on it would be the first thing you see
-  return new Promise(resolve => {
+  rewind.done = new Promise(resolve => {
     rewind.finish = resolve;
     rewindStep(0);
   });
+  return rewind.done;
 }
 // The intro is over (last screen, Skip or Escape): its words fade, its dark background stays until revealDeck,
 // so the quiz can open over it and nothing flashes in between.
@@ -3523,11 +3640,30 @@ function endRewind() {
   $('rewind').hidden = true;
   $('rewind').classList.remove('is-done');
   $('rewindStage').replaceChildren();
-  document.documentElement.classList.remove('rewinding');
+  document.documentElement.classList.remove('rewinding', 'deck-waiting');
 }
-// The dark intro background fades away while card 1 springs up into place.
+function syncSoundToggles() {
+  for (const toggle of document.querySelectorAll('.sound-toggle')) {
+    toggle.setAttribute('aria-pressed', String(sfx.on));
+    toggle.title = sfx.on ? 'Sounds on' : 'Sounds off';
+    const label = toggle.querySelector('span');
+    if (label) label.textContent = sfx.on ? 'Sounds on' : 'Sounds off';
+  }
+}
+for (const toggle of document.querySelectorAll('.sound-toggle')) {
+  toggle.addEventListener('click', event => {
+    event.stopPropagation(); // in the intro, a tap anywhere else moves on
+    sfx.set(!sfx.on);
+    syncSoundToggles();
+    sfx.play('right');
+  });
+}
+syncSoundToggles();
+// The intro's background fades away while card 1 springs up into place.
 function revealDeck() {
   const overlay = $('rewind');
+  document.documentElement.classList.remove('deck-waiting');
+  sfx.play('reveal');
   $('groupTitle').focus({ preventScroll: true });
   if (!overlay.hidden) {
     const fade = overlay.animate([{ opacity: 1 }, { opacity: 0 }], { duration: reducedMotion.matches ? 240 : 460, easing: 'ease-out', fill: 'forwards' });
@@ -3540,7 +3676,7 @@ function revealDeck() {
   clearTimeout(nudgeTimer);
   nudgeTimer = setTimeout(nudge, 1300);
 }
-$('rewindSkip').addEventListener('click', event => { event.stopPropagation(); finishRewind(); });
+$('rewindSkip').addEventListener('click', event => { event.stopPropagation(); sfx.play('skip'); finishRewind(); });
 $('rewind').addEventListener('click', () => { if (rewind.at >= 0) rewindStep(rewind.at + 1); });
 $('rewind').addEventListener('keydown', event => {
   if (rewind.at < 0) return;
@@ -3554,6 +3690,7 @@ let hookTimer;
 function showHook(card) {
   if (!card?.hook || hookedCards.has(card.title) || !$('rewind').hidden) return;
   hookedCards.add(card.title);
+  sfx.play('hook');
   const hook = $('hook');
   hook.firstElementChild.textContent = card.hook;
   // Cover exactly the card it comes before, whatever size the deck is.
@@ -3720,6 +3857,13 @@ async function render(uploadStartedAt = null) {
     $('groupTitle').textContent = group || 'Your group chat';
     $('send').textContent = 'Send it to the chat';
     $('sendNote').textContent = '';
+    // A new recap: the intro covers the screen before the cards exist, and the cards stay unpainted until revealDeck,
+    // so no browser can show them for a frame before the intro or the quiz.
+    const intro = fromUpload && recap.rewind;
+    if (intro) {
+      playRewind(recap.rewind, name => names.get(name) || name, Boolean(state.prediction && typeof $('prediction').showModal === 'function'));
+      document.documentElement.classList.add('deck-waiting'); // after playRewind: it starts by clearing any earlier intro
+    }
     showPack(recap);
     screen('result');
     mountStory(cards, highlights, recap);
@@ -3731,7 +3875,7 @@ async function render(uploadStartedAt = null) {
       scrollTo(0, 0);
       $('groupTitle').focus({ preventScroll: true });
       const quiz = Boolean(state.prediction && typeof $('prediction').showModal === 'function');
-      playRewind(recap.rewind, name => names.get(name) || name, quiz).then(() => {
+      (intro ? rewind.done : Promise.resolve()).then(() => {
         if (job !== state.job) return;
         if (quiz && openPrediction(null, true)) return; // the cards appear when the quiz closes
         revealDeck();
@@ -3970,6 +4114,7 @@ async function importChat(read, recover) {
     goHome();
     fail(message);
     if (fromFile) track('error');
+    sfx.play('oops');
     $('file').focus({ preventScroll: true });
     return;
   }
@@ -4173,6 +4318,7 @@ function buyStatus(message) {
 globalThis.yapstatsPurchase = ({ owned, price, error }) => {
   for (const button of document.querySelectorAll('[aria-busy]')) button.removeAttribute('aria-busy');
   const unlockedNow = owned === true && !packOwned;
+  if (unlockedNow) sfx.play('unlocked');
   let changed = (owned === true) !== packOwned;
   packOwned = owned === true;
   if (price && price !== PACK_PRICE) {
@@ -4475,6 +4621,7 @@ async function activateLicence(checkout, message) {
         try { localStorage.setItem(LICENCE_KEY, result.licence); } catch { /* storage blocked: unlocked for this visit */ }
         unlockPack(false);
         track('paid');
+        sfx.play('unlocked');
         message.textContent = 'Full recap unlocked on this device.';
         return true;
       }

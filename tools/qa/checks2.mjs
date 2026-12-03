@@ -7,7 +7,7 @@ const browser = await chromium.launch({ executablePath: process.env.CHROME || '/
 async function enterRecap(page) {
   await page.addStyleTag({ content: '#hook { display: none !important; }' });
   await page.click('#rewindSkip');
-  if (await page.isVisible('#prediction')) await page.click('#guessClose');
+  if (await page.isVisible('#prediction')) await page.click('#guessClose'); await page.waitForSelector('html:not(.deck-waiting)', { state: 'attached' });
 }
 const errors = []; let n = 0; const ok = name => { n++; console.log('ok', name); };
 const ctx = await browser.newContext({ viewport: { width: 390, height: 700 }, hasTouch: true, isMobile: true });
@@ -25,7 +25,7 @@ await page.click('.quick-guide summary'); assert.equal(await page.isVisible('.qu
 await page.click('.quick-guide a'); await page.waitForTimeout(500);
 assert.ok(await page.evaluate(() => document.getElementById('export-guide').getBoundingClientRect().top < innerHeight)); ok('export help link jumps to the guide');
 // recap
-await page.setInputFiles('#file', 'flat7-chat.txt'); await page.waitForSelector('#result:not([hidden])'); await enterRecap(page); await page.waitForTimeout(2600);
+await page.setInputFiles('#file', 'flat7-chat.txt'); await page.waitForSelector('#result:not([hidden])', { state: 'attached' }); await enterRecap(page); await page.waitForTimeout(2600);
 assert.equal(await page.isVisible('#packCue'), false); ok('no price cue on the first card');
 const total = await page.evaluate(() => document.getElementById('cards').children.length);
 for (let i = 0; i < total - 3; i++) { await page.click('#next'); await page.waitForTimeout(430); }
@@ -41,7 +41,7 @@ assert.equal(await page.isVisible('#another'), true); await page.click('#another
 assert.equal(await page.isVisible('#hero'), true); assert.equal(await page.isVisible('#result'), false); ok('Recap another chat returns to upload');
 // unlocked browser: no cue, no offer, all cards
 await page.goto('http://127.0.0.1:8788/'); await page.evaluate(async () => { const d = crypto.randomUUID(); localStorage.setItem('yapstats-device', d); localStorage.setItem('yapstats-licence', await (await fetch('/__test/licence?device=' + d)).text()); }); await page.reload(); await page.waitForTimeout(500); // needs node tools/qa/local-worker.mjs
-await page.setInputFiles('#file', 'flat7-chat.txt'); await page.waitForSelector('#result:not([hidden])'); await enterRecap(page); await page.waitForTimeout(2600);
+await page.setInputFiles('#file', 'flat7-chat.txt'); await page.waitForSelector('#result:not([hidden])', { state: 'attached' }); await enterRecap(page); await page.waitForTimeout(2600);
 const full = await page.evaluate(() => ({ slides: document.getElementById('cards').children.length, pack: !document.getElementById('pack').hidden, offer: !!document.querySelector('.slide--offer') }));
 assert.ok(full.slides > total && !full.pack && !full.offer, JSON.stringify(full)); ok(`unlocked: ${full.slides} slides, no offer shown`);
 await page.keyboard.press('End'); await page.focus('#cards'); await page.keyboard.press('End'); await page.waitForTimeout(900);

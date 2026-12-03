@@ -8,7 +8,7 @@ const errors = [];
 async function enterRecap(page) {
   await page.addStyleTag({ content: '#hook { display: none !important; }' });
   await page.click('#rewindSkip');
-  if (await page.isVisible('#prediction')) await page.click('#guessClose');
+  if (await page.isVisible('#prediction')) await page.click('#guessClose'); await page.waitForSelector('html:not(.deck-waiting)', { state: 'attached' });
 }
 // Poll with page.evaluate: waitForFunction with an argument needs eval, which the page's CSP blocks.
 async function until(page, fn, arg, timeout = 15000) {
@@ -22,7 +22,7 @@ async function open(opts, chat = 'flat7-chat.txt') {
   page.on('console', m => { if (m.type() === 'error' && !/404/.test(m.text())) errors.push(m.text()); });
   await page.goto('http://127.0.0.1:8788/');
   await page.setInputFiles('#file', chat);
-  await page.waitForSelector('#result:not([hidden])', { timeout: 30000 });
+  await page.waitForSelector('#result:not([hidden])', { state: 'attached', timeout: 30000 });
   await enterRecap(page);
   return page;
 }

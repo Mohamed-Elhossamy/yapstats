@@ -7,9 +7,9 @@ const page = await (await browser.newContext({ viewport: { width: 1280, height: 
 const errors = []; page.on('pageerror', e => errors.push(String(e)));
 await page.goto('http://127.0.0.1:8788/');
 await page.setInputFiles('#file', 'flat7-chat.txt');
-await page.waitForSelector('#result:not([hidden])');
+await page.waitForSelector('#result:not([hidden])', { state: 'attached' });
 await page.addStyleTag({ content: '#hook { display: none !important; }' }); // hook screens are checked in rewind.mjs
-await page.click('#rewindSkip'); if (await page.isVisible('#prediction')) await page.click('#guessClose');
+await page.click('#rewindSkip'); if (await page.isVisible('#prediction')) await page.click('#guessClose'); await page.waitForSelector('html:not(.deck-waiting)', { state: 'attached' });
 await page.waitForTimeout(2600);
 const b = await page.locator('#cards').boundingBox(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
 const count = async () => (await page.textContent('#storyCount')).split(' ')[0];
