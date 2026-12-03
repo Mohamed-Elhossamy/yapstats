@@ -40,7 +40,7 @@ async function watchIntro(page, file) {
 }
 // Every card image has "Made with yapstats.tech" at the bottom: ink in the band where it is drawn.
 const markInk = page => page.evaluate(async () => {
-  const urls = [...new Set([...document.querySelectorAll('#cards img.card')].map(img => img.src))];
+  const urls = [...new Set([...document.querySelectorAll('#cards img.card')].map(img => img.dataset.real || img.src))]; // a hook card shows a plain face until its hook plays
   const counts = [];
   for (const url of urls) {
     const img = new Image(); img.src = url; await img.decode();
@@ -81,6 +81,9 @@ const count = page => page.textContent('#storyCount');
   // hook screens: one line before a few cards, the first time each is reached going forwards
   const hooks = [];
   const total = Number((await count(page)).match(/of (\d+)/)[1]);
+  // a card with a hook must not be readable before its hook: it shows a plain face while it slides in or peeks
+  const veiled = await page.evaluate(() => [...document.querySelectorAll('#cards img.card')].filter(i => i.dataset.real).map(i => i.src.startsWith('data:image/png')));
+  assert.ok(veiled.length >= 1 && veiled.every(Boolean), JSON.stringify(veiled)); ok(`${veiled.length} hook cards hidden behind a plain face until their hook`);
   for (let i = 1; i < total; i++) {
     await page.click('#next'); await page.waitForTimeout(700); // hooks show once the card has landed
     if (await page.isVisible('#hook')) hooks.push((await page.textContent('#hook')).trim());
