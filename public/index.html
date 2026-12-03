@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-itunes-app" content="app-id=6839611903">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YvYwniLbOVW0g6ZVRJV6810iPdP/3BxY1we9LB29L/g='; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/0fEHK1OeQcNJ7I4Td35rG12VHvsnNia4LhU9RQEh9I='; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Turn your WhatsApp chats and Instagram DMs into shareable recap cards. Find your biggest talker, busiest hour and favourite emoji on your own device.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='y' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffe45c'/%3E%3Cstop offset='1' stop-color='%23ffc62a'/%3E%3C/linearGradient%3E%3Cg id='b'%3E%3Crect x='22.5' y='23.5' width='58' height='40' rx='10'/%3E%3Cpath d='M28.5 59.5V79.5L46.5 61.5z'/%3E%3C/g%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23y)'/%3E%3Cuse href='%23b' x='4' y='4' fill='%23c4961e'/%3E%3Cuse href='%23b' fill='%2317171c'/%3E%3Cg fill='%23ffd633'%3E%3Crect x='33.9' y='36.5' width='7.2' height='16' rx='3.6'/%3E%3Crect x='47.9' y='30.5' width='7.2' height='22' rx='3.6'/%3E%3Crect x='61.9' y='38.5' width='7.2' height='14' rx='3.6'/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
@@ -811,7 +811,7 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
         <h3 tabindex="-1"></h3>
         <ul class="pack-details"></ul>
         <a class="pack-buy" target="_blank" rel="noopener noreferrer"></a>
-        <p class="pack-note">One payment unlocks every recap in this browser. Checkout is run by Polar, so Yapstats never sees your card details. Your chat stays on this device.</p>
+        <p class="pack-note">One payment unlocks every recap, in up to 3 browsers. Checkout is run by Polar, so Yapstats never sees your card details. Your chat stays on this device.</p>
       </div>
     </template>
   </section>
@@ -1671,12 +1671,11 @@ function demoChat() {
 const TIP_URL = 'https://ko-fi.com/yapstats';
 const CHECKOUT_URL = 'https://buy.polar.sh/polar_cl_hhCexdidz7GjWdMaHHAUIEddSOPfuXmXBFdAe4TtQuW';
 let PACK_PRICE = '£2.99'; // the app replaces this with the App Store's price for the buyer's country
-const UNLOCK_CODE = 'yap-1e656267c3';
-const PACK_KEY = 'yapstats-full';
+// Ed25519 public key that checks Full recap licences. The Worker signs them with the matching private key (a Cloudflare
+// secret) only after Polar confirms the checkout. See licence.mjs.
+const LICENCE_PUBLIC_KEY = '3DMZRHoJwGewQd11cuyFlV5Aym09qjR7Xm4EU1bxAHQ';
 const PACK_PEOPLE = 40; // personal cards are drawn for the 40 biggest talkers, so huge groups still load quickly
 
-// shortcut: the unlock is a code in the link the payment page sends buyers back to, remembered in this browser.
-// Anyone who reads this file can find it. Move to a checked licence key if shared links ever cost real money.
 // Inside the iPhone app the page runs in the app's web view. Apple sells the unlock there, so the web
 // checkout, the unlock link and the tip link are off; the app's native side is reached through toApp().
 const IN_APP = Boolean(globalThis.Capacitor?.isNativePlatform?.());
@@ -1684,8 +1683,7 @@ const IN_APP = Boolean(globalThis.Capacitor?.isNativePlatform?.());
 // trackpad swipes and mouse drags are switched off there.
 const ON_MAC = IN_APP && document.documentElement.dataset.device === 'Mac';
 const toApp = message => globalThis.webkit?.messageHandlers?.yapstats?.postMessage(message);
-let packOwned = false;
-if (!IN_APP) try { packOwned = localStorage.getItem(PACK_KEY) === UNLOCK_CODE; } catch { /* storage blocked: the unlock lasts for this visit */ }
+let packOwned = false; // on the website this turns true only once a signed licence checks out (see loadLicence)
 // 'none': nothing is for sale. 'sample': the top talker's personal card is shown free. 'full': everything.
 const packMode = () => !CHECKOUT_URL ? 'none' : packOwned ? 'full' : 'sample';
 
@@ -2464,6 +2462,64 @@ function track(step) {
   if (IN_APP || location.protocol === 'file:' || tracked.has(step)) return;
   tracked.add(step);
   fetch(`/e/${step}?k=${BROWSER_KIND}`, { method: 'POST', keepalive: true }).catch(() => {});
+}
+
+/* Full recap licence (website only). A licence is "<payload>.<signature>", both base64url. The payload names the Polar
+   checkout and this browser's random device ID. The Worker signs it with Ed25519 after Polar confirms the payment;
+   the page checks the signature with the public key above. Nothing here can make a licence. */
+const LICENCE_KEY = 'yapstats-licence', DEVICE_KEY = 'yapstats-device';
+const base64url = text => Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - text.length % 4) % 4)), c => c.charCodeAt(0));
+let memoryDevice = null;
+function deviceId() {
+  try {
+    let id = localStorage.getItem(DEVICE_KEY);
+    if (!/^[0-9a-f-]{36}$/.test(id || '')) localStorage.setItem(DEVICE_KEY, id = crypto.randomUUID());
+    return id;
+  } catch {
+    return memoryDevice ??= crypto.randomUUID(); // storage blocked: this visit only
+  }
+}
+async function licenceValid(licence) {
+  if (typeof licence !== 'string' || licence.length > 1000) return false;
+  const [body, signature, extra] = licence.split('.');
+  if (!body || !signature || extra !== undefined) return false;
+  try {
+    const payload = JSON.parse(new TextDecoder().decode(base64url(body)));
+    if (payload.v !== 1 || payload.d !== deviceId()) return false;
+  } catch {
+    return false;
+  }
+  let key;
+  try {
+    key = await crypto.subtle.importKey('raw', base64url(LICENCE_PUBLIC_KEY), { name: 'Ed25519' }, false, ['verify']);
+  } catch {
+    // This browser has no Ed25519 in WebCrypto. The Worker checks the same signature with the same key pair.
+    try {
+      const response = await fetch('/licence/verify', { method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ licence, device: deviceId() }) });
+      return response.ok && (await response.json()).valid === true;
+    } catch {
+      return false;
+    }
+  }
+  try {
+    return await crypto.subtle.verify({ name: 'Ed25519' }, key, base64url(signature), new TextEncoder().encode(body));
+  } catch {
+    return false;
+  }
+}
+function unlockPack(announce) {
+  if (packOwned) return;
+  packOwned = true;
+  syncLandingOffer();
+  if (announce) $('unlocked').hidden = false;
+  if (state.chat) redraw(true);
+}
+async function loadLicence(announce = false) {
+  if (IN_APP) return;
+  let licence = null;
+  try { licence = localStorage.getItem(LICENCE_KEY); } catch { /* storage blocked */ }
+  if (licence && await licenceValid(licence)) unlockPack(announce);
 }
 
 function paint(card) {
@@ -3769,21 +3825,9 @@ if (TIP_URL && !IN_APP) {
 if (CHECKOUT_URL) {
   for (const link of document.querySelectorAll('.checkout-link')) link.href = CHECKOUT_URL;
   for (const price of document.querySelectorAll('.offer-price')) price.textContent = PACK_PRICE;
-  // The payment page sends buyers back with the code after ? or #. Either works, whatever else it adds to the link.
-  if (!IN_APP && (location.hash === `#unlock=${UNLOCK_CODE}` || new URLSearchParams(location.search).get('unlock') === UNLOCK_CODE)) {
-    packOwned = true;
-    try { localStorage.setItem(PACK_KEY, UNLOCK_CODE); } catch { /* storage blocked: the unlock lasts for this visit */ }
-    history.replaceState(null, '', location.pathname);
-    $('unlocked').hidden = false;
-    track('paid');
-  }
-  // The payment page opens in a new tab. When it comes back unlocked, redraw the recap that is still open here.
+  // The payment page opens in a new tab. When that tab stores a licence, check it here and redraw the open recap.
   if (!IN_APP) window.addEventListener('storage', event => {
-    if (event.key !== PACK_KEY || event.newValue !== UNLOCK_CODE || packOwned) return;
-    packOwned = true;
-    syncLandingOffer();
-    $('unlocked').hidden = false;
-    if (state.chat) redraw(true);
+    if (event.key === LICENCE_KEY && !packOwned) loadLicence(true);
   });
 }
 
@@ -3943,47 +3987,62 @@ if (location.protocol !== 'file:' && !IN_APP) {
   }).catch(() => {});
 }
 
-async function restoreEmailPurchase() {
-  if (new URLSearchParams(location.search).get('recap-email') !== 'return') return;
-  const [id, key] = location.hash.slice(1).split('.');
-  $('deliveryReturn').hidden = false;
-  const message = $('deliveryReturnText');
-  if (!id || !key) {
-    message.textContent = 'This checkout link is incomplete. Check your Polar receipt.';
-    return;
+// Polar sends every buyer back to /?checkout_id=<id>, both from "Just unlock" (the checkout link's success URL)
+// and from "Email my cards" (the Worker's checkout, which adds recap-email=return and the delivery keys after #).
+// The licence comes from /licence/activate in both cases; the delivery status only adds the download link.
+const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+async function activateLicence(checkout, message) {
+  message.textContent = 'Checking your purchase with Polar…';
+  for (let i = 0; i < 12; i++) {
+    try {
+      const response = await fetch('/licence/activate', { method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ checkout, device: deviceId() }) });
+      const result = await response.json().catch(() => ({}));
+      if (response.ok && await licenceValid(result.licence)) {
+        try { localStorage.setItem(LICENCE_KEY, result.licence); } catch { /* storage blocked: unlocked for this visit */ }
+        unlockPack(false);
+        track('paid');
+        message.textContent = 'Full recap unlocked on this device.';
+        return true;
+      }
+      if (response.status !== 202 && response.status !== 429 && response.status < 500) {
+        message.textContent = result.error || 'Couldn’t unlock with this checkout. Contact hello@yapstats.tech with your Polar receipt.';
+        return false;
+      }
+    } catch { /* retry briefly while the payment settles */ }
+    await pause(2500);
   }
+  message.textContent = 'Polar is still confirming your payment. Refresh this page in a minute.';
+  return null; // still pending: keep the link so a refresh tries again
+}
+async function deliveryLink(id, key, message) {
   for (let i = 0; i < 12; i++) {
     try {
       const response = await fetch(emailApi + 'status', { method: 'POST', body: new URLSearchParams({ id, key }) });
-      if (response.status === 404) {
-        message.textContent = 'This checkout has expired. If you paid, contact hello@yapstats.tech with your Polar receipt.';
-        return;
-      }
+      if (response.status === 404) return;
       const status = await response.json();
       if (status.state === 'paid') {
-        track('paid');
-        packOwned = true;
-        try { localStorage.setItem(PACK_KEY, UNLOCK_CODE); } catch { /* Browser storage is optional. */ }
-        syncLandingOffer();
-        history.replaceState(null, '', location.pathname);
-        const download = $('deliveryDownload');
-        if (status.downloadUrl) {
-          download.href = status.downloadUrl;
-          download.hidden = false;
-        }
-        message.textContent = status.mail === 'sent'
-          ? 'Full recap unlocked. We emailed your download link.'
-          : status.mail === 'unavailable' ? 'Full recap unlocked. You can download your cards here.'
-          : 'Full recap unlocked. You can download now while we send your email.';
-        if (state.chat) render();
+        if (status.downloadUrl) Object.assign($('deliveryDownload'), { href: status.downloadUrl, hidden: false });
+        message.textContent += status.mail === 'sent' ? ' We emailed your download link.'
+          : status.mail === 'unavailable' ? ' You can download your cards here.' : ' You can download now while we send your email.';
         return;
       }
-    } catch { /* Retry briefly while payment settles. */ }
-    await new Promise(resolve => setTimeout(resolve, 2500));
+    } catch { /* retry */ }
+    await pause(2500);
   }
-  message.textContent = 'Polar is still confirming your checkout. Refresh this page in a minute, or check your email for the recap.';
 }
-restoreEmailPurchase();
+async function returnFromCheckout() {
+  const params = new URLSearchParams(location.search);
+  const checkout = params.get('checkout_id');
+  if (IN_APP || !checkout) return;
+  const [id, key] = location.hash.slice(1).split('.');
+  $('deliveryReturn').hidden = false;
+  const message = $('deliveryReturnText');
+  const unlocked = await activateLicence(checkout, message);
+  if (unlocked !== null) history.replaceState(null, '', location.pathname);
+  if (unlocked && params.get('recap-email') === 'return' && id && key) await deliveryLink(id, key, message);
+}
+loadLicence().then(returnFromCheckout);
 
 (async function showSamples() {
   const { cards } = recapFor(parseChat(demoChat()), 2026, 'Flat 12', name => name);

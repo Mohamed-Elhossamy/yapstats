@@ -1,5 +1,6 @@
 import { socialFetch, socialCron } from './social.mjs';
 import { funnelFetch } from './funnel.mjs';
+import { licenceFetch } from './licence.mjs';
 const prefix = '/recap-email/';
 const minute = 60_000;
 const day = 24 * 60 * minute;
@@ -92,12 +93,14 @@ function stub(env, id) {
 
 export { SocialPoster } from './social.mjs';
 export { FunnelCounter } from './funnel.mjs';
+export { LicenceLedger } from './licence.mjs';
 
 export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
     if (pathname.startsWith('/s/') || pathname.startsWith('/social/')) return socialFetch(request, env);
     if (pathname.startsWith('/e/')) return funnelFetch(request, env);
+    if (pathname.startsWith('/licence/')) return licenceFetch(request, env);
     if (!pathname.startsWith(prefix)) return env.ASSETS.fetch(request);
     const route = pathname.slice(prefix.length);
     if (request.method === 'GET' && route === 'available') return json({ enabled: configured(env) });
@@ -183,7 +186,9 @@ export class RecapDelivery {
     const checkout = await this.polar('/', {
       products: [env.POLAR_PRODUCT_ID],
       metadata: { yapstats_delivery: id },
-      success_url: `${env.SITE_ORIGIN}/?recap-email=return#${id}.${delivery.claim}`,
+      // Polar fills in {CHECKOUT_ID}. The page unlocks through /licence/activate, like every other purchase;
+      // the fragment only carries the keys for this delivery's download link.
+      success_url: `${env.SITE_ORIGIN}/?checkout_id={CHECKOUT_ID}&recap-email=return#${id}.${delivery.claim}`,
       return_url: env.SITE_ORIGIN,
       allow_trial: false,
     });

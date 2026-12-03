@@ -30,7 +30,7 @@ Enter secrets into Wrangler’s prompt or Cloudflare’s **Worker → Settings �
    ```
 
 3. Set `RECAP_EMAIL_ENABLED` to `"true"` in the sandbox config and redeploy. Use a synthetic chat export and a mailbox you control. Click the Full Recap offer, prepare the ZIP, open Polar and complete the purchase with a Polar Sandbox test card. Verify you receive one email even if you close the Yapstats tab after checkout opens. Download the ZIP from the email and check that it contains the full numbered PNG set and Chat Highlights. In a second run, verify the return page also unlocks the recap and offers the ZIP. [Polar Sandbox documentation](https://polar.sh/docs/integrate/sandbox)
-4. Confirm that leaving a checkout unpaid sends no email and that the free recap works as before. Only the email checkout path uses the sandbox product. The secondary checkout link in this copy still points at the existing live checkout, so leave that link alone during the sandbox purchase test.
+4. Confirm that leaving a checkout unpaid sends no email and that the free recap works as before. Only the email checkout path uses the sandbox product. For an end-to-end check of both checkouts against the Polar sandbox without deploying, run `node tools/qa/licence-e2e.mjs` (see `docs/LICENCE.md`).
 
 ## Release on yapstats.tech
 
@@ -51,5 +51,5 @@ Enter secrets into Wrangler’s prompt or Cloudflare’s **Worker → Settings �
 - Upload limit is 16 MiB. Buyers with a larger recap can still buy through Polar and save their cards from the browser.
 - Pending archives are deleted after Polar reports the checkout expired or failed. A temporary Polar outage can extend cleanup up to one day past the checkout’s recorded expiry.
 - A paid download is valid for seven days after the Worker confirms payment. Resend retries use a stable key within its 24-hour window. Buyers can download directly from the verified return page if email delivery fails.
-- The original storefront and historical browser unlock links remain compatible. The email archive requires its own private key and a verified checkout.
+- Both checkouts unlock the same way: Polar returns the buyer to `/?checkout_id={CHECKOUT_ID}` and the page asks `/licence/activate` for a signed licence (see `docs/LICENCE.md`). The old fixed unlock code no longer works. The email archive requires its own private key and a verified checkout.
 - This project uses a SQLite Durable Object migration. Deploy the Worker project with Wrangler. A static ZIP upload in the Cloudflare dashboard does not run the Worker or create the storage binding.

@@ -9,7 +9,8 @@
       "/recap-email/*",
       "/s/*",
       "/social/*",
-      "/e/*"
+      "/e/*",
+      "/licence/*"
     ]
   },
   "vars": {
@@ -34,6 +35,10 @@
       {
         "name": "FUNNEL",
         "class_name": "FunnelCounter"
+      },
+      {
+        "name": "LICENCES",
+        "class_name": "LicenceLedger"
       }
     ]
   },
@@ -54,6 +59,12 @@
       "tag": "funnel-v1",
       "new_sqlite_classes": [
         "FunnelCounter"
+      ]
+    },
+    {
+      "tag": "licence-v1",
+      "new_sqlite_classes": [
+        "LicenceLedger"
       ]
     }
   ],
@@ -76,6 +87,14 @@
       "namespace_id": "186713",
       "simple": {
         "limit": 60,
+        "period": 60
+      }
+    },
+    {
+      "name": "LICENCE_LIMIT",
+      "namespace_id": "186714",
+      "simple": {
+        "limit": 20,
         "period": 60
       }
     }
