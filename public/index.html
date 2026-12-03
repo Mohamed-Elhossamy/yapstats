@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-itunes-app" content="app-id=6839611903">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/nxtSHo2upXHAqxv4K1plMiugY8ygtdVQIKPoetyFZ0='; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JGPlmUIugqprxY9nLoAEvbYyz6XYFVr9YOwDj02Nh6w='; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Turn your WhatsApp chats and Instagram DMs into shareable recap cards. Find your biggest talker, busiest hour and favourite emoji on your own device.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='y' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffe45c'/%3E%3Cstop offset='1' stop-color='%23ffc62a'/%3E%3C/linearGradient%3E%3Cg id='b'%3E%3Crect x='22.5' y='23.5' width='58' height='40' rx='10'/%3E%3Cpath d='M28.5 59.5V79.5L46.5 61.5z'/%3E%3C/g%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23y)'/%3E%3Cuse href='%23b' x='4' y='4' fill='%23c4961e'/%3E%3Cuse href='%23b' fill='%2317171c'/%3E%3Cg fill='%23ffd633'%3E%3Crect x='33.9' y='36.5' width='7.2' height='16' rx='3.6'/%3E%3Crect x='47.9' y='30.5' width='7.2' height='22' rx='3.6'/%3E%3Crect x='61.9' y='38.5' width='7.2' height='14' rx='3.6'/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
@@ -517,8 +517,10 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 /* As tall as a card and as wide as the screen allows. The gold is drawn inside the edge, because the strip clips anything outside it. */
 @property --spin { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 .is-app .pack--slide { display: flex; flex-direction: column; gap: 10px; width: calc(100% - 4px); height: min(calc(100svh - var(--story-chrome)), 702px); aspect-ratio: auto; min-height: 0; margin: 0 auto; padding: 22px 22px 20px; }
-.is-app .pack--slide .pack-art { flex: 1 1 0; width: min(100%, 270px); min-height: 0; margin: 0 auto; }
-.is-app .pack--slide .pack-ticket { width: 50%; max-width: 132px; color: #17171c; }
+.is-app .pack--slide .pack-art { flex: 1 1 0; width: min(100%, 270px); min-height: 0; margin: 0 auto; container-type: size; }
+/* The fanned tickets stand about 1.65 widths tall, so size them from the space the art gets, or they spill over the heading. */
+.is-app .pack--slide .pack-ticket { width: min(50%, 58cqh); min-height: 0; max-width: 132px; color: #17171c; }
+@container (max-height: 140px) { .is-app .pack--slide .pack-ticket :is(span, b) { display: none; } } /* small phones: blank mini tickets, no spilling text */
 .is-app .pack--slide .pack-copy { flex: 0 0 auto; }
 .is-app .pack--slide { border-radius: 28px; color: #fff; overflow: hidden;
   border: 3px solid transparent;
@@ -3902,7 +3904,10 @@ function fillPackOffer(container, { locked, people, rankings }) {
   const formatList = items => new Intl.ListFormat('en-GB', { style: 'long', type: 'conjunction' }).format(items);
   const lines = [];
   if (personal.length) lines.push(`Personal stats and awards for ${formatList(listed)}.`);
-  if (rankings.length) lines.push(`Bonus rankings: ${formatList(rankings)}.`);
+  // Name a few rankings, not all of them: the full list fills the offer slide and pushes the cards over the heading.
+  const named = rankings.slice(0, 4);
+  if (rankings.length > named.length) named.push(`${rankings.length - named.length} more`);
+  if (rankings.length) lines.push(`Bonus rankings: ${formatList(named)}.`);
   container.querySelector('.pack-details').replaceChildren(...lines.map(line => {
     const detail = document.createElement('li');
     detail.textContent = line;
