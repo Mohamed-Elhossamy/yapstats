@@ -741,6 +741,22 @@
    }
   },
   {
+   "id": "2026-12-15-1230",
+   "at": "2026-12-15T12:30:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/keynote-rewind-v1.mp4",
+   "ig": {
+    "video": "media/2026-12-15-1230/video.mp4",
+    "caption": "Rewind 2026 just dropped for your group chat. Upload the chat, see who yaps the most 👀 Real Yapstats cards from a sample chat, made-up names. Free group cards at yapstats.tech\n\n#groupchat #bestfriends #friendgroup #texting #stats #yapstats"
+   },
+   "tt": {
+    "video": "media/2026-12-15-1230/video.mp4",
+    "title": "Rewind 2026 just dropped for your group chat. Upload the chat, see who yaps the most 👀…",
+    "description": "Rewind 2026 just dropped for your group chat. Upload the chat, see who yaps the most 👀 Real Yapstats cards from a sample chat, made-up names. Free group cards at yapstats.tech\n\n#groupchat #bestfriends #friendgroup #texting #stats #yapstats"
+   }
+  },
+  {
    "id": "2026-12-15-1830",
    "at": "2026-12-15T18:30:00Z",
    "type": "video",
