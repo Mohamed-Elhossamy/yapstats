@@ -326,7 +326,10 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 .rewind-skip, .rewind-tap { transition: opacity 200ms ease; }
 .rewind.is-done .rewind-skip, .rewind.is-done .rewind-tap { opacity: 0; }
 .prediction.from-intro::backdrop { background: transparent; }
-.prediction.from-intro { animation: none; margin: auto; border: 3px solid #17171c; background: #fffbf1; color: #17171c; box-shadow: 9px 9px 0 #17171c; }
+/* The intro's screens are always light, whatever the device theme, so the quiz on top of them is too:
+   light tokens here keep its buttons and names readable in dark mode. */
+.prediction.from-intro { --surface: #fffbf1; --surface-raised: #ece7d9; --text: #17171c; --muted: #575a63; --line: #d6d1c4; --action: #17171c; --on-action: #fff;
+  color-scheme: light; animation: none; margin: auto; border: 3px solid #17171c; background: var(--surface); color: var(--text); box-shadow: 9px 9px 0 #17171c; }
 .vh:focus { outline: none; } /* the hidden recap heading takes focus for screen readers; a ring there is a stray speck */
 /* Hook screens: one line before a key card. */
 .viewer { position: relative; }
@@ -899,7 +902,7 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 </main>
 <footer class="wrap foot">
   <p>Not affiliated with, endorsed by or connected to WhatsApp, Meta or TikTok.</p>
-  <p>Your browser reads your chat export on this device. Email delivery uploads only the finished cards.</p>
+  <p>Your browser reads your chat export on this device. Nothing from it is uploaded.</p>
   <p class="foot-links"><a href="/export-whatsapp-chat/">WhatsApp export guide</a><a href="/export-instagram-messages/">Instagram export guide</a><button class="app-only restore" id="appRestore" type="button">Restore purchase</button><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a class="web-only" href="https://apps.apple.com/app/id6839611903">iPhone, iPad &amp; Mac app</a><a class="web-only" href="https://www.tiktok.com/@yapstats" target="_blank" rel="me noopener noreferrer">TikTok</a><a class="web-only" href="https://www.instagram.com/yapstats/" target="_blank" rel="me noopener noreferrer">Instagram</a><a id="tipLink" target="_blank" rel="noopener noreferrer" hidden>Tip on Ko-fi ↗</a></p>
 </footer>
 <script>(() => {

@@ -15,7 +15,7 @@
   },
   "vars": {
     "SITE_ORIGIN": "https://yapstats.tech",
-    "RECAP_EMAIL_ENABLED": "true",
+    "RECAP_EMAIL_ENABLED": "false",
     "EMAIL_FROM": "Yapstats <recaps@send.yapstats.tech>",
     "POLAR_PRODUCT_ID": "841fbefd-ac86-43e7-b15d-353606206595",
     "IG_APP_ID": "1135781259210895",
