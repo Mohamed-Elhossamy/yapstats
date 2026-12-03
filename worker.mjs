@@ -1,4 +1,5 @@
 import { socialFetch, socialCron } from './social.mjs';
+import { funnelFetch } from './funnel.mjs';
 const prefix = '/recap-email/';
 const minute = 60_000;
 const day = 24 * 60 * minute;
@@ -90,11 +91,13 @@ function stub(env, id) {
 }
 
 export { SocialPoster } from './social.mjs';
+export { FunnelCounter } from './funnel.mjs';
 
 export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
     if (pathname.startsWith('/s/') || pathname.startsWith('/social/')) return socialFetch(request, env);
+    if (pathname.startsWith('/e/')) return funnelFetch(request, env);
     if (!pathname.startsWith(prefix)) return env.ASSETS.fetch(request);
     const route = pathname.slice(prefix.length);
     if (request.method === 'GET' && route === 'available') return json({ enabled: configured(env) });
