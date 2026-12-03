@@ -76,7 +76,7 @@ for r in rows:
     first = caption.split('\n')[0]
     title = first if len(first) <= 90 else first[:89].rsplit(' ', 1)[0] + '…'
     no_ai = all('/ye-' in f for f in r['files'])  # year-end slides are code-drawn cards, no AI images
-    queue.append({'id': pid, 'at': at.strftime('%Y-%m-%dT%H:%M:%SZ'), 'type': r['type'], 'ai': not no_ai,
+    queue.append({'id': pid, 'at': at.strftime('%Y-%m-%dT%H:%M:%SZ'), 'type': r['type'], 'ai': False,  # AI label turned off on both platforms by Mohamed, 3 Dec 2026
                   'ig': {'media': ig, 'caption': caption[:2200]},
                   'tt': {'media': tt, 'title': title, 'description': caption[:4000]}})
 
