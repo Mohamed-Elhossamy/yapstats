@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Turn a WhatsApp group chat export into a private recap. Crown the Chief Yapper, get awards for the group and share the cards. Start free with Yapstats.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta property="og:title" content="Who carried the group chat this year?">
+  <meta property="og:description" content="Group Chat Rewind by Yapstats. The awards are in. Try a fake chat first or make your own free recap.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://yapstats.tech/rewind/">
+  <meta property="og:image" content="https://yapstats.tech/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://yapstats.tech/rewind/">
+  <link rel="icon" href="/favicon.ico">
+  <title>Group Chat Rewind 2026 | Yapstats</title>
+  <style>
+    :root{color-scheme:light;--paper:#fbf6e9;--white:#fffdf7;--ink:#17171c;--muted:#525057;--yellow:#ffd633;--pink:#ff8dc7;--line:#dcd3c5;--radius:22px}
+    *,*::before,*::after{box-sizing:border-box}
+    html{scroll-behavior:auto}
+    body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.5 system-ui,-apple-system,sans-serif}
+    a{color:inherit;text-underline-offset:.22em}
+    a:focus-visible,summary:focus-visible{outline:3px solid #5327a8;outline-offset:5px}
+    .shell{width:min(100% - 2.5rem, 68rem);margin-inline:auto}
+    header{display:flex;align-items:center;justify-content:space-between;padding-block:1.15rem;border-bottom:1px solid var(--line);gap:1rem}
+    .brand{display:inline-flex;align-items:center;gap:.65rem;text-decoration:none;font-size:1.24rem;font-weight:850;letter-spacing:-.04em}
+    .mark{width:2.15rem;height:2.15rem;border-radius:.6rem;background:var(--yellow);display:inline-grid;place-items:center}
+    .bubble{width:1.18rem;height:.85rem;border-radius:.34rem;background:var(--ink);position:relative;display:grid;place-items:center}
+    .bubble::after{content:"";position:absolute;bottom:-.15rem;left:.23rem;border:.17rem solid transparent;border-left-color:var(--ink);transform:rotate(6deg)}
+    .bubble::before{content:"";width:.13rem;height:.23rem;background:var(--yellow);border-radius:1rem;box-shadow:-.26rem 0 var(--yellow),.26rem 0 var(--yellow)}
+    .top-link{font-weight:720;font-size:.92rem}
+    .hero{display:grid;grid-template-columns:1.12fr 1fr;align-items:center;gap:clamp(2.3rem,6vw,5rem);padding-block:clamp(3.2rem,8vw,6rem)}
+    .eyebrow,.card-label{margin:0 0 .85rem;font-size:.8rem;font-weight:840;letter-spacing:.085em;text-transform:uppercase}
+    h1,h2,h3,p{margin-top:0}
+    h1{max-width:12ch;font-size:clamp(3rem,6.5vw,6.15rem);line-height:.96;letter-spacing:-.073em;margin-bottom:1.2rem}
+    .lede{color:var(--muted);font-size:clamp(1.03rem,2vw,1.2rem);max-width:39ch;margin-bottom:1.4rem}
+    .actions{display:flex;flex-wrap:wrap;align-items:center;gap:.9rem;margin-bottom:.85rem}
+    .button{display:inline-flex;align-items:center;justify-content:center;min-height:3.25rem;padding:.6rem 1.15rem;border:2px solid var(--ink);border-radius:.7rem;background:var(--yellow);font-weight:820;text-decoration:none;text-align:center}
+    .button:hover{background:var(--ink);color:var(--white)}
+    .text-action{font-weight:750;padding-block:.55rem}
+    .small{font-size:.91rem;color:var(--muted);margin-bottom:0}
+    .hero-card{padding:clamp(1.1rem,4vw,1.75rem);border:2px solid var(--ink);border-radius:var(--radius);background:var(--white);box-shadow:8px 8px 0 var(--ink);margin:0;position:relative}
+    .award{background:var(--pink);border-radius:calc(var(--radius) - 5px);padding:clamp(1.15rem,4vw,1.75rem);margin-bottom:1.25rem}
+    .award h2{font-size:clamp(1.65rem,4vw,2.5rem);line-height:1.05;letter-spacing:-.055em;margin-bottom:.25rem}
+    .metric{font-size:clamp(3.5rem,8vw,6rem);line-height:1.02;letter-spacing:-.09em;font-weight:900;margin-bottom:.3rem}
+    .award p:last-child,.hero-card p:last-child{margin-bottom:0}
+    .ranks{list-style:none;margin:0;padding:0}
+    .ranks li{padding:.42rem 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:1rem;font-weight:730}
+    .ranks li:last-child{padding-bottom:.85rem}
+    section{padding-block:2.4rem;border-top:1px solid var(--line)}
+    section h2{font-size:clamp(1.8rem,4vw,2.7rem);line-height:1.02;letter-spacing:-.055em;margin-bottom:1rem}
+    .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:.85rem;margin-top:1.15rem}
+    .tile{min-width:0;padding:1.15rem;border:1px solid var(--ink);border-radius:var(--radius);background:var(--white)}
+    .tile:nth-child(1){background:#e5f4a8}.tile:nth-child(2){background:#cce9ff}.tile:nth-child(3){background:#fbd3fa}
+    .tile h3{margin-bottom:.4rem;font-size:1.4rem;line-height:1.12;letter-spacing:-.035em}
+    .tile p{margin-bottom:0}
+    .steps{padding-left:1.45rem;max-width:49rem}
+    .steps li{padding-left:.25rem;margin-bottom:.6rem}
+    .price{margin:.8rem 0 1.2rem}
+    .faq{max-width:48rem}
+    details{border-top:1px solid var(--line);padding:.85rem 0}
+    summary{cursor:pointer;font-weight:780}
+    details p{margin:.55rem 0 .25rem}
+    footer{padding-block:1.4rem 2.2rem;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:.6rem 1.5rem;font-size:.89rem;color:var(--muted)}
+    @media(max-width:690px){.hero{grid-template-columns:1fr;gap:2.2rem;padding-block:2.75rem}.hero-card{margin-right:7px}.cards{grid-template-columns:1fr}.shell{width:min(100% - 2rem, 68rem)}}
+  </style>
+</head>
+<body>
+  <header class="shell">
+    <a class="brand" href="/"><span class="mark" aria-hidden="true"><span class="bubble"></span></span>Yapstats</a>
+    <a class="top-link" href="#how">How it works</a>
+  </header>
+  <main class="shell">
+    <div class="hero">
+      <div>
+        <p class="eyebrow">Group Chat Rewind 2026</p>
+        <h1>Who carried the group chat?</h1>
+        <p class="lede">Crown the Chief Yapper, hand out awards and send the results back to the chat. Yapstats makes shareable cards from your chat export.</p>
+        <div class="actions">
+          <a class="button" href="https://apps.apple.com/app/id6839611903">Get Yapstats free</a>
+          <a class="text-action" href="/#hero">Use it in your browser</a>
+        </div>
+        <p class="small">For iPhone, iPad and compatible Macs, or use the web version on Android. Your chat is read on your device.</p>
+      </div>
+      <figure class="hero-card" aria-labelledby="sample-title">
+        <figcaption class="card-label" id="sample-title">The Sunday Plans chat · Sample recap</figcaption>
+        <div class="award">
+          <h2>Chief Yapper</h2>
+          <p class="metric">47%</p>
+          <p><strong>Maya</strong> sent nearly half the messages.</p>
+        </div>
+        <ol class="ranks" aria-label="Other sample rankings">
+          <li><span>2. Jules</span><span>31%</span></li>
+          <li><span>3. Ava</span><span>22%</span></li>
+        </ol>
+        <p class="small">Fictional group and numbers.</p>
+      </figure>
+    </div>
+    <section aria-labelledby="demo-title">
+      <h2 id="demo-title">Everyone gets an award.</h2>
+      <p>Here’s what the Sunday Plans chat would get. Select <strong>Try a sample chat</strong> in the app or <a href="/#hero">open the browser recap</a> to try it free.</p>
+      <div class="cards">
+        <article class="tile"><p class="card-label">Maya</p><h3>Chief Yapper</h3><p>47% of all messages.</p></article>
+        <article class="tile"><p class="card-label">Jules</p><h3>Night Owl</h3><p>126 messages after midnight.</p></article>
+        <article class="tile"><p class="card-label">Ava</p><h3>Chat Starter</h3><p>Woke the chat up 61 times.</p></article>
+      </div>
+    </section>
+    <section id="how" aria-labelledby="how-title">
+      <h2 id="how-title">Make your own rewind.</h2>
+      <ol class="steps">
+        <li>Open your WhatsApp group and tap its name.</li>
+        <li>Choose <strong>Export Chat</strong>, then <strong>Without Media</strong>.</li>
+        <li>Open the export in Yapstats, see your awards and share the cards you choose.</li>
+      </ol>
+      <p class="price">The core recap is free. The optional Full Recap adds personal cards and extra rankings. Pay £2.99 once in the UK App Store or on the web. Each version has its own purchase and restore process.</p>
+      <a class="button" href="https://apps.apple.com/app/id6839611903">Get Yapstats free</a>
+    </section>
+    <section class="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Before you export</h2>
+      <details><summary>Where does my chat go?</summary><p>The Yapstats app reads the export on your device. Only send cards to people you want to see them.</p></details>
+      <details><summary>Can I see it without using my chat?</summary><p>Yes. Open the app and select <strong>Try a sample chat</strong>.</p></details>
+      <details><summary>Why can’t I export my chat?</summary><p>Some chats have export restrictions. You can still try the sample or pick a chat you can export.</p></details>
+    </section>
+  </main>
+  <footer class="shell"><a href="/">Yapstats home</a><a href="/privacy/">Privacy</a><a href="/press/">Press kit</a><span>Yapstats is independent of WhatsApp and Meta.</span></footer>
+</body>
+</html>
