@@ -1,7 +1,7 @@
 // Social poster: every 5 minutes the cron reads the queue from the social-queue branch on GitHub,
 // publishes due posts to Instagram (Instagram API with Unified Login: a never-expiring
 // Business Integration System User token on graph.facebook.com) and sends them to the
-// TikTok inbox as drafts (Content Posting API, MEDIA_UPLOAD). State lives in one Durable Object.
+// TikTok inbox as drafts (Content Posting API, MEDIA_UPLOAD), or, when BUFFER_API_KEY is set, schedules TikTok posts in Buffer instead. State lives in one Durable Object.
 //
 // Public routes: /s/media/<id>/<file>.jpg and /s/media/<id>/video.mp4 serve queue media from yapstats.tech, because Instagram and
 // TikTok fetch media by URL and TikTok only pulls from a verified URL prefix.
@@ -15,6 +15,13 @@ const GRACE = 3 * 36e5;          // a post more than 3 hours late is skipped, no
 const MAX_TRIES = 3;
 const WAIT_LIMIT = 2 * 36e5;     // give up on a container/draft still processing after 2 hours
 const BUDGET = 40;               // outbound requests per run (Workers free plan allows 50)
+// Buffer (optional): when BUFFER_API_KEY is set, TikTok posts go through Buffer, whose audited TikTok app publishes them
+// publicly at the scheduled time, so no phone is needed. The TikTok inbox drafts stop. Buffer's free plan holds 10 queued
+// posts per channel, so posts are handed over only LEAD ahead of their time (3 posts a day -> at most ~5 waiting).
+const BUFFER_API = 'https://api.buffer.com';
+const BUFFER_UPLOADS = 'https://uploads.buffer.com';
+const LEAD = 36 * 36e5;
+const BUFFER_IMAGES = 10;        // Buffer takes at most 10 images per TikTok post
 
 const html = (title, body, status = 200) => new Response(
   `<!doctype html><meta name="viewport" content="width=device-width"><title>${title}</title><body style="font:18px system-ui;padding:24px;max-width:640px"><h1>${title}</h1><p>${body}</p></body>`,
@@ -178,13 +185,18 @@ export class SocialPoster {
       const ig = await this.instagramAccount(now);
       const tt = await this.tiktokAccount(now);
       const done = [];
+      const buffer = this.env.BUFFER_API_KEY ? await this.bufferAccount() : null;
       for (const post of queue.posts) {
         const at = Date.parse(post.at);
-        if (!(at <= now)) continue;
+        const steps = [['ig', ig, this.instagramStep], ['tt', tt, this.tiktokStep]];
+        if (this.env.BUFFER_API_KEY) steps[1] = ['bf', buffer, this.bufferStep];
+        if (!(at <= now) && !(buffer && at - now <= LEAD)) continue;
         const state = (await this.storage.get(`post:${post.id}`)) || {};
         const before = JSON.stringify(state);
         this.save = () => this.storage.put(`post:${post.id}`, state); // steps save before any call that can't be repeated
-        for (const [key, account, step] of [['ig', ig, this.instagramStep], ['tt', tt, this.tiktokStep]]) {
+        for (const [key, account, step] of steps) {
+          if (at > now && key !== 'bf') continue; // only Buffer gets posts ahead of time
+          if (key === 'bf' && state.tt?.stage) continue; // already sent as a TikTok draft before Buffer was switched on
           const s = state[key] ||= {};
           if (['done', 'failed', 'missed', 'unknown'].includes(s.stage)) continue;
           if (!s.stage && now - at > GRACE) { s.stage = 'missed'; await this.log(post.id, key, 'missed: more than 3 hours late'); continue; }
@@ -199,7 +211,7 @@ export class SocialPoster {
             if (s.stage === 'initiating') s.stage = 'unknown';
             else if (!error.retry || s.tries >= MAX_TRIES) s.stage = s.stage === 'publishing' ? 'unknown' : 'failed';
             await this.log(post.id, key, `${s.stage === 'failed' || s.stage === 'unknown' ? 'FAILED' : 'retrying'}: ${error.message}`);
-            if (s.stage === 'failed' || s.stage === 'unknown') await this.alert(`${key === 'ig' ? 'Instagram' : 'TikTok'} post ${post.id} failed`, error.message);
+            if (s.stage === 'failed' || s.stage === 'unknown') await this.alert(`${{ ig: 'Instagram', tt: 'TikTok', bf: 'Buffer (TikTok)' }[key]} post ${post.id} failed`, error.message);
           }
         }
         if (JSON.stringify(state) !== before) {
@@ -329,6 +341,96 @@ export class SocialPoster {
     }
   }
 
+  /* ---------- Buffer (TikTok without a phone) ---------- */
+
+  buffer(query, variables) {
+    return this.request(BUFFER_API, { method: 'POST', body: JSON.stringify({ query, variables }),
+      headers: { authorization: `Bearer ${this.env.BUFFER_API_KEY}`, 'content-type': 'application/json' } });
+  }
+
+  async bufferData(query, variables) {
+    const body = await this.buffer(query, variables);
+    if (body.errors?.length || !body.data || body._status >= 400) {
+      const error = new ApiError(`Buffer: ${body.errors?.map(e => e.message).join('; ') || body.raw || 'HTTP ' + body._status}`, ![401, 403].includes(body._status));
+      error.refused = body._status < 500; // Buffer answered with a refusal, so nothing was created
+      throw error;
+    }
+    return body.data;
+  }
+
+  // The organization and TikTok channel are looked up once and kept (BUFFER_CHANNEL_ID picks one if there are several).
+  async bufferAccount() {
+    const saved = await this.storage.get('bf');
+    if (saved?.channelId) return saved;
+    try {
+      const data = await this.bufferData('query { account { organizations { id } } }');
+      for (const { id: organizationId } of data.account.organizations) {
+        const { channels } = await this.bufferData('query($o: OrganizationId!) { channels(input: { organizationId: $o }) { id service name } }', { o: organizationId });
+        const channel = channels.find(c => this.env.BUFFER_CHANNEL_ID ? c.id === this.env.BUFFER_CHANNEL_ID : c.service === 'tiktok');
+        if (channel) {
+          const account = { organizationId, channelId: channel.id, name: channel.name };
+          await this.storage.put('bf', account);
+          await this.log('-', 'buffer', `connected TikTok channel ${channel.name}`);
+          return account;
+        }
+      }
+      await this.alert('Buffer has no TikTok channel', 'Connect TikTok in Buffer (Channels).', 'bf-channel');
+    } catch (error) {
+      await this.log('-', 'buffer', `setup failed: ${error.message}`);
+    }
+    return null;
+  }
+
+  // Upload each image or the video to Buffer from its yapstats.tech URL, wait until Buffer has processed them,
+  // then create one post scheduled for the queue time. The create call is never repeated: a duplicate is worse than a gap.
+  async bufferStep(post, s, bf, now) {
+    const files = post.tt.video ? [post.tt.video] : pickImages(post.tt.media, post.type);
+    if (!s.stage) Object.assign(s, { stage: 'uploading', assets: [] });
+    if (s.stage === 'uploading') {
+      for (let i = s.assets.length; i < files.length; i++) {
+        const body = await this.request(`${BUFFER_UPLOADS}/uploads/url`, { method: 'POST',
+          headers: { authorization: `Bearer ${this.env.BUFFER_API_KEY}`, 'content-type': 'application/json' },
+          body: JSON.stringify({ url: this.mediaUrl(files[i]), metadata: { name: `${post.id}-${files[i].split('/').pop()}`, organizationId: bf.organizationId } }) });
+        const asset = body.asset || body;
+        if (body._status >= 400 || !asset.id) throw new ApiError(`Buffer upload ${body._status}: ${JSON.stringify(body).slice(0, 200)}`, body._status >= 500 || body._status === 429);
+        s.assets.push({ id: asset.id, ready: body._status === 200 && asset.status !== 'processing' });
+        await this.save();
+      }
+      Object.assign(s, { stage: 'processing', since: now });
+    }
+    if (s.stage === 'processing') {
+      const waiting = s.assets.filter(a => !a.ready).map(a => a.id);
+      if (waiting.length) {
+        const data = await this.bufferData('query($i: AssetsInput!) { assets(input: $i) { edges { node { id status } } } }',
+          { i: { ids: waiting, organizationId: bf.organizationId } });
+        for (const { node } of data.assets.edges) {
+          const a = s.assets.find(x => x.id === node.id);
+          if (node.status === 'failed') { delete s.stage; s.assets = []; throw new ApiError(`Buffer could not process ${node.id}`); }
+          if (a && node.status === 'ready') a.ready = true;
+        }
+        if (s.assets.some(a => !a.ready)) {
+          if (now - s.since > WAIT_LIMIT) throw new ApiError('Buffer still processing media after 2 hours', false);
+          return;
+        }
+      }
+      s.stage = 'initiating';
+      await this.save();
+      const at = Date.parse(post.at);
+      const late = at <= now;
+      const data = await this.bufferData(`mutation($p: CreatePostInput!) { createPost(input: $p) {
+        ... on PostActionSuccess { post { id } } ... on MutationError { message } } }`, { p: {
+        channelId: bf.channelId, schedulingType: 'automatic', mode: late ? 'shareNow' : 'customScheduled', ...(late ? {} : { dueAt: post.at }),
+        text: post.tt.description, metadata: { tiktok: { title: post.tt.title, isAiGenerated: !!post.ai } },
+        assets: post.tt.video ? [{ video: { id: s.assets[0].id } }] : s.assets.map(a => ({ image: { id: a.id } })),
+      } }).catch(error => { if (error.refused) s.stage = 'processing'; throw error; });
+      const made = data.createPost;
+      if (!made?.post?.id) { s.stage = 'failed'; throw new ApiError(`Buffer refused the post: ${made?.message || 'no id'}`, false); }
+      Object.assign(s, { stage: 'done', postId: made.post.id });
+      delete s.assets;
+      await this.log(post.id, 'bf', `scheduled in Buffer for ${post.at} (${made.post.id})`);
+    }
+  }
+
   /* ---------- reporting ---------- */
 
   async log(id, platform, message) {
@@ -361,7 +463,21 @@ export class SocialPoster {
     return {
       instagram: ig ? { connected: true, username: ig.username, tokenExpires: new Date(ig.expires).toISOString() } : { connected: false },
       tiktok: tt ? { connected: true, refreshExpires: new Date(tt.refreshExp).toISOString() } : { connected: false },
+      buffer: this.env.BUFFER_API_KEY ? { keySet: true, ...((await this.storage.get('bf')) || { channel: 'not found yet' }) } : { keySet: false },
       posts: states, log: (log || []).slice(0, 40),
     };
   }
+}
+
+// Which images Buffer gets when a post has more than 10. Slideshows follow the kit's shape (intro, N people, divider,
+// N reveal cards, awards, closing): drop the reveal cards, as tools/build_queue.py does for Instagram.
+export function pickImages(media, type = '') {
+  const n = media.length;
+  if (n <= BUFFER_IMAGES) return media;
+  if (type.startsWith('slideshow') && (n - 4) % 2 === 0) {
+    const people = (n - 4) / 2;
+    const keep = [...Array(people + 2).keys(), n - 2, n - 1];
+    if (keep.length <= BUFFER_IMAGES) return keep.map(i => media[i]);
+  }
+  return [...media.slice(0, BUFFER_IMAGES - 1), media[n - 1]];
 }
