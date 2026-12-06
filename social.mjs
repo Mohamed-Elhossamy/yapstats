@@ -345,7 +345,7 @@ export class SocialPoster {
 
   buffer(query, variables) {
     return this.request(BUFFER_API, { method: 'POST', body: JSON.stringify({ query, variables }),
-      headers: { authorization: `Bearer ${this.env.BUFFER_API_KEY}`, 'content-type': 'application/json' } });
+      headers: { authorization: `Bearer ${this.env.BUFFER_API_KEY.trim()}`, 'content-type': 'application/json' } });
   }
 
   async bufferData(query, variables) {
@@ -389,7 +389,7 @@ export class SocialPoster {
     if (s.stage === 'uploading') {
       for (let i = s.assets.length; i < files.length; i++) {
         const body = await this.request(`${BUFFER_UPLOADS}/uploads/url`, { method: 'POST',
-          headers: { authorization: `Bearer ${this.env.BUFFER_API_KEY}`, 'content-type': 'application/json' },
+          headers: { authorization: `Bearer ${this.env.BUFFER_API_KEY.trim()}`, 'content-type': 'application/json' },
           body: JSON.stringify({ url: this.mediaUrl(files[i]), metadata: { name: `${post.id}-${files[i].split('/').pop()}`, organizationId: bf.organizationId } }) });
         const asset = body.asset || body;
         if (body._status >= 400 || !asset.id) throw new ApiError(`Buffer upload ${body._status}: ${JSON.stringify(body).slice(0, 200)}`, body._status >= 500 || body._status === 429);
