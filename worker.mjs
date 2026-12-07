@@ -1,6 +1,6 @@
 import { socialFetch, socialCron } from './social.mjs';
 import { funnelFetch } from './funnel.mjs';
-import { licenceFetch, polarApi } from './licence.mjs';
+import { licenceFetch, polarApi, POLAR_VERSION } from './licence.mjs';
 const prefix = '/recap-email/';
 const minute = 60_000;
 const day = 24 * 60 * minute;
@@ -163,7 +163,7 @@ export class RecapDelivery {
     const api = polarApi(this.env);
     const response = await fetch(`${api}/v1/checkouts${path}`, {
       method: body ? 'POST' : 'GET',
-      headers: { authorization: `Bearer ${this.env.POLAR_ACCESS_TOKEN}`, 'content-type': 'application/json' },
+      headers: { authorization: `Bearer ${this.env.POLAR_ACCESS_TOKEN}`, 'content-type': 'application/json', 'polar-version': POLAR_VERSION },
       body: body ? JSON.stringify(body) : undefined,
       signal: AbortSignal.timeout(10_000),
     });

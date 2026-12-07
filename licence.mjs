@@ -10,6 +10,8 @@
 
 export const MAX_DEVICES = 3;
 // Polar's API. Tests may point the sandbox at a local fake with POLAR_API_ORIGIN; production always uses api.polar.sh.
+// Pinned so Polar's default-version changes (e.g. 2027-01 on 11 Jan 2027) can't change behaviour silently.
+export const POLAR_VERSION = '2026-10';
 export const polarApi = env => env.POLAR_SANDBOX === 'true' ? env.POLAR_API_ORIGIN || 'https://sandbox-api.polar.sh' : 'https://api.polar.sh';
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 const headers = { 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex, nofollow', 'referrer-policy': 'no-referrer' };
@@ -107,7 +109,7 @@ export class LicenceLedger {
 
   async polarCheckout(id) {
     const response = await fetch(`${polarApi(this.env)}/v1/checkouts/${id}`, {
-      headers: { authorization: `Bearer ${this.env.POLAR_ACCESS_TOKEN}` },
+      headers: { authorization: `Bearer ${this.env.POLAR_ACCESS_TOKEN}`, 'polar-version': POLAR_VERSION },
       signal: AbortSignal.timeout(10_000),
     });
     if (response.status === 404) return null;

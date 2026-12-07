@@ -43,6 +43,7 @@ function fixture({ key = privateKey, limited = false } = {}) {
     if (!url.startsWith('https://api.polar.sh/v1/checkouts/')) return realFetch(input, init);
     polar.calls++;
     assert.equal(new Headers(init?.headers).get('authorization'), 'Bearer test-polar-token');
+    assert.equal(new Headers(init?.headers).get('polar-version'), '2026-10');
     if (polar.down) return new Response('{}', { status: 503 });
     if (!polar.found) return new Response('{}', { status: 404 });
     return Response.json({ id: url.split('/').pop(), status: polar.status, product_id: polar.product });

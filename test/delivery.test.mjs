@@ -58,6 +58,7 @@ function fixture(t) {
       return new Response(null, { status: failMail ? 503 : 201 });
     }
     assert.equal(url.hostname, 'api.polar.sh');
+    assert.equal(init.headers['polar-version'], '2026-10');
     if (init.method === 'POST') details = JSON.parse(init.body);
     return Response.json({ id: checkout, product_id: product, status, metadata: details.metadata,
       url: 'https://buy.polar.sh/test', expires_at: new Date(Date.now() + day).toISOString(),
