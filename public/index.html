@@ -91,8 +91,11 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 .btn:disabled { opacity: .42; cursor: default; transform: none; }
 .actions .btn { min-height: 55px; padding-inline: 20px; border-radius: 999px; }
 .vh:focus-visible + .btn { outline: 2px solid var(--text); outline-offset: 5px; }
-.file-note { flex-basis: 100%; color: var(--muted); font-size: .84rem; }
-.file-note a { display: inline-block; padding-block: 6px; color: var(--text); font-weight: 700; text-underline-offset: .22em; }
+.start-notes { flex-basis: 100%; display: grid; justify-items: start; gap: 10px; }
+.file-note { display: flex; align-items: flex-start; gap: 8px; color: var(--muted); font-size: .84rem; line-height: 1.45; max-width: 54ch; }
+.desktop-note { display: block; padding-left: 23px; }
+.file-note .icon { width: 15px; height: 15px; margin-top: .14em; }
+.file-note a { color: var(--text); font-weight: 700; text-underline-offset: .22em; }
 .in-app { max-width: 48ch; padding: 10px 14px; border-left: 4px solid var(--accent); border-radius: 4px 12px 12px 4px; background: var(--surface); font-size: .9rem; }
 .in-app a { font-weight: 740; }
 .error { color: var(--danger); font-weight: 650; max-width: 48ch; }
@@ -112,10 +115,12 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 .band { padding-block: clamp(38px, 5vw, 66px); border-top: 1px solid var(--line); }
 .band h2 { font-size: clamp(1.9rem, 3.5vw, 3.15rem); }
 .note { color: var(--muted); font-size: .9rem; }
-.hero-offer { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 14px 0; border-block: 1px solid var(--line); max-width: 540px; }
+.hero-offer { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 12px 12px 12px 14px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); max-width: 500px; }
 .hero-offer strong { display: block; line-height: 1.3; }
-.hero-offer p { color: var(--muted); font-size: .84rem; line-height: 1.35; margin-top: 3px; }
+.hero-offer p { color: var(--muted); font-size: .84rem; line-height: 1.35; margin-top: 2px; }
 .hero-offer .offer-price { color: var(--muted); font-size: .85em; margin-left: .25em; }
+.hero-offer .checkout-link { padding: 9px 16px; border-radius: 999px; background: var(--action); color: var(--on-action); text-decoration: none; white-space: nowrap; transition: background-color 220ms var(--ease); }
+.hero-offer .checkout-link:hover { background: color-mix(in srgb, var(--action), var(--on-action) 12%); }
 .mini-deck { position: relative; width: 46px; height: 40px; }
 .mini-deck i { position: absolute; left: 12px; top: 5px; width: 22px; height: 30px; border: 1px solid #17171c; border-radius: 4px; background: #ff8fbd; transform: translateX(-8px) rotate(-16deg); }
 .mini-deck i:nth-child(2) { background: #74c5ff; transform: translateX(8px) rotate(16deg); }
@@ -123,16 +128,26 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 .mini-deck i:last-child::after { content: ""; position: absolute; inset: 6px 5px; border-block: 1px solid #17171c; }
 .checkout-link { width: fit-content; padding-block: 10px; font-size: .84rem; font-weight: 780; text-underline-offset: .25em; }
 .checkout-link:hover { text-decoration-thickness: 2px; }
-.recap-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px clamp(24px, 5vw, 64px); margin-top: 28px; }
-.recap-option { display: grid; align-content: start; gap: 10px; padding-top: 16px; border-top: 2px solid var(--line); }
+.recap-options { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-items: start; gap: 20px; margin-top: 28px; }
+.recap-option { display: grid; align-content: start; gap: 14px; padding: clamp(20px, 3vw, 30px); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.option-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .recap-option h3 { font-size: clamp(1.35rem, 3vw, 1.8rem); text-align: left; }
-.recap-option p { color: var(--muted); max-width: 47ch; }
-.option-full { border-color: var(--accent); }
-.option-full mark { font-size: .67em; margin-inline-start: .25em; padding: .14em .36em; }
+.recap-option p { color: var(--muted); font-size: .95rem; line-height: 1.5; max-width: 52ch; }
+.option-tag { flex: none; padding: 4px 11px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: .8rem; font-weight: 760; }
+.card-chips { display: flex; flex-wrap: wrap; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.card-chips li { display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--ink); font-size: .84rem; font-weight: 620; line-height: 1.3; }
+.card-chips .chip-locked { color: var(--muted); border-style: dashed; background: transparent; }
+.card-chips .chip-locked .icon { width: 13px; height: 13px; }
+.option-full { border: 1.5px solid var(--accent); background: color-mix(in srgb, var(--accent) 5%, var(--surface)); }
+.option-full .option-tag { border-color: transparent; background: var(--accent); color: var(--on-accent); }
+.option-full .checkout-link { width: 100%; min-height: 52px; margin-top: 4px; padding-block: 10px; border-radius: 999px; font-size: 1rem; text-decoration: none; }
 .recap-privacy { margin-top: 22px; }
-.app-note { display: flex; align-items: center; gap: 6px; margin-top: -4px; }
+.app-note { align-items: center; white-space: nowrap; padding: 7px 14px 7px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); text-decoration: none; transition: border-color 220ms var(--ease); }
+.app-note:hover { border-color: var(--muted); }
 .app-note b { color: var(--text); }
-.app-note svg { flex: none; width: 16px; height: 16px; }
+.app-note .icon { margin-top: 0; color: var(--text); }
+.app-note-arrow { color: var(--text); font-weight: 700; transition: translate 220ms var(--ease); }
+.app-note:hover .app-note-arrow { translate: 2px 0; }
 .howto { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 26px; }
 .panel { border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(17px, 3vw, 30px); }
 .panel h3 { font-size: 1.35rem; margin-bottom: 14px; }
@@ -275,17 +290,18 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
   .gallery-open:active img { transform: scale(.98); }
 }
 /* Landing: the export steps open in place, and the sample chat sits beside them, right under the upload button. */
-.start-help { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 20px; margin-top: -6px; }
-.quick-guide summary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; cursor: pointer; font-weight: 750; text-decoration: underline; text-underline-offset: .22em; list-style: none; }
+.start-help { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0 22px; margin-top: -6px; font-size: .92rem; }
+.quick-guide summary { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; font-weight: 700; list-style: none; }
+.quick-guide summary:hover, .start-sample:hover { text-decoration: underline; text-underline-offset: .22em; }
 .quick-guide summary::-webkit-details-marker { display: none; }
-.quick-guide summary::after { content: "▾"; font-size: .8em; text-decoration: none; transition: transform 200ms var(--ease); }
-.quick-guide[open] summary::after { transform: rotate(180deg); }
+.quick-guide summary::after { content: ""; width: 6px; height: 6px; margin-top: -3px; border-right: 1.8px solid currentColor; border-bottom: 1.8px solid currentColor; transform: rotate(45deg); transition: transform 200ms var(--ease), margin 200ms var(--ease); }
+.quick-guide[open] summary::after { transform: rotate(225deg); margin-top: 3px; }
 .quick-guide[open] { flex-basis: 100%; order: 2; }
 .quick-guide ol { margin: 2px 0 6px; padding: 12px 14px 12px 32px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); font-size: .9rem; line-height: 1.45; }
 .quick-guide li { margin-block: 6px; color: var(--muted); }
 .quick-guide li b { color: var(--text); }
 .quick-guide a { font-weight: 700; }
-.start-sample { min-height: 44px; padding: 0; }
+.start-help .start-sample { min-height: 44px; padding: 0; font-weight: 700; text-decoration: none; }
 .is-app .start-sample { display: none; } /* the app's lede already offers the sample chat */
 /* Group Chat Rewind intro: full screen, tap to go on. */
 .rewind { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 84px 24px 64px; background: #ffd92e; color: #17171c; text-align: center; cursor: pointer; overscroll-behavior: contain; transition: background-color 380ms var(--ease); }
@@ -346,6 +362,7 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 .hook { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; padding: 24px; border: 3px solid #17171c; border-radius: 24px; background: #ffd92e; color: #17171c; cursor: pointer; }
 .hook p { max-width: 13ch; margin: 0; padding: 22px 24px; border: 3px solid #17171c; border-radius: 28px 28px 28px 8px; background: #fffbf1; box-shadow: 9px 9px 0 #17171c; font-size: clamp(1.9rem, 8.6vw, 2.8rem); font-weight: 900; letter-spacing: -.05em; line-height: 1.04; text-align: left; text-wrap: balance; rotate: -2deg; }
 @media (max-width: 760px) {
+  .recap-options { grid-template-columns: 1fr; }
   .hero { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .hero-copy { display: contents; } /* lets the sample cards sit between the upload button and the paid offer */
   .fan { order: 1; margin-block: 10px; }
@@ -360,8 +377,7 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
   .hero { padding-top: 34px; }
   .hero-copy { gap: 15px; }
   .hero-offer { gap: 12px; }
-  .hero-offer .checkout-link { max-width: 9ch; line-height: 1.25; }
-  .recap-options { grid-template-columns: 1fr; }
+  .hero-offer { grid-template-columns: 40px minmax(0, 1fr) auto; padding-inline: 12px 10px; }
   .result { --story-chrome: 300px; }
   .pack { grid-template-columns: 1fr; gap: 4px; }
   .pack-art { min-height: 90px; width: min(100%, 156px); margin-bottom: 9px; }
@@ -404,6 +420,7 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 .is-app .fan { order: 1; width: min(84%, 372px, calc((var(--app-h, 100svh) - var(--home-rest)) * 1.1)); margin-block: 20px 12px; } /* room above and below: the samples grow and float, and must not sit on the title or the button */
 .is-app .actions, .is-app .error { order: 2; }
 .is-app .actions { justify-content: center; text-align: center; gap: 8px; }
+.is-app .start-notes { justify-items: center; }
 .is-app .actions .btn { width: 100%; min-height: 60px; font-size: 1.08rem; }
 .is-app .buy-full, .is-app .unlocked { order: 3; }
 .is-app .lede.app-only { order: 4; max-width: none; margin-top: 2px; text-align: center; font-size: .78rem; color: var(--muted); }
@@ -712,16 +729,18 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
             </details>
             <button class="sample-link start-sample" type="button">Try the sample chat</button>
           </div>
-          <p class="file-note">WhatsApp or Instagram. Your chat is read on this device and never uploaded.</p>
-          <p class="file-note desktop-note" id="desktopNote" hidden>On a computer? Chat exports are made on your phone, so the quickest way is to open <b>yapstats.tech</b> on your phone.</p>
-          <p class="file-note app-note web-only"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><span><b>Now on iPhone:</b> <a href="https://apps.apple.com/app/id6839611903">Yapstats on the App Store</a>, with TikTok chats too.</span></p>
+          <div class="start-notes">
+            <p class="file-note"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg><span>WhatsApp or Instagram. Your chat is read on this device and never uploaded.</span></p>
+            <p class="file-note desktop-note" id="desktopNote" hidden>On a computer? Chat exports are made on your phone, so the quickest way is to open <b>yapstats.tech</b> on your phone.</p>
+            <a class="file-note app-note web-only" href="https://apps.apple.com/app/id6839611903"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><span><b>Now on iPhone</b> · with TikTok chats too</span><span class="app-note-arrow" aria-hidden="true">→</span></a>
+          </div>
         </div>
         <p class="error" id="error" role="alert" hidden></p>
         <p class="in-app" id="inApp" hidden></p>
         <div class="hero-offer" id="heroOffer" hidden>
           <div class="mini-deck" aria-hidden="true"><i></i><i></i><i></i></div>
-          <div><strong>Full recap <span class="offer-price">£2.99</span></strong><p>Personal cards and extra rankings for your chat.</p></div>
-          <a class="checkout-link" target="_blank" rel="noopener noreferrer">Get full recap <span aria-hidden="true">↗</span></a>
+          <div><strong>Full recap <span class="offer-price">£2.99</span></strong><p>A card for every member, plus 22 extras.</p></div>
+          <a class="checkout-link" target="_blank" rel="noopener noreferrer">Get it <span aria-hidden="true">↗</span></a>
         </div>
         <div class="panel" id="deliveryReturn" hidden>
           <p role="status" id="deliveryReturnText">Checking your Polar purchase…</p>
@@ -737,13 +756,15 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
       <h2 id="what-you-get">What’s in the recap?</h2>
       <div class="recap-options">
         <article class="recap-option">
-          <h3>Free recap</h3>
-          <p>A quick quiz, then these cards: messages sent (and your chat as books), the day the chat lost it, top talkers, busiest hour, favourite emojis, most-used words, chat status, how your chat texts, group awards, a locked “most laughed at” teaser and the top talker’s personal card. It ends on your Group Chat Rewind, ready to send to the chat. Save and share every free card.</p>
+          <div class="option-head"><h3>Free recap</h3></div>
+          <p>A quick quiz, then these cards. Save and share every one.</p>
+          <ul class="card-chips"><li>Messages sent</li><li>Your chat as books</li><li>The day the chat lost it</li><li>Top talkers</li><li>Busiest hour</li><li>Favourite emojis</li><li>Most-used words</li><li>Chat status</li><li>How your chat texts</li><li>Group awards</li><li>Top talker’s card</li><li>Group Chat Rewind</li><li class="chip-locked"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>Most laughed at teaser</li></ul>
         </article>
         <article class="recap-option option-full" id="fullOption" hidden>
-          <h3>Full recap <mark class="offer-price">£2.99</mark></h3>
-          <p>Everything free, plus a personal card for each member (the 40 biggest talkers in very large groups) and: Most laughed at, Left on delivered, What you lot talk about, Fastest replier, Longest streak, “Most likely to…”, Power duo, The squad, Texting twins, Where your chat lives, Then vs now, First &amp; last word, The chat blew up, Chat starter, Double texter, Message eraser, Slowest replier, Night owl, Biggest laugher, Question asker, Longest monologue and The receipt.</p>
-          <a class="checkout-link" target="_blank" rel="noopener noreferrer">Get full recap <span aria-hidden="true">↗</span></a>
+          <div class="option-head"><h3>Full recap</h3><span class="option-tag">£2.99</span></div>
+          <p>Everything in the free recap, plus a personal card for each member (the 40 biggest talkers in very large groups) and these extra cards.</p>
+          <ul class="card-chips"><li>Most laughed at</li><li>Left on delivered</li><li>What you lot talk about</li><li>Fastest replier</li><li>Longest streak</li><li>“Most likely to…”</li><li>Power duo</li><li>The squad</li><li>Texting twins</li><li>Where your chat lives</li><li>Then vs now</li><li>First &amp; last word</li><li>The chat blew up</li><li>Chat starter</li><li>Double texter</li><li>Message eraser</li><li>Slowest replier</li><li>Night owl</li><li>Biggest laugher</li><li>Question asker</li><li>Longest monologue</li><li>The receipt</li></ul>
+          <a class="checkout-link btn primary" target="_blank" rel="noopener noreferrer">Get full recap <span aria-hidden="true">↗</span></a>
         </article>
       </div>
       <p class="note recap-privacy">No sign-up or install. Your chat export stays on this device. A card is left out when your chat doesn’t have the numbers for it.</p>
