@@ -137,8 +137,10 @@ final class YapstatsViewController: CAPBridgeViewController {
         webView?.backgroundColor = background
         webView?.scrollView.backgroundColor = background
         // Every page, About, Privacy and Terms included, knows it is in the app before it first draws.
+        // It also knows which device it is on, so copy such as "stays on this iPhone" names the right one.
+        let device = ProcessInfo.processInfo.isiOSAppOnMac ? "Mac" : (UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone")
         webView?.configuration.userContentController.addUserScript(WKUserScript(
-            source: "document.documentElement.classList.add('is-app')", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+            source: "document.documentElement.classList.add('is-app'); document.documentElement.dataset.device = '\(device)'", injectionTime: .atDocumentStart, forMainFrameOnly: true))
         // The page reaches native features with window.webkit.messageHandlers.yapstats.postMessage({ type }).
         webView?.configuration.userContentController.add(self, name: "yapstats")
         if let scroll = webView?.scrollView {

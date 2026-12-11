@@ -65,5 +65,6 @@ Checks from `app/`: `node test/handoff.check.mjs` (5), `node test/deck.check.mjs
 
 Not yet confirmed on a device: the Photos prompt and a saved card, the chime, the sample chat, the sub-pages in the app.
 
-- The working Xcode project is at `~/Downloads/Yapstats-iOS` on his Mac (connected folder). Its `project.pbxproj` also holds his signing team; this repo's copy does not. After writing a file there, compare checksums: a staged file can lag by a few seconds.
-- Changes go on the `ios-app` branch. A push to `main` deploys the website.
+- The working Xcode project is at `~/Downloads/Projects/Yapstats-iOS` on his Mac (moved from `~/Downloads/Yapstats-iOS` on 10 Dec 2026). It is that project's `ios/` folder only. Its `project.pbxproj` also holds his signing team; this repo's copy does not. After writing a file there, compare checksums: a staged file can lag by a few seconds.
+- `app/ios` here matches that folder as of 11 Dec 2026: version 1.4, build 10, iPhone and iPad, and the shell tells the page which device it is on (`data-device`). Its bundled `public/` was byte-identical to `public/` on `main` at commit 4a3c6fc (3 Dec 2026).
+- `app/` lives on `main` (since Dec 2026). The website deploys only `public/` and `worker.mjs`, but a push to `main` still deploys, so app changes go on a branch and a PR.
