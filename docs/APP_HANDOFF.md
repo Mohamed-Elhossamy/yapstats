@@ -11,15 +11,15 @@ Ship Yapstats as a real app on the App Store and Google Play, at the same qualit
 - **Site:** https://yapstats.tech. Turns a WhatsApp or Instagram chat export into shareable recap cards.
 - **Repo:** `Mohamed-Elhossamy/yapstats`, branch `main`.
 - **Stack:** one self-contained `public/index.html` (plain HTML, CSS, JS, no framework, no build step). Cards are drawn on `<canvas>` and exported as PNG. The chat is parsed in the browser.
-- **Worker:** `worker.mjs` on Cloudflare Workers (static assets plus a Durable Object) handles optional paid email delivery of the finished cards through Polar and Resend. See `docs/EMAIL_DELIVERY.md`.
+- **Worker:** `worker.mjs` on Cloudflare Workers (static assets plus a Durable Object) issues Full Recap licences after Polar checkout and holds optional email delivery of the finished cards through Resend. Email delivery is off in production (see below). See `docs/EMAIL_DELIVERY.md`.
 - **Money:** Full recap, £2.99 one-off, Polar checkout, unlocked per browser by an Ed25519-signed licence in `localStorage`, issued by the Worker after Polar confirms the checkout, up to 3 browsers per purchase (see `docs/LICENCE.md`). Ko-fi tip link in the footer.
 
 ## How deploys work
 
 - **A push to `main` goes live.** Cloudflare Workers Builds is linked to the repo and runs `npx wrangler deploy`. Preview builds are off.
 - Check a build: `gh api repos/Mohamed-Elhossamy/yapstats/commits/main/check-runs --jq '.check_runs[]|[.name,.status,.conclusion]|@tsv'`
-- `wrangler.jsonc` is the source of truth for production variables. `RECAP_EMAIL_ENABLED` is `"true"` in production. Secrets live in Cloudflare, never in the repo.
-- After a deploy, confirm on the live site: the CSP hash matches the script, and `/recap-email/available` still returns `{"enabled":true}`.
+- `wrangler.jsonc` is the source of truth for production variables. `RECAP_EMAIL_ENABLED` is `"false"` in production (turned off 3 Dec 2026, commit e7ae761): buy buttons go straight to Polar checkout, and download links already sent keep working until they expire. Secrets live in Cloudflare, never in the repo.
+- After a deploy, confirm on the live site: the CSP hash matches the script, and `/recap-email/available` returns `{"enabled":false}` while delivery stays off.
 
 ## Rules that must hold
 
@@ -39,7 +39,7 @@ Ship Yapstats as a real app on the App Store and Google Play, at the same qualit
 
 ## Tests
 
-- `node --test test/*.mjs`: 8 unit tests (email delivery, word filter).
+- `node --test test/*.mjs`: 80 unit tests across 12 files (11 Dec 2026). Use the glob: `node --test test/` fails on Node 22 because it treats the folder as a module.
 - `tools/qa/`: 42 headless-Chrome checks. See `tools/qa/README.md` for how to run them.
 - **Never tested:** a real phone, the TikTok or Instagram in-app browsers, a real Polar purchase.
 

@@ -15,16 +15,16 @@ Live at **[yapstats.tech](https://yapstats.tech)**.
 
 - Plain HTML, CSS and JavaScript, no framework or build step
 - Hosted on **Cloudflare Workers** with static assets (`public/`)
-- `worker.mjs`: optional Full Recap email delivery using a Durable Object, Polar checkout status checks and Resend, with rate limiting and seven-day private download links
+- `worker.mjs`: Full Recap licences after Polar checkout, plus optional email delivery of the finished cards (Durable Object, Resend, seven-day private download links). Email delivery is currently off.
 - Tests with the Node.js built-in test runner
 
 ## Run locally
 
 ```sh
 npx wrangler dev           # serves public/ and the worker
-node --test test/          # run the tests
+node --test test/*.mjs    # run the tests (the bare directory form fails on Node 22)
 ```
 
-Secrets (`POLAR_ACCESS_TOKEN`, `RESEND_API_KEY`) are set as Cloudflare Worker secrets and are never stored in this repo. Email delivery is switched by `RECAP_EMAIL_ENABLED` in `wrangler.jsonc` (`"true"` in production; set it to `"false"` to turn delivery off). See [docs/EMAIL_DELIVERY.md](docs/EMAIL_DELIVERY.md) for setup.
+Secrets (`POLAR_ACCESS_TOKEN`, `RESEND_API_KEY`) are set as Cloudflare Worker secrets and are never stored in this repo. Email delivery is switched by `RECAP_EMAIL_ENABLED` in `wrangler.jsonc` (`"false"` in production since 3 Dec 2026, so every buy button goes straight to Polar checkout; set it to `"true"` to turn delivery back on). See [docs/EMAIL_DELIVERY.md](docs/EMAIL_DELIVERY.md) for setup.
 
 Not affiliated with, endorsed by or connected to WhatsApp, Instagram or Meta.
