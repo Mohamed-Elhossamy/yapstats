@@ -22,6 +22,12 @@ const BUFFER_API = 'https://api.buffer.com';
 const BUFFER_UPLOADS = 'https://uploads.buffer.com';
 const LEAD = 36 * 36e5;
 const BUFFER_IMAGES = 10;        // Buffer takes at most 10 images per TikTok post
+// X: every queued video is also scheduled in Buffer on the X channel, in its own pass after the other steps, so an X
+// problem can never block or change ig, tt or bf. BUFFER_X_CHANNEL_ID overrides the channel.
+const X_CHANNEL = '6b1b52735ead0a865d8d2717';
+const X_LIMIT = 280;
+const X_LINK = 23;               // X counts every link as 23 characters
+const SITE = 'yapstats.tech';
 
 const html = (title, body, status = 200) => new Response(
   `<!doctype html><meta name="viewport" content="width=device-width"><title>${title}</title><body style="font:18px system-ui;padding:24px;max-width:640px"><h1>${title}</h1><p>${body}</p></body>`,
@@ -219,6 +225,7 @@ export class SocialPoster {
           done.push(post.id);
         }
       }
+      if (buffer) await this.xPass(queue.posts, buffer, now, done);
       return { ok: true, touched: done, budgetLeft: this.budget };
     } finally {
       await this.storage.delete('lock');
@@ -383,8 +390,9 @@ export class SocialPoster {
 
   // Upload each image or the video to Buffer from its yapstats.tech URL, wait until Buffer has processed them,
   // then create one post scheduled for the queue time. The create call is never repeated: a duplicate is worse than a gap.
-  async bufferStep(post, s, bf, now) {
-    const files = post.tt.video ? [post.tt.video] : pickImages(post.tt.media, post.type);
+  // Upload each file to Buffer from its yapstats.tech URL and wait until Buffer has processed them.
+  // Returns true once every asset is ready (stage 'processing'); false while still waiting.
+  async bufferMedia(post, s, bf, files, now) {
     if (!s.stage) Object.assign(s, { stage: 'uploading', assets: [] });
     if (s.stage === 'uploading') {
       for (let i = s.assets.length; i < files.length; i++) {
@@ -413,6 +421,15 @@ export class SocialPoster {
           return;
         }
       }
+      return true;
+    }
+    return false;
+  }
+
+  async bufferStep(post, s, bf, now) {
+    const files = post.tt.video ? [post.tt.video] : pickImages(post.tt.media, post.type);
+    if (!await this.bufferMedia(post, s, bf, files, now)) return;
+    if (s.stage === 'processing') {
       s.stage = 'initiating';
       await this.save();
       const at = Date.parse(post.at);
@@ -429,6 +446,73 @@ export class SocialPoster {
       delete s.assets;
       await this.log(post.id, 'bf', `scheduled in Buffer for ${post.at} (${made.post.id})`);
     }
+  }
+
+  /* ---------- X (videos only, through Buffer) ---------- */
+
+  // Runs after every other step, with its own state key `x`, so it can never block or change ig, tt or bf.
+  async xPass(posts, bf, now, done) {
+    const channelId = (this.env.BUFFER_X_CHANNEL_ID || X_CHANNEL).trim();
+    for (const post of posts) {
+      if (post.type !== 'video' || !post.ig?.video) continue; // carousels and image posts stay off X
+      const at = Date.parse(post.at);
+      if (!(at - now <= LEAD)) continue;
+      const state = (await this.storage.get(`post:${post.id}`)) || {};
+      const before = JSON.stringify(state);
+      const s = state.x || {};
+      if (['done', 'failed', 'unknown', 'skipped'].includes(s.stage)) continue;
+      if (at <= now) {
+        if (!state.x) continue; // already past when X was switched on: leave it alone
+        if (s.stage === 'initiating') s.stage = 'unknown'; // a create may have reached Buffer: never resend
+        else s.stage = 'skipped', s.reason = s.full ? `Buffer X queue full until post time (${s.error})` : `post time passed before X was scheduled${s.error ? ` (${s.error})` : ''}`;
+        state.x = s;
+        await this.log(post.id, 'x', `X: ${s.stage}: ${s.reason || 'create may have reached Buffer'}`);
+      } else {
+        state.x = s;
+        this.save = () => this.storage.put(`post:${post.id}`, state);
+        try {
+          if (s.stage === 'initiating') throw new ApiError('create may have reached Buffer', false);
+          await this.xStep(post, s, { ...bf, channelId }, now);
+        } catch (error) {
+          if (error.message.startsWith('request budget')) { await this.storage.put(`post:${post.id}`, state); return; }
+          if (error.full) { // queue full: wait for a free slot on later ticks without using up the 3 retries
+            if (s.error !== error.message) await this.log(post.id, 'x', `X: waiting, Buffer queue full: ${error.message}`);
+            Object.assign(s, { full: true, error: error.message });
+          } else {
+            s.tries = (s.tries || 0) + 1;
+            s.error = error.message;
+            if (s.stage === 'initiating') s.stage = 'unknown';
+            else if (!error.retry || s.tries >= MAX_TRIES) s.stage = 'failed';
+            await this.log(post.id, 'x', `X: ${s.stage === 'failed' || s.stage === 'unknown' ? 'FAILED' : 'retrying'}: ${error.message}`);
+            if (s.stage === 'failed' || s.stage === 'unknown') await this.alert(`Buffer (X) post ${post.id} failed`, error.message);
+          }
+        }
+      }
+      // Always write: save() may have stored a mid-step stage that a refusal has since rolled back.
+      await this.storage.put(`post:${post.id}`, state);
+      if (JSON.stringify(state) !== before && !done.includes(post.id)) done.push(post.id);
+    }
+  }
+
+  async xStep(post, s, bf, now) {
+    if (!await this.bufferMedia(post, s, bf, [post.ig.video], now)) return;
+    s.stage = 'initiating';
+    await this.save();
+    const data = await this.bufferData(`mutation($p: CreatePostInput!) { createPost(input: $p) {
+      __typename ... on PostActionSuccess { post { id } } ... on MutationError { message } } }`, { p: {
+      channelId: bf.channelId, schedulingType: 'automatic', mode: 'customScheduled', dueAt: post.at,
+      text: xText(post.ig.caption), assets: [{ video: { id: s.assets[0].id } }],
+    } }).catch(error => { if (error.refused) s.stage = 'processing'; throw error; });
+    const made = data.createPost;
+    if (!made?.post?.id) {
+      s.stage = 'processing'; // Buffer answered with a refusal, so nothing was created
+      const message = `Buffer refused the X post: ${made?.message || 'no id'}`;
+      if (made?.__typename === 'LimitReachedError' || /limit|queue is full|too many scheduled/i.test(made?.message || '')) throw Object.assign(new ApiError(message), { full: true });
+      throw new ApiError(message, false);
+    }
+    Object.assign(s, { stage: 'done', postId: made.post.id });
+    delete s.assets; delete s.full;
+    await this.log(post.id, 'x', `X: scheduled in Buffer for ${post.at} (${made.post.id})`);
   }
 
   /* ---------- reporting ---------- */
@@ -464,6 +548,7 @@ export class SocialPoster {
       instagram: ig ? { connected: true, username: ig.username, tokenExpires: new Date(ig.expires).toISOString() } : { connected: false },
       tiktok: tt ? { connected: true, refreshExpires: new Date(tt.refreshExp).toISOString() } : { connected: false },
       buffer: this.env.BUFFER_API_KEY ? { keySet: true, ...((await this.storage.get('bf')) || { channel: 'not found yet' }) } : { keySet: false },
+      x: this.env.BUFFER_API_KEY ? { channelId: (this.env.BUFFER_X_CHANNEL_ID || X_CHANNEL).trim() } : { off: 'no Buffer key' },
       posts: states, log: (log || []).slice(0, 40),
     };
   }
@@ -480,4 +565,35 @@ export function pickImages(media, type = '') {
     if (keep.length <= BUFFER_IMAGES) return keep.map(i => media[i]);
   }
   return [...media.slice(0, BUFFER_IMAGES - 1), media[n - 1]];
+}
+
+// X post text: the caption without "Posting note" lines, at most 2 hashtags, cut at a word boundary so it fits X's
+// 280 weighted characters (links count 23, emoji and other wide characters 2), always ending with yapstats.tech.
+const LINK = /\bhttps?:\/\/\S+|\b(?:[a-z0-9-]+\.)+(?:tech|com|co|uk|io|app|net|org|me|ly)\b(?:\/\S*)?/gi;
+export function xWeight(text) {
+  let n = 0;
+  for (const ch of String(text).replace(LINK, 'x'.repeat(X_LINK))) {
+    const c = ch.codePointAt(0);
+    n += c <= 0x10ff || (c >= 0x2000 && c <= 0x200d) || (c >= 0x2010 && c <= 0x201f) || (c >= 0x2032 && c <= 0x2037) ? 1 : 2;
+  }
+  return n;
+}
+
+export function xText(caption) {
+  const lines = String(caption || '').split('\n');
+  const note = lines.findIndex(l => /^\s*posting note/i.test(l));
+  let body = (note < 0 ? lines : lines.slice(0, note)).join('\n');
+  const tags = [...new Set(body.match(/#[\p{L}\p{N}_]+/gu) || [])].slice(0, 2);
+  body = body.replace(/#[\p{L}\p{N}_]+/gu, '').replace(/[ \t]+$/gm, '').replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+  if (body.endsWith(SITE)) body = body.slice(0, -SITE.length).replace(/[\s·:-]+$/u, '');
+  const tail = [...tags, SITE].join(' ');
+  if (!body) return tail;
+  const room = X_LIMIT - xWeight('\n\n' + tail);
+  if (xWeight(body) > room) {
+    const cuts = [...body.matchAll(/\s+/g)].map(m => m.index).reverse();
+    const at = cuts.find(i => xWeight(body.slice(0, i).replace(/[\s,;:·-]+$/u, '') + '…') <= room);
+    body = at === undefined ? '' : body.slice(0, at).replace(/[\s,;:·-]+$/u, '') + '…';
+    if (!body) return tail;
+  }
+  return `${body}\n\n${tail}`;
 }

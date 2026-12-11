@@ -61,7 +61,7 @@ async function poster() {
   const s = storage();
   return { p: new SocialPoster({ storage: s }, env), s };
 }
-const creates = calls => calls.filter(c => c.body?.query?.includes('createPost'));
+const creates = calls => calls.filter(c => c.body?.query?.includes('createPost') && c.body.variables.p.channelId !== '6b1b52735ead0a865d8d2717'); // TikTok only; X has its own tests
 
 test('with a Buffer key, posts within 36 hours are scheduled once in Buffer at their queue time; TikTok drafts stop', async () => {
   const calls = fakeNet();
