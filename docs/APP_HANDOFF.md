@@ -2,6 +2,8 @@
 
 Written 26 Nov 2026 at the end of the web polish session. Read this first, then `README.md`.
 
+> **Status, 11 Dec 2026:** this handoff has been acted on. The iPhone app was built with Capacitor; version 1.3 was submitted to App Review on 3 Dec. Its code is not in this repo's `main` (an older copy is on the `ios-app` branch). Android comes later. The "Open decisions" and "First steps" sections below are kept as history; the rest still describes the website.
+
 ## Goal
 
 Ship Yapstats as a real app on the App Store and Google Play, at the same quality bar as the site. TikTok chat import comes after the app. Snapchat import is rejected (its export only holds saved messages, so recaps would be near-empty).

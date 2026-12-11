@@ -6,7 +6,7 @@ Live at **[yapstats.tech](https://yapstats.tech)**.
 
 ## How it works
 
-- The chat export is parsed and analysed entirely in the browser. No account, no app, and the chat never leaves the device.
+- The chat export is parsed and analysed entirely in the browser. No account needed, and the chat never leaves the device. There is also an iPhone app (built separately, not in this branch).
 - Cards are drawn on `<canvas>` and exported as PNG images ready for stories.
 - Supports WhatsApp `.txt`/`.zip` exports and Instagram message exports.
 - Counting rules: messages are counted per sender; a new conversation starts after 6+ hours of quiet; reply time is the median time to answer someone else (minimum 10 replies); common English words are excluded from word counts. If the export cannot prove a number, that card is left out.
