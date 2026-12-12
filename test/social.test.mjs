@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { SocialPoster, socialFetch, RAW } from '../social.mjs';
+import { SocialPoster, socialFetch, RAW, accountRefusal } from '../social.mjs';
 
 // In-memory Durable Object storage.
 function storage() {
@@ -40,6 +40,12 @@ function fakeNet(plan = {}) {
     const reply = (data, status = 200) => new Response(JSON.stringify(data), { status });
     if (url.startsWith(RAW + 'queue.json')) return reply(queue);
     if (url.includes('/media') && plan.revoked) return reply({ error: { code: 190, message: 'revoked' } }, 400);
+    const refusal = { error: { code: 100, error_subcode: 33, type: 'GraphMethodException', message: "Unsupported post request. Object with ID 'IGID' does not exist, cannot be loaded due to missing permissions, or does not support this operation." } };
+    if (url.includes('/media') && plan.refused) return reply(refusal, 400);
+    if (url.includes('/IGID/content_publishing_limit')) return plan.refused ? reply(refusal, 400) : reply({ data: [{ quota_usage: 1 }] });
+    if (/graph\.facebook\.com\/v25\.0\/C\d+\?/.test(url) && plan.refused && plan.containerRefused) return reply({ error: { code: 100, error_subcode: 33, message: "Unsupported get request. Object with ID 'C1' does not exist, cannot be loaded due to missing permissions, or does not support this operation." } }, 400);
+    if (/graph\.facebook\.com\/v25\.0\/C\d+\?/.test(url) && plan.containerGone) return reply({ error: { code: 100, error_subcode: 33, message: "Unsupported get request. Object with ID 'C1' does not exist, cannot be loaded due to missing permissions, or does not support this operation." } }, 400);
+    if (url.includes('/media') && plan.badMedia) return reply({ error: { code: 36003, error_subcode: 2207009, message: 'The image aspect ratio is not supported.' } }, 400);
     if (url.includes('/media_publish')) { if (plan.publishThrows) throw new Error('socket hang up'); return reply({ id: 'POSTED' + ++n }); }
     if (/graph\.facebook\.com\/v25\.0\/C\d+\?/.test(url)) return reply({ status_code: plan.status || 'FINISHED' });
     if (url.includes('graph.facebook.com/v25.0/IGID/media')) return reply({ id: 'C' + ++n });
@@ -49,7 +55,7 @@ function fakeNet(plan = {}) {
     }
     if (url.includes('/post/publish/status/fetch/')) return reply({ data: { status: plan.ttStatus || 'SEND_TO_USER_INBOX' }, error: { code: 'ok' } });
     if (url.includes('graph.facebook.com/v25.0/oauth/access_token')) return reply({ access_token: 'SUAT', token_type: 'bearer' });
-    if (url.includes('/me/assigned_instagram_accounts')) return reply({ data: [{ id: 'IGID', username: 'yapstats' }] });
+    if (url.includes('/me/assigned_instagram_accounts')) return reply({ data: plan.accounts || [{ id: 'IGID', username: 'yapstats' }] });
     if (url.includes('/v2/oauth/token/')) return reply({ access_token: 'A2', refresh_token: 'R2', expires_in: 7200, refresh_expires_in: 15552000, open_id: 'O', scope: 'user.info.basic,video.upload' });
     throw new Error('unexpected ' + url);
   };
@@ -231,4 +237,139 @@ test('the media route serves queue videos as video/mp4 and passes byte ranges th
   assert.equal(seen.range, 'bytes=0-2');
   const bad = await socialFetch(new Request('https://yapstats.tech/s/media/2026-12-05-1830/other.mp4'), env);
   assert.equal(bad.status, 404);
+});
+
+// 12 Dec 2026: Meta answered "Object with ID '<the Instagram account>' does not exist, cannot be loaded due to missing permissions"
+// (code 100, subcode 33). The poster marked the post failed for good and would have done the same to every later post.
+test('Meta refusing the account pauses Instagram, keeps the post waiting, and posting resumes by itself', async () => {
+  fakeNet({ refused: true });
+  const { p, s } = await poster();
+  await p.run(T0 + 60_000);
+  let state = s.map.get('post:2026-12-03-2100');
+  assert.equal(s.map.get('ig').broken, true);
+  assert.notEqual(state.ig.stage, 'failed');        // not failed
+  assert.equal(state.ig.tries, undefined);          // and not counted as a try
+  assert.equal(state.ig.paused, true);
+  assert.equal(state.tt.stage, 'sent');             // TikTok carries on
+  assert.equal((await p.status()).instagram.paused.why.startsWith('Unsupported post request'), true);
+
+  let calls = fakeNet({ refused: true });
+  await p.run(T0 + 6 * 60_000);                      // within 15 minutes: Instagram is left alone
+  assert.equal(calls.filter(c => c.url.includes('graph.facebook.com')).length, 0);
+  calls = fakeNet({ refused: true });
+  await p.run(T0 + 17 * 60_000);                     // one test call, still refused
+  assert.equal(calls.filter(c => c.url.includes('graph.facebook.com')).length, 1);
+  assert.equal(s.map.get('ig').broken, true);
+
+  fakeNet();                                         // Meta accepts the account again
+  await p.run(T0 + 33 * 60_000);
+  assert.equal(s.map.get('ig').broken, undefined);
+  await p.run(T0 + 38 * 60_000);
+  await p.run(T0 + 43 * 60_000);
+  state = s.map.get('post:2026-12-03-2100');
+  assert.equal(state.ig.stage, 'done');
+  assert.equal(state.ig.paused, undefined);
+  assert.ok(s.map.get('log').some(l => l.message === 'access is back: posting resumed'));
+});
+
+test('a post still waiting 3 hours after its time is skipped, never failed, while Instagram stays paused', async () => {
+  fakeNet({ refused: true });
+  const { p, s } = await poster();
+  await p.run(T0 + 60_000);
+  await p.run(T0 + 3 * 36e5 + 10 * 60_000);
+  const state = s.map.get('post:2026-12-03-2100');
+  assert.equal(state.ig.stage, 'missed');
+  assert.ok(s.map.get('log').some(l => l.message === 'missed: Instagram was paused for more than 3 hours'));
+  assert.equal(s.map.get('ig').broken, true);
+});
+
+test('a refusal of one post (bad media) fails that post only and does not pause Instagram', async () => {
+  fakeNet({ badMedia: true });
+  const { p, s } = await poster();
+  await p.run(T0 + 60_000);
+  assert.equal(s.map.get('post:2026-12-03-2100').ig.stage, 'failed');
+  assert.equal(s.map.get('ig').broken, undefined);
+});
+
+test('the same 100/33 refusal about a media container fails that post only and does not pause Instagram', async () => {
+  fakeNet({ containerGone: true });
+  const { p, s } = await poster();
+  await p.run(T0 + 60_000);
+  await p.run(T0 + 6 * 60_000);
+  await p.run(T0 + 11 * 60_000);
+  assert.equal(s.map.get('ig').broken, undefined);
+  assert.equal(s.map.get('post:2026-12-03-2100').ig.paused, undefined);
+});
+
+test('accountRefusal tells an account refusal from a post refusal', () => {
+  assert.equal(accountRefusal({ code: 100, error_subcode: 33, message: "Object with ID 'C9' does not exist" }, 'IGID'), false);
+  assert.equal(accountRefusal({ code: 100, error_subcode: 33, message: "Object with ID 'IGID9' does not exist" }, 'IGID'), false);
+  assert.equal(accountRefusal({ code: 100, error_subcode: 33, message: "Object with ID 'IGID' does not exist" }, 'IGID'), true);
+  assert.equal(accountRefusal({ code: 100, error_subcode: 33, message: 'Unsupported post request.' }), true);
+  assert.equal(accountRefusal({ code: 190, message: 'revoked' }), true);
+  assert.equal(accountRefusal({ code: 200, message: 'API access blocked.' }), true);
+  assert.equal(accountRefusal({ code: 368, message: 'blocked' }), true);
+  assert.equal(accountRefusal({ code: 100, message: 'Invalid parameter' }), false);
+  assert.equal(accountRefusal({ code: 36003, error_subcode: 2207009, message: 'bad image' }), false);
+  assert.equal(accountRefusal(undefined), false);
+});
+
+test('with two Instagram accounts shared, the poster connects @yapstats and never the other one', async () => {
+  const { p, s } = await poster(T0, false);
+  fakeNet({ accounts: [{ id: 'OTHER', username: 'curiocoded' }, { id: 'IGID', username: 'yapstats' }] });
+  const login = await p.login('ig');
+  const state = new URL(login.headers.get('location')).searchParams.get('state');
+  await p.callback('ig', new URL(`https://yapstats.tech/social/instagram/callback?code=abc&state=${state}`));
+  assert.equal(s.map.get('ig').userId, 'IGID');
+
+  const { p: p2, s: s2 } = await poster(T0, false);
+  fakeNet({ accounts: [{ id: 'OTHER', username: 'curiocoded' }, { id: 'X2', username: 'someoneelse' }] });
+  const login2 = await p2.login('ig');
+  const state2 = new URL(login2.headers.get('location')).searchParams.get('state');
+  const page = await p2.callback('ig', new URL(`https://yapstats.tech/social/instagram/callback?code=abc&state=${state2}`));
+  assert.equal(page.status, 400);
+  assert.equal(s2.map.get('ig'), undefined);
+});
+
+test('a post whose container was already made waits with the rest while paused, and is skipped (not posted late) after 3 hours', async () => {
+  fakeNet({ status: 'IN_PROGRESS' });
+  const { p, s } = await poster();
+  await p.run(T0 + 60_000);                                      // containers made, post at "wait"
+  assert.equal(s.map.get('post:2026-12-03-2100').ig.stage, 'wait');
+  await s.put('ig', { ...s.map.get('ig'), broken: true, brokenAt: T0, probedAt: T0 + 2 * 60_000 }); // paused by another post
+  fakeNet({ refused: true });
+  await p.run(T0 + 5 * 60_000);
+  assert.equal(s.map.get('post:2026-12-03-2100').ig.paused, true);
+  fakeNet();                                                      // access back only 5 hours later
+  await p.run(T0 + 5 * 36e5);
+  const ig = s.map.get('post:2026-12-03-2100').ig;
+  assert.equal(ig.stage, 'missed');
+  assert.equal(ig.mediaId, undefined);
+});
+
+test('a post paused mid-publish is reported as unknown, never as not posted', async () => {
+  fakeNet();
+  const { p, s } = await poster();
+  await s.put('post:2026-12-03-2100', { ig: { stage: 'publishing', container: 'C5', since: T0, paused: true } });
+  await s.put('ig', { ...s.map.get('ig'), broken: true, brokenAt: T0, probedAt: T0 + 4 * 36e5 });
+  await p.run(T0 + 4 * 36e5 + 60_000);
+  assert.equal(s.map.get('post:2026-12-03-2100').ig.stage, 'unknown');
+});
+
+test('a 100/33 about the container while the account is unreachable pauses Instagram instead of failing the post', async () => {
+  fakeNet({ status: 'IN_PROGRESS' });
+  const { p, s } = await poster();
+  await p.run(T0 + 60_000);
+  fakeNet({ refused: true, containerRefused: true });
+  await p.run(T0 + 6 * 60_000);
+  assert.equal(s.map.get('ig').broken, true);
+  assert.notEqual(s.map.get('post:2026-12-03-2100').ig.stage, 'failed');
+});
+
+test('a 100/33 about a container that is really gone fails only that post (account still reachable)', async () => {
+  fakeNet({ containerGone: true });
+  const { p, s } = await poster();
+  for (const m of [1, 6, 11, 16]) await p.run(T0 + m * 60_000);
+  assert.equal(s.map.get('ig').broken, undefined);
+  assert.equal(s.map.get('post:2026-12-03-2100').ig.stage, 'failed');
 });

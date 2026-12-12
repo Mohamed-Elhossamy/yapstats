@@ -13,6 +13,7 @@ const TT_API = 'https://open.tiktokapis.com/v2';
 const MEDIA = /^media\/\d{4}-\d\d-\d\d-\d{4}\/(?:(?:ig|tt)-\d\d\.jpg|video\.mp4)$/;
 const GRACE = 3 * 36e5;          // a post more than 3 hours late is skipped, not dumped late
 const MAX_TRIES = 3;
+const PROBE_EVERY = 15 * 60_000; // while Instagram is paused, test the account this often
 const WAIT_LIMIT = 2 * 36e5;     // give up on a container/draft still processing after 2 hours
 const RUNWAY = 7 * 864e5;        // email once a day when less than a week of posts is left
 const BUDGET = 40;               // outbound requests per run (Workers free plan allows 50)
@@ -78,6 +79,18 @@ class ApiError extends Error {
   constructor(message, retry = true) { super(message); this.retry = retry; }
 }
 
+// Meta refused the account itself, not this one post: token revoked (190), the account cannot be loaded (100/33: suspended,
+// disconnected, or a Meta outage), permission removed (10), "API access blocked" (identity checkpoint), policy block (368).
+// Such a refusal pauses Instagram and leaves the post waiting; it must never mark the post failed (12 Dec 2026: one refusal
+// used to fail every post for good and email each one). 100/33 counts only when it names the account: the same code about a
+// media container is a problem with that one post.
+export function accountRefusal(error, accountId) {
+  if (!error) return false;
+  const code = error.code, text = String(error.message || '');
+  if (code === 100 && error.error_subcode === 33) return !accountId || text.includes(`'${accountId}'`);
+  return code === 190 || code === 10 || code === 368 || /API access blocked/i.test(text);
+}
+
 export class SocialPoster {
   constructor(state, env) {
     this.storage = state.storage;
@@ -136,10 +149,14 @@ export class SocialPoster {
       const list = await this.get(`${IG_API}/me/assigned_instagram_accounts?` + new URLSearchParams({ fields: 'id,username', access_token: token.access_token }));
       const accounts = (list.data || []).filter(a => a.id);
       if (!accounts.length) return html('No Instagram account shared', `Log in again and share your Instagram account. (${escape(JSON.stringify(list).slice(0, 200))})`, 400);
-      const wanted = this.env.IG_USERNAME ? accounts.find(a => a.username === this.env.IG_USERNAME) : accounts[0];
+      // Several accounts can be shared through the same Meta app (12 Dec 2026: a second account was added). Never guess:
+      // post only as IG_USERNAME (default @yapstats), or as the one account shared.
+      const want = (this.env.IG_USERNAME || 'yapstats').trim().replace(/^@/, '');
+      const wanted = accounts.find(a => a.username === want) || (accounts.length === 1 ? accounts[0] : null);
       if (!wanted) return html('Wrong Instagram account', `Shared: ${escape(accounts.map(a => '@' + a.username).join(', '))}.`, 400);
       await this.storage.put('ig', { token: token.access_token, userId: String(wanted.id), username: wanted.username || wanted.id,
         refreshedAt: Date.now(), expires: token.expires_in ? Date.now() + token.expires_in * 1000 : Date.now() + 100 * 365 * 864e5 });
+      await Promise.all(['alert:ig-token', 'alert:ig-paused', 'alert:ig-back'].map(k => this.storage.delete(k))); // a later pause emails at once
       await this.log('-', 'instagram', `connected @${wanted.username}`);
       return html('Instagram connected', `Posting as @${escape(wanted.username || wanted.id)}.`);
     }
@@ -199,7 +216,7 @@ export class SocialPoster {
       }
       const last = Math.max(0, ...queue.posts.map(x => Date.parse(x.at)).filter(Number.isFinite));
       if (last - now < RUNWAY) await this.alert('queue running out', `The last queued post is ${last ? new Date(last).toISOString() : 'missing'}. Add posts before then or posting stops.`, 'queue-low');
-      const ig = await this.instagramAccount(now);
+      let ig = await this.instagramAccount(now);
       const tt = await this.tiktokAccount(now);
       const done = [];
       const buffer = this.env.BUFFER_API_KEY ? await this.bufferAccount() : null;
@@ -216,12 +233,34 @@ export class SocialPoster {
           if (key === 'bf' && state.tt?.stage) continue; // already sent as a TikTok draft before Buffer was switched on
           const s = state[key] ||= {};
           if (['done', 'failed', 'missed', 'unknown'].includes(s.stage)) continue;
-          if (!s.stage && now - at > GRACE) { s.stage = 'missed'; await this.log(post.id, key, 'missed: more than 3 hours late'); continue; }
-          if (!account) continue;
+          if ((!s.stage || s.paused) && now - at > GRACE) {
+            const paused = key === 'ig' && (s.paused || this.igPaused);
+            const unclear = s.stage === 'publishing'; // a publish request went out before the pause: it may be live
+            s.stage = unclear ? 'unknown' : 'missed';
+            delete s.paused;
+            await this.log(post.id, key, unclear ? 'unknown: Instagram was paused mid-publish; check the profile'
+              : paused ? 'missed: Instagram was paused for more than 3 hours' : 'missed: more than 3 hours late');
+            if (paused) await this.alert(`Instagram post ${post.id} ${unclear ? 'may not be up' : 'was skipped'}`, unclear
+              ? 'Instagram was paused while this post was being published. Check the profile and post it by hand if it is missing.'
+              : 'Instagram stayed paused for more than 3 hours after this post was due, so it was not posted. Post it by hand if you still want it up.');
+            continue;
+          }
+          if (!account) { // a post already part-way through waits with the rest while Instagram is paused
+            if (key === 'ig' && this.igPaused && s.stage && !s.paused) s.paused = true;
+            continue;
+          }
           try {
             await step.call(this, post, s, account, now);
+            if (s.paused) { delete s.paused; delete s.error; }
           } catch (error) {
             if (error.message.startsWith('request budget')) { await this.storage.put(`post:${post.id}`, state); return { stopped: 'budget', done }; }
+            if (error.account) { // the account was refused, not the post: it waits, and nothing else is sent to Instagram this run
+              s.paused = true;
+              s.error = error.message;
+              ig = null;
+              await this.log(post.id, key, `waiting: Instagram is paused (${error.message})`);
+              continue;
+            }
             s.tries = (s.tries || 0) + 1;
             s.error = error.message;
             // A draft request that may or may not have reached TikTok is never resent: a duplicate is worse than a gap.
@@ -246,10 +285,21 @@ export class SocialPoster {
 
   async instagramAccount(now) {
     // Unified Login issues a system-user token that does not expire, so there is nothing to refresh.
+    this.igPaused = false;
     const ig = await this.storage.get('ig');
     if (!ig || ig.expires <= now) return null;
-    if (ig.broken) return null;
-    return ig;
+    this.igPaused = !!ig.broken;
+    if (!ig.broken) return ig;
+    // Paused after Meta refused the account. Test it every 15 minutes and carry on by itself once it answers again.
+    if (now - (ig.probedAt || 0) < PROBE_EVERY) return null;
+    if (!await this.instagramReachable(ig)) { await this.storage.put('ig', { ...ig, probedAt: now }); return null; }
+    const { broken, brokenAt, brokenWhy, probedAt, ...working } = ig;
+    await this.storage.put('ig', working);
+    this.igPaused = false;
+    await this.log('-', 'instagram', 'access is back: posting resumed');
+    // Both emails go at most once a day, so an account that keeps flapping cannot flood the inbox.
+    await this.alert('Instagram is working again', 'Meta accepts the account again. Posting has resumed by itself; posts due in the last 3 hours go out now.', 'ig-back');
+    return working;
   }
 
   async tiktokAccount(now) {
@@ -270,6 +320,18 @@ export class SocialPoster {
     return tt;
   }
 
+  // One request that needs the publishing permission on the account: answers only when the poster may post as it again.
+  async instagramReachable(ig) {
+    let probe;
+    try {
+      probe = await this.get(`${IG_API}/${ig.userId}/content_publishing_limit?` + new URLSearchParams({ fields: 'quota_usage', access_token: ig.token }));
+    } catch (error) {
+      if (error.message.startsWith('request budget')) throw error;
+      return false;
+    }
+    return !probe.error && probe._status < 400;
+  }
+
   mediaUrl(path) { return `${this.env.SITE_ORIGIN}/s/${path}`; }
 
   // Instagram: create containers, wait for FINISHED, publish once.
@@ -277,9 +339,20 @@ export class SocialPoster {
     const base = `${IG_API}/${ig.userId}`;
     const check = async body => {
       if (!body.error && body._status < 400) return body;
-      if (body.error?.code === 190) { // token revoked: stop and ask for a reconnect instead of failing every post
-        await this.storage.put('ig', { ...ig, broken: true });
-        await this.alert('Instagram needs reconnecting', 'The access token was revoked. Open /social/instagram/login?key=… to reconnect.', 'ig-token');
+      let account = accountRefusal(body.error, ig.userId);
+      // The same 100/33 about a media container can mean the account itself is gone: one extra request tells them apart.
+      if (!account && body.error?.code === 100 && body.error?.error_subcode === 33) account = !await this.instagramReachable(ig);
+      if (account) { // pause Instagram and keep the post waiting, instead of failing every post
+        const why = body.error.message || `code ${body.error.code}`;
+        await this.storage.put('ig', { ...ig, broken: true, brokenAt: now, brokenWhy: why, probedAt: now });
+        this.igPaused = true;
+        await this.alert(body.error.code === 190 ? 'Instagram needs reconnecting' : 'Instagram is paused: Meta refused the account',
+          body.error.code === 190 ? 'The access token was revoked. Open /social/instagram/login?key=… to reconnect.'
+            : `Meta answered: ${why}\n\nNo post has been marked failed. The poster tests the account every 15 minutes and carries on by itself when Meta accepts it again; a post waits up to 3 hours and is then skipped (you get one email per skipped post).\n\nIf it stays paused: open the Instagram app and check the account for a suspension or checkpoint notice, check the account under Instagram accounts in Meta Business settings, then reconnect at /social/instagram/login?key=…`,
+          body.error.code === 190 ? 'ig-token' : 'ig-paused');
+        const error = new ApiError(why, false);
+        error.account = true;
+        throw error;
       }
       throw new ApiError(body.error?.message || `HTTP ${body._status}`, body._status >= 500 || !!body.error?.is_transient);
     };
@@ -571,7 +644,9 @@ export class SocialPoster {
     const states = {};
     for (const [key, value] of posts) states[key.slice(5)] = value;
     return {
-      instagram: ig ? { connected: true, username: ig.username, tokenExpires: new Date(ig.expires).toISOString() } : { connected: false },
+      instagram: ig ? { connected: true, username: ig.username, tokenExpires: new Date(ig.expires).toISOString(),
+        ...(ig.broken ? { paused: { since: ig.brokenAt ? new Date(ig.brokenAt).toISOString() : 'unknown', why: ig.brokenWhy || 'token revoked',
+          lastCheck: ig.probedAt ? new Date(ig.probedAt).toISOString() : 'none' } } : {}) } : { connected: false },
       tiktok: tt ? { connected: true, refreshExpires: new Date(tt.refreshExp).toISOString() } : { connected: false },
       buffer: this.env.BUFFER_API_KEY ? { keySet: true, ...((await this.storage.get('bf')) || { channel: 'not found yet' }) } : { keySet: false },
       x: this.env.BUFFER_API_KEY ? { channelId: (this.env.BUFFER_X_CHANNEL_ID || X_CHANNEL).trim() } : { off: 'no Buffer key' },
