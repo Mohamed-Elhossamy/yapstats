@@ -92,6 +92,28 @@ export function accountRefusal(error, accountId) {
   return code === 190 || code === 10 || code === 368 || /API access blocked/i.test(text);
 }
 
+// Meta is holding Instagram back for a while: it says nothing is wrong with the post, only that too much was sent, or
+// that publishing looks like spam. 12 Dec 2026: "Application request limit reached" (code 4) failed the 21:00 carousel for
+// good. Code 4 is also how Instagram's spam filter answers (subcode 2207051, same message, is_transient false). Either
+// way the post waits and Instagram is left alone for a while; it never fails the post. Returns how long to wait (ms) or 0.
+const HOLD = 30 * 60_000;        // rate limits: Meta's windows roll over an hour, so try again in 30 minutes
+const SPAM_HOLD = 60 * 60_000;   // spam filter: back off longer, so at most a few attempts in the 3-hour grace
+export function heldBack(error) {
+  if (!error) return 0;
+  const code = error.code, sub = error.error_subcode;
+  if (code === 4 && sub === 2207051) return SPAM_HOLD;
+  if ([4, 17, 32, 613, 80002].includes(code)) return HOLD;
+  if (code === 9 && sub === 2207042) return 6 * HOLD; // the 25-posts-a-day publishing cap
+  return 0;
+}
+
+// Meta's message with its code and subcode, so an alert tells apart errors that share a message (code 4 above).
+export function metaError(error, status) {
+  if (!error) return `HTTP ${status}`;
+  const code = error.code !== undefined ? ` (code ${error.code}${error.error_subcode ? `/${error.error_subcode}` : ''})` : '';
+  return `${error.message || 'no message'}${code}`;
+}
+
 export class SocialPoster {
   constructor(state, env) {
     this.storage = state.storage;
@@ -190,6 +212,9 @@ export class SocialPoster {
     let body;
     try { body = JSON.parse(text); } catch { body = { raw: text.slice(0, 300) }; }
     body._status = response.status;
+    // Meta's own count of how close the app/account is to its limits: logged when Meta holds Instagram back.
+    const usage = ['x-app-usage', 'x-business-use-case-usage'].map(h => response.headers?.get?.(h) && `${h}: ${response.headers.get(h)}`).filter(Boolean);
+    if (usage.length) body._usage = usage.join('; ').slice(0, 400);
     return body;
   }
 
@@ -245,7 +270,7 @@ export class SocialPoster {
               : paused ? 'missed: Instagram was paused for more than 3 hours' : 'missed: more than 3 hours late');
             if (paused) await this.alert(`Instagram post ${post.id} ${unclear ? 'may not be up' : 'was skipped'}`, unclear
               ? 'Instagram was paused while this post was being published. Check the profile and post it by hand if it is missing.'
-              : 'Instagram stayed paused for more than 3 hours after this post was due, so it was not posted. Post it by hand if you still want it up.');
+              : `Instagram stayed paused for more than 3 hours after this post was due, so it was not posted${s.error ? ` (Meta: ${s.error})` : ''}. Post it by hand if you still want it up.`);
             continue;
           }
           if (!account) { // a post already part-way through waits with the rest while Instagram is paused
@@ -257,11 +282,11 @@ export class SocialPoster {
             if (s.paused) { delete s.paused; delete s.error; }
           } catch (error) {
             if (error.message.startsWith('request budget')) { await this.storage.put(`post:${post.id}`, state); return { stopped: 'budget', done }; }
-            if (error.account) { // the account was refused, not the post: it waits, and nothing else is sent to Instagram this run
+            if (error.account || error.held) { // the account was refused or held back, not the post: it waits, and nothing else goes to Instagram this run
               s.paused = true;
               s.error = error.message;
               ig = null;
-              await this.log(post.id, key, `waiting: Instagram is paused (${error.message})`);
+              await this.log(post.id, key, `waiting: Instagram is ${error.held ? 'held back by Meta' : 'paused'} (${error.message})`);
               continue;
             }
             s.tries = (s.tries || 0) + 1;
@@ -291,8 +316,9 @@ export class SocialPoster {
     this.igPaused = false;
     const ig = await this.storage.get('ig');
     if (!ig || ig.expires <= now) return null;
-    this.igPaused = !!ig.broken;
-    if (!ig.broken) return ig;
+    const held = !ig.broken && ig.heldUntil > now; // Meta asked for a break (rate limit or spam filter): send nothing until then
+    this.igPaused = !!ig.broken || held;
+    if (!ig.broken) return held ? null : ig;
     // Paused after Meta refused the account. Test it every 15 minutes and carry on by itself once it answers again.
     if (now - (ig.probedAt || 0) < PROBE_EVERY) return null;
     if (!await this.instagramReachable(ig)) { await this.storage.put('ig', { ...ig, probedAt: now }); return null; }
@@ -357,7 +383,22 @@ export class SocialPoster {
         error.account = true;
         throw error;
       }
-      throw new ApiError(body.error?.message || `HTTP ${body._status}`, body._status >= 500 || !!body.error?.is_transient);
+      const why = metaError(body.error, body._status);
+      const wait = heldBack(body.error);
+      if (wait) { // too much sent, or the spam filter: hold Instagram back and keep the post waiting, never fail it
+        const until = now + wait;
+        await this.storage.put('ig', { ...ig, heldUntil: until, heldWhy: why });
+        this.igPaused = true;
+        await this.log('-', 'instagram', `held back by Meta until ${new Date(until).toISOString()}: ${why}${body._usage ? ` [${body._usage}]` : ''}`);
+        const spam = body.error.error_subcode === 2207051;
+        await this.alert('Instagram is held back by Meta', `Meta answered: ${why}\n\n${spam
+          ? 'This is Instagram\'s spam filter refusing to publish, not a problem with the post itself. The poster waits an hour between attempts.'
+          : 'Meta is limiting how many requests the app may send. The poster waits 30 minutes and tries again.'}\n\nNo post has been marked failed. A post still waiting 3 hours after its time is skipped (you get one email per skipped post).`, 'ig-held');
+        const error = new ApiError(why, true);
+        error.held = true;
+        throw error;
+      }
+      throw new ApiError(why, body._status >= 500 || !!body.error?.is_transient);
     };
     if (!s.stage && post.ig.video) {
       const body = await check(await this.form(`${base}/media`, { media_type: 'REELS', video_url: this.mediaUrl(post.ig.video), caption: post.ig.caption,
@@ -642,7 +683,7 @@ export class SocialPoster {
     } catch { /* alerts are best effort */ }
   }
 
-  async status() {
+  async status(now = Date.now()) {
     const [ig, tt, log] = await Promise.all([this.storage.get('ig'), this.storage.get('tt'), this.storage.get('log')]);
     const posts = await this.storage.list({ prefix: 'post:' });
     const states = {};
@@ -650,7 +691,8 @@ export class SocialPoster {
     return {
       instagram: ig ? { connected: true, username: ig.username, tokenExpires: new Date(ig.expires).toISOString(),
         ...(ig.broken ? { paused: { since: ig.brokenAt ? new Date(ig.brokenAt).toISOString() : 'unknown', why: ig.brokenWhy || 'token revoked',
-          lastCheck: ig.probedAt ? new Date(ig.probedAt).toISOString() : 'none' } } : {}) } : { connected: false },
+          lastCheck: ig.probedAt ? new Date(ig.probedAt).toISOString() : 'none' } } : {}),
+        ...(ig.heldUntil > now ? { heldBack: { until: new Date(ig.heldUntil).toISOString(), why: ig.heldWhy } } : {}) } : { connected: false },
       tiktok: tt ? { connected: true, refreshExpires: new Date(tt.refreshExp).toISOString() } : { connected: false },
       buffer: this.env.BUFFER_API_KEY ? { keySet: true, ...((await this.storage.get('bf')) || { channel: 'not found yet' }) } : { keySet: false },
       x: this.env.BUFFER_API_KEY ? { channelId: (this.env.BUFFER_X_CHANNEL_ID || X_CHANNEL).trim() } : { off: 'no Buffer key' },

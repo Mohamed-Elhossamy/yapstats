@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { SocialPoster, socialFetch, RAW, accountRefusal } from '../social.mjs';
+import { SocialPoster, socialFetch, RAW, accountRefusal, heldBack, metaError } from '../social.mjs';
 
 // In-memory Durable Object storage.
 function storage() {
@@ -45,6 +45,8 @@ function fakeNet(plan = {}) {
     if (url.includes('/IGID/content_publishing_limit')) return plan.refused ? reply(refusal, 400) : reply({ data: [{ quota_usage: 1 }] });
     if (/graph\.facebook\.com\/v25\.0\/C\d+\?/.test(url) && plan.refused && plan.containerRefused) return reply({ error: { code: 100, error_subcode: 33, message: "Unsupported get request. Object with ID 'C1' does not exist, cannot be loaded due to missing permissions, or does not support this operation." } }, 400);
     if (/graph\.facebook\.com\/v25\.0\/C\d+\?/.test(url) && plan.containerGone) return reply({ error: { code: 100, error_subcode: 33, message: "Unsupported get request. Object with ID 'C1' does not exist, cannot be loaded due to missing permissions, or does not support this operation." } }, 400);
+    if (plan.limit && url.includes(plan.limitAt || '/media')) return reply({ error: { message: 'Application request limit reached', type: 'OAuthException', code: 4,
+      ...(plan.limit === 'spam' ? { error_subcode: 2207051 } : {}), is_transient: false } }, 400);
     if (url.includes('/media') && plan.badMedia) return reply({ error: { code: 36003, error_subcode: 2207009, message: 'The image aspect ratio is not supported.' } }, 400);
     if (url.includes('/media_publish')) { if (plan.publishThrows) throw new Error('socket hang up'); return reply({ id: 'POSTED' + ++n }); }
     if (/graph\.facebook\.com\/v25\.0\/C\d+\?/.test(url)) return reply({ status_code: plan.status || 'FINISHED' });
@@ -396,4 +398,68 @@ test('no network ever gets an AI label, even when a queue entry says ai: true', 
   const { readFile } = await import('node:fs/promises');
   const code = await readFile(new URL('../social.mjs', import.meta.url), 'utf8');
   assert.doesNotMatch(code, /is_ai_generated|is_aigc|post\.ai\b|isAiGenerated:\s*(true|!)/);
+});
+
+// 12 Dec 2026: Meta answered the 21:00 carousel with "Application request limit reached" (code 4, is_transient false) and
+// the poster failed it for good on the first try. A rate limit or spam hold must leave the post waiting, never failed.
+test('a Meta rate limit holds Instagram back, keeps the post waiting, and it posts once the hold is over', async () => {
+  fakeNet({ limit: 'rate' });
+  const { p, s } = await poster();
+  await p.run(T0 + 60_000);
+  let state = s.map.get('post:2026-12-03-2100');
+  assert.equal(state.ig.stage, 'children');         // not failed
+  assert.equal(state.ig.tries, undefined);          // and not counted as a try
+  assert.equal(state.ig.paused, true);
+  assert.match(state.ig.error, /Application request limit reached \(code 4\)/);
+  assert.equal(state.tt.stage, 'sent');             // TikTok carries on
+  assert.ok(s.map.get('ig').heldUntil > T0);
+  assert.equal(s.map.get('ig').broken, undefined);  // not treated as a refused account
+  assert.ok((await p.status(T0 + 60_000)).instagram.heldBack);
+
+  let calls = fakeNet({ limit: 'rate' });
+  await p.run(T0 + 16 * 60_000);                     // during the 30-minute hold nothing goes to Instagram
+  assert.equal(calls.filter(c => c.url.includes('graph.facebook.com')).length, 0);
+
+  fakeNet();                                         // the limit has rolled over
+  await p.run(T0 + 32 * 60_000);
+  await p.run(T0 + 37 * 60_000);
+  state = s.map.get('post:2026-12-03-2100');
+  assert.equal(state.ig.stage, 'done');
+  assert.equal(state.ig.paused, undefined);
+  assert.equal(calls.filter(c => c.url.includes('/media_publish')).length, 0);
+});
+
+test('a rate limit at media_publish never fails the post and never publishes twice', async () => {
+  fakeNet({ limit: 'rate', limitAt: '/media_publish' });
+  const { p, s } = await poster();
+  await p.run(T0 + 60_000);
+  const state = s.map.get('post:2026-12-03-2100');
+  assert.equal(state.ig.stage, 'publishing');
+  assert.equal(state.ig.paused, true);
+  const calls = fakeNet();
+  await p.run(T0 + 32 * 60_000);                     // the status check comes first, then one publish
+  assert.equal(s.map.get('post:2026-12-03-2100').ig.stage, 'done');
+  assert.equal(calls.filter(c => c.url.includes('/media_publish')).length, 1);
+});
+
+test('the spam filter (code 4 / 2207051) waits an hour, and a post held for 3 hours is skipped, not failed', async () => {
+  fakeNet({ limit: 'spam' });
+  const { p, s } = await poster();
+  await p.run(T0 + 60_000);
+  assert.ok(s.map.get('ig').heldUntil >= T0 + 60_000 + 60 * 60_000);
+  assert.notEqual(s.map.get('post:2026-12-03-2100').ig.stage, 'failed');
+  await p.run(T0 + 3 * 36e5 + 10 * 60_000);
+  assert.equal(s.map.get('post:2026-12-03-2100').ig.stage, 'missed');
+});
+
+test('heldBack and metaError', () => {
+  assert.equal(heldBack({ code: 4, message: 'Application request limit reached' }), 30 * 60_000);
+  assert.equal(heldBack({ code: 4, error_subcode: 2207051 }), 60 * 60_000);
+  assert.ok(heldBack({ code: 17 }) && heldBack({ code: 32 }) && heldBack({ code: 613 }) && heldBack({ code: 80002 }));
+  assert.ok(heldBack({ code: 9, error_subcode: 2207042 }));
+  assert.equal(heldBack({ code: 36003, error_subcode: 2207009 }), 0);
+  assert.equal(heldBack({ code: 100, error_subcode: 33 }), 0);
+  assert.equal(heldBack(undefined), 0);
+  assert.equal(metaError({ code: 4, error_subcode: 2207051, message: 'Application request limit reached' }), 'Application request limit reached (code 4/2207051)');
+  assert.equal(metaError(undefined, 502), 'HTTP 502');
 });
