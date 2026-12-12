@@ -84,13 +84,13 @@ test('a due carousel is published once on Instagram and sent once to TikTok draf
   assert.equal(calls.filter(c => c.url.includes('/media_publish')).length, 1);
   assert.equal(calls.filter(c => c.url.includes('/content/init/')).length, 1);
   const carousel = calls.find(c => c.body?.media_type === 'CAROUSEL');
-  assert.equal(carousel.body.is_ai_generated, 'true');
+  assert.equal('is_ai_generated' in carousel.body, false); // AI label never set, even with ai: true in the queue
   assert.equal(carousel.body.children.split(',').length, 2);
   const children = calls.filter(c => c.body?.is_carousel_item);
   assert.ok(children.every(c => c.body.image_url.startsWith('https://yapstats.tech/s/media/') && !('is_ai_generated' in c.body)));
   const draft = calls.find(c => c.url.includes('/content/init/')).body;
   assert.equal(draft.post_mode, 'MEDIA_UPLOAD');
-  assert.equal(draft.is_aigc, true);
+  assert.equal('is_aigc' in draft, false);
   assert.equal(draft.source_info.photo_images.length, 2);
   assert.equal(s.map.has('post:2026-12-04-2100'), false); // not due yet
 });
@@ -387,4 +387,13 @@ test('a post limited to Instagram (an Instagram-only repost) never reaches TikTo
   assert.equal(state.ig.stage, 'done');
   assert.equal(state.tt, undefined);
   assert.equal(calls.filter(c => c.url.includes('tiktokapis')).length, 0);
+});
+
+test('no network ever gets an AI label, even when a queue entry says ai: true', async () => {
+  const { p } = await poster();
+  const yt = p.videoTargets().find(t => t.key === 'yt').payload({ ai: true, ig: { caption: 'cap yapstats.tech' }, tt: { title: 't' } });
+  assert.equal(yt.metadata.youtube.isAiGenerated, undefined);
+  const { readFile } = await import('node:fs/promises');
+  const code = await readFile(new URL('../social.mjs', import.meta.url), 'utf8');
+  assert.doesNotMatch(code, /is_ai_generated|is_aigc|post\.ai\b|isAiGenerated:\s*(true|!)/);
 });

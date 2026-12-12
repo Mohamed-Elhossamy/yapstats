@@ -35,6 +35,7 @@ const YT_DESCRIPTION = 4500;     // YouTube allows 5,000 bytes; leave room for m
 const X_LIMIT = 280;
 const X_LINK = 23;               // X counts every link as 23 characters
 const SITE = 'yapstats.tech';
+// AI label: never set on any network, whatever a queue entry's `ai` field says (Mohamed, 12 Dec 2026: off all the time, never select it).
 
 const html = (title, body, status = 200) => new Response(
   `<!doctype html><meta name="viewport" content="width=device-width"><title>${title}</title><body style="font:18px system-ui;padding:24px;max-width:640px"><h1>${title}</h1><p>${body}</p></body>`,
@@ -360,7 +361,7 @@ export class SocialPoster {
     };
     if (!s.stage && post.ig.video) {
       const body = await check(await this.form(`${base}/media`, { media_type: 'REELS', video_url: this.mediaUrl(post.ig.video), caption: post.ig.caption,
-        share_to_feed: 'true', ...(post.ai ? { is_ai_generated: 'true' } : {}), access_token: ig.token }));
+        share_to_feed: 'true', access_token: ig.token }));
       Object.assign(s, { stage: 'wait', container: body.id, since: now });
       await this.save();
     }
@@ -368,7 +369,7 @@ export class SocialPoster {
       const media = post.ig.media;
       if (media.length === 1) {
         const body = await check(await this.form(`${base}/media`, { image_url: this.mediaUrl(media[0]), caption: post.ig.caption,
-          ...(post.ai ? { is_ai_generated: 'true' } : {}), access_token: ig.token }));
+          access_token: ig.token }));
         Object.assign(s, { stage: 'wait', container: body.id, since: now });
       } else {
         s.stage = 'children';
@@ -379,7 +380,7 @@ export class SocialPoster {
           await this.save();
         }
         const body = await check(await this.form(`${base}/media`, { media_type: 'CAROUSEL', children: s.children.join(','), caption: post.ig.caption,
-          ...(post.ai ? { is_ai_generated: 'true' } : {}), access_token: ig.token }));
+          access_token: ig.token }));
         Object.assign(s, { stage: 'wait', container: body.id, since: now });
       }
       await this.save(); // keep the container id even if a later step stops the run
@@ -409,7 +410,7 @@ export class SocialPoster {
         // Inbox video uploads take only the video: TikTok has no caption field here, so the caption is added in the app.
         ? await this.tiktok('/post/publish/inbox/video/init/', { source_info: { source: 'PULL_FROM_URL', video_url: this.mediaUrl(post.tt.video) } }, tt.access)
         : await this.tiktok('/post/publish/content/init/', {
-        media_type: 'PHOTO', post_mode: 'MEDIA_UPLOAD', ...(post.ai ? { is_aigc: true } : {}),
+        media_type: 'PHOTO', post_mode: 'MEDIA_UPLOAD',
         post_info: { title: post.tt.title, description: post.tt.description },
         source_info: { source: 'PULL_FROM_URL', photo_cover_index: 0, photo_images: post.tt.media.map(m => this.mediaUrl(m)) },
       }, tt.access);
@@ -523,7 +524,7 @@ export class SocialPoster {
       const data = await this.bufferData(`mutation($p: CreatePostInput!) { createPost(input: $p) {
         ... on PostActionSuccess { post { id } } ... on MutationError { message } } }`, { p: {
         channelId: bf.channelId, schedulingType: 'automatic', mode: late ? 'shareNow' : 'customScheduled', ...(late ? {} : { dueAt: post.at }),
-        text: post.tt.description, metadata: { tiktok: { title: post.tt.title, isAiGenerated: !!post.ai } },
+        text: post.tt.description, metadata: { tiktok: { title: post.tt.title, isAiGenerated: false } },
         assets: post.tt.video ? [{ video: { id: s.assets[0].id } }] : s.assets.map(a => ({ image: { id: a.id } })),
       } }).catch(error => { if (error.refused) s.stage = 'processing'; throw error; });
       const made = data.createPost;
@@ -543,7 +544,7 @@ export class SocialPoster {
         payload: post => ({ text: xText(post.ig.caption) }) },
       { key: 'yt', name: 'YouTube', channelId: (this.env.BUFFER_YT_CHANNEL_ID || YT_CHANNEL).trim(),
         payload: post => ({ text: ytDescription(post.ig.caption), metadata: { youtube: { type: 'short', title: ytTitle(post),
-          categoryId: '24', privacy: 'public', madeForKids: false, notifySubscribers: true, ...(post.ai ? { isAiGenerated: true } : {}) } } }) },
+          categoryId: '24', privacy: 'public', madeForKids: false, notifySubscribers: true } } }) },
     ];
   }
 
