@@ -34,6 +34,6 @@ node -e "const {generateKeyPairSync:g}=require('node:crypto');const k=g('ed25519
 
 ## Testing
 
-- `node --test test/` includes `test/licence.test.mjs` (fake Polar, in-memory ledger).
+- `node --test test/*.mjs` includes `test/licence.test.mjs` (fake Polar, in-memory ledger).
 - `node tools/qa/licence-e2e.mjs --mock` runs the real page in headless Chrome and the real Worker in Node against a fake Polar.
 - `node tools/qa/licence-e2e.mjs` does the same against the **Polar sandbox**. Put `POLAR_SANDBOX_TOKEN=<sandbox organization token>` in `~/.yapstats/polar-sandbox.env` (scopes: `products:read`, `products:write`, `checkouts:read`, `checkouts:write`, `checkout_links:write`). Add `--headed` to type the test card yourself. Each run uses a throwaway key pair, so the production key is never needed.

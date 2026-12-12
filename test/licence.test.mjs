@@ -184,7 +184,11 @@ test('the page accepts a licence signed for its device, and rejects anything els
   assert.equal(await pageContext().check(licence), true);
   assert.equal(await pageContext({ device: devices[1] }).check(licence), false, 'copied to another browser');
   const [body, signature] = licence.split('.');
-  assert.equal(await pageContext().check(`${body}.${signature.slice(0, -2)}AA`), false, 'tampered signature');
+  // Change the first character: the last bytes of an Ed25519 signature are often zero already, so overwriting them
+  // with 'AA' left the signature unchanged about 1 run in 20 (12 Dec 2026).
+  const tampered = (signature[0] === 'A' ? 'B' : 'A') + signature.slice(1);
+  assert.notEqual(tampered, signature);
+  assert.equal(await pageContext().check(`${body}.${tampered}`), false, 'tampered signature');
   assert.equal(await pageContext().check(await signLicence({ LICENCE_PRIVATE_KEY: other }, JSON.parse(Buffer.from(body, 'base64url')))), false, 'other key');
   for (const junk of [null, '', 'abc', 'a.b.c', 'yap-1e656267c3']) assert.equal(await pageContext().check(junk), false, String(junk));
 });

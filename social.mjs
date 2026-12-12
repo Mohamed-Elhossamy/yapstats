@@ -13,7 +13,9 @@ const TT_API = 'https://open.tiktokapis.com/v2';
 const MEDIA = /^media\/\d{4}-\d\d-\d\d-\d{4}\/(?:(?:ig|tt)-\d\d\.jpg|video\.mp4)$/;
 const GRACE = 3 * 36e5;          // a post more than 3 hours late is skipped, not dumped late
 const MAX_TRIES = 3;
+const PROBE_EVERY = 15 * 60_000; // while Instagram is paused, test the account this often
 const WAIT_LIMIT = 2 * 36e5;     // give up on a container/draft still processing after 2 hours
+const RUNWAY = 7 * 864e5;        // email once a day when less than a week of posts is left
 const BUDGET = 40;               // outbound requests per run (Workers free plan allows 50)
 // Buffer (optional): when BUFFER_API_KEY is set, TikTok posts go through Buffer, whose audited TikTok app publishes them
 // publicly at the scheduled time, so no phone is needed. The TikTok inbox drafts stop. Buffer's free plan holds 10 queued
@@ -22,6 +24,18 @@ const BUFFER_API = 'https://api.buffer.com';
 const BUFFER_UPLOADS = 'https://uploads.buffer.com';
 const LEAD = 36 * 36e5;
 const BUFFER_IMAGES = 10;        // Buffer takes at most 10 images per TikTok post
+// X: every queued video is also scheduled in Buffer on the X channel, in its own pass after the other steps, so an X
+// problem can never block or change ig, tt or bf. BUFFER_X_CHANNEL_ID overrides the channel.
+const X_CHANNEL = '6b1b52735ead0a865d8d2717';
+// YouTube Shorts: the same videos also go to the YouTube channel through Buffer, in the same separate pass as X.
+// BUFFER_YT_CHANNEL_ID overrides the channel.
+const YT_CHANNEL = '6b1c90c35ead0a865da00eb7';
+const YT_TITLE = 100;            // YouTube's title limit (characters)
+const YT_DESCRIPTION = 4500;     // YouTube allows 5,000 bytes; leave room for multi-byte characters
+const X_LIMIT = 280;
+const X_LINK = 23;               // X counts every link as 23 characters
+const SITE = 'yapstats.tech';
+// AI label: never set on any network, whatever a queue entry's `ai` field says (Mohamed, 12 Dec 2026: off all the time, never select it).
 
 const html = (title, body, status = 200) => new Response(
   `<!doctype html><meta name="viewport" content="width=device-width"><title>${title}</title><body style="font:18px system-ui;padding:24px;max-width:640px"><h1>${title}</h1><p>${body}</p></body>`,
@@ -64,6 +78,18 @@ function keyOk(env, given) {
 
 class ApiError extends Error {
   constructor(message, retry = true) { super(message); this.retry = retry; }
+}
+
+// Meta refused the account itself, not this one post: token revoked (190), the account cannot be loaded (100/33: suspended,
+// disconnected, or a Meta outage), permission removed (10), "API access blocked" (identity checkpoint), policy block (368).
+// Such a refusal pauses Instagram and leaves the post waiting; it must never mark the post failed (12 Dec 2026: one refusal
+// used to fail every post for good and email each one). 100/33 counts only when it names the account: the same code about a
+// media container is a problem with that one post.
+export function accountRefusal(error, accountId) {
+  if (!error) return false;
+  const code = error.code, text = String(error.message || '');
+  if (code === 100 && error.error_subcode === 33) return !accountId || text.includes(`'${accountId}'`);
+  return code === 190 || code === 10 || code === 368 || /API access blocked/i.test(text);
 }
 
 export class SocialPoster {
@@ -124,10 +150,14 @@ export class SocialPoster {
       const list = await this.get(`${IG_API}/me/assigned_instagram_accounts?` + new URLSearchParams({ fields: 'id,username', access_token: token.access_token }));
       const accounts = (list.data || []).filter(a => a.id);
       if (!accounts.length) return html('No Instagram account shared', `Log in again and share your Instagram account. (${escape(JSON.stringify(list).slice(0, 200))})`, 400);
-      const wanted = this.env.IG_USERNAME ? accounts.find(a => a.username === this.env.IG_USERNAME) : accounts[0];
+      // Several accounts can be shared through the same Meta app (12 Dec 2026: a second account was added). Never guess:
+      // post only as IG_USERNAME (default @yapstats), or as the one account shared.
+      const want = (this.env.IG_USERNAME || 'yapstats').trim().replace(/^@/, '');
+      const wanted = accounts.find(a => a.username === want) || (accounts.length === 1 ? accounts[0] : null);
       if (!wanted) return html('Wrong Instagram account', `Shared: ${escape(accounts.map(a => '@' + a.username).join(', '))}.`, 400);
       await this.storage.put('ig', { token: token.access_token, userId: String(wanted.id), username: wanted.username || wanted.id,
         refreshedAt: Date.now(), expires: token.expires_in ? Date.now() + token.expires_in * 1000 : Date.now() + 100 * 365 * 864e5 });
+      await Promise.all(['alert:ig-token', 'alert:ig-paused', 'alert:ig-back'].map(k => this.storage.delete(k))); // a later pause emails at once
       await this.log('-', 'instagram', `connected @${wanted.username}`);
       return html('Instagram connected', `Posting as @${escape(wanted.username || wanted.id)}.`);
     }
@@ -181,8 +211,13 @@ export class SocialPoster {
     this.budget = BUDGET;
     try {
       const queue = await this.get(`${RAW}queue.json?t=${Math.floor(now / 60_000)}`);
-      if (!Array.isArray(queue.posts)) throw new Error(`queue unreadable (${queue._status})`);
-      const ig = await this.instagramAccount(now);
+      if (!Array.isArray(queue.posts)) {
+        await this.alert('queue unreadable', `queue.json on the social-queue branch could not be read (HTTP ${queue._status}). Nothing posts until it is fixed.`, 'queue-unreadable');
+        throw new Error(`queue unreadable (${queue._status})`);
+      }
+      const last = Math.max(0, ...queue.posts.map(x => Date.parse(x.at)).filter(Number.isFinite));
+      if (last - now < RUNWAY) await this.alert('queue running out', `The last queued post is ${last ? new Date(last).toISOString() : 'missing'}. Add posts before then or posting stops.`, 'queue-low');
+      let ig = await this.instagramAccount(now);
       const tt = await this.tiktokAccount(now);
       const done = [];
       const buffer = this.env.BUFFER_API_KEY ? await this.bufferAccount() : null;
@@ -195,16 +230,40 @@ export class SocialPoster {
         const before = JSON.stringify(state);
         this.save = () => this.storage.put(`post:${post.id}`, state); // steps save before any call that can't be repeated
         for (const [key, account, step] of steps) {
+          // `only` limits a post to some networks, e.g. an Instagram-only repost of a post Instagram missed: ["ig"].
+          if (Array.isArray(post.only) && !post.only.includes(key === 'bf' ? 'tt' : key)) continue;
           if (at > now && key !== 'bf') continue; // only Buffer gets posts ahead of time
           if (key === 'bf' && state.tt?.stage) continue; // already sent as a TikTok draft before Buffer was switched on
           const s = state[key] ||= {};
           if (['done', 'failed', 'missed', 'unknown'].includes(s.stage)) continue;
-          if (!s.stage && now - at > GRACE) { s.stage = 'missed'; await this.log(post.id, key, 'missed: more than 3 hours late'); continue; }
-          if (!account) continue;
+          if ((!s.stage || s.paused) && now - at > GRACE) {
+            const paused = key === 'ig' && (s.paused || this.igPaused);
+            const unclear = s.stage === 'publishing'; // a publish request went out before the pause: it may be live
+            s.stage = unclear ? 'unknown' : 'missed';
+            delete s.paused;
+            await this.log(post.id, key, unclear ? 'unknown: Instagram was paused mid-publish; check the profile'
+              : paused ? 'missed: Instagram was paused for more than 3 hours' : 'missed: more than 3 hours late');
+            if (paused) await this.alert(`Instagram post ${post.id} ${unclear ? 'may not be up' : 'was skipped'}`, unclear
+              ? 'Instagram was paused while this post was being published. Check the profile and post it by hand if it is missing.'
+              : 'Instagram stayed paused for more than 3 hours after this post was due, so it was not posted. Post it by hand if you still want it up.');
+            continue;
+          }
+          if (!account) { // a post already part-way through waits with the rest while Instagram is paused
+            if (key === 'ig' && this.igPaused && s.stage && !s.paused) s.paused = true;
+            continue;
+          }
           try {
             await step.call(this, post, s, account, now);
+            if (s.paused) { delete s.paused; delete s.error; }
           } catch (error) {
             if (error.message.startsWith('request budget')) { await this.storage.put(`post:${post.id}`, state); return { stopped: 'budget', done }; }
+            if (error.account) { // the account was refused, not the post: it waits, and nothing else is sent to Instagram this run
+              s.paused = true;
+              s.error = error.message;
+              ig = null;
+              await this.log(post.id, key, `waiting: Instagram is paused (${error.message})`);
+              continue;
+            }
             s.tries = (s.tries || 0) + 1;
             s.error = error.message;
             // A draft request that may or may not have reached TikTok is never resent: a duplicate is worse than a gap.
@@ -219,6 +278,7 @@ export class SocialPoster {
           done.push(post.id);
         }
       }
+      if (buffer) await this.xPass(queue.posts, buffer, now, done);
       return { ok: true, touched: done, budgetLeft: this.budget };
     } finally {
       await this.storage.delete('lock');
@@ -228,10 +288,21 @@ export class SocialPoster {
 
   async instagramAccount(now) {
     // Unified Login issues a system-user token that does not expire, so there is nothing to refresh.
+    this.igPaused = false;
     const ig = await this.storage.get('ig');
     if (!ig || ig.expires <= now) return null;
-    if (ig.broken) return null;
-    return ig;
+    this.igPaused = !!ig.broken;
+    if (!ig.broken) return ig;
+    // Paused after Meta refused the account. Test it every 15 minutes and carry on by itself once it answers again.
+    if (now - (ig.probedAt || 0) < PROBE_EVERY) return null;
+    if (!await this.instagramReachable(ig)) { await this.storage.put('ig', { ...ig, probedAt: now }); return null; }
+    const { broken, brokenAt, brokenWhy, probedAt, ...working } = ig;
+    await this.storage.put('ig', working);
+    this.igPaused = false;
+    await this.log('-', 'instagram', 'access is back: posting resumed');
+    // Both emails go at most once a day, so an account that keeps flapping cannot flood the inbox.
+    await this.alert('Instagram is working again', 'Meta accepts the account again. Posting has resumed by itself; posts due in the last 3 hours go out now.', 'ig-back');
+    return working;
   }
 
   async tiktokAccount(now) {
@@ -252,6 +323,18 @@ export class SocialPoster {
     return tt;
   }
 
+  // One request that needs the publishing permission on the account: answers only when the poster may post as it again.
+  async instagramReachable(ig) {
+    let probe;
+    try {
+      probe = await this.get(`${IG_API}/${ig.userId}/content_publishing_limit?` + new URLSearchParams({ fields: 'quota_usage', access_token: ig.token }));
+    } catch (error) {
+      if (error.message.startsWith('request budget')) throw error;
+      return false;
+    }
+    return !probe.error && probe._status < 400;
+  }
+
   mediaUrl(path) { return `${this.env.SITE_ORIGIN}/s/${path}`; }
 
   // Instagram: create containers, wait for FINISHED, publish once.
@@ -259,15 +342,26 @@ export class SocialPoster {
     const base = `${IG_API}/${ig.userId}`;
     const check = async body => {
       if (!body.error && body._status < 400) return body;
-      if (body.error?.code === 190) { // token revoked: stop and ask for a reconnect instead of failing every post
-        await this.storage.put('ig', { ...ig, broken: true });
-        await this.alert('Instagram needs reconnecting', 'The access token was revoked. Open /social/instagram/login?key=… to reconnect.', 'ig-token');
+      let account = accountRefusal(body.error, ig.userId);
+      // The same 100/33 about a media container can mean the account itself is gone: one extra request tells them apart.
+      if (!account && body.error?.code === 100 && body.error?.error_subcode === 33) account = !await this.instagramReachable(ig);
+      if (account) { // pause Instagram and keep the post waiting, instead of failing every post
+        const why = body.error.message || `code ${body.error.code}`;
+        await this.storage.put('ig', { ...ig, broken: true, brokenAt: now, brokenWhy: why, probedAt: now });
+        this.igPaused = true;
+        await this.alert(body.error.code === 190 ? 'Instagram needs reconnecting' : 'Instagram is paused: Meta refused the account',
+          body.error.code === 190 ? 'The access token was revoked. Open /social/instagram/login?key=… to reconnect.'
+            : `Meta answered: ${why}\n\nNo post has been marked failed. The poster tests the account every 15 minutes and carries on by itself when Meta accepts it again; a post waits up to 3 hours and is then skipped (you get one email per skipped post).\n\nIf it stays paused: open the Instagram app and check the account for a suspension or checkpoint notice, check the account under Instagram accounts in Meta Business settings, then reconnect at /social/instagram/login?key=…`,
+          body.error.code === 190 ? 'ig-token' : 'ig-paused');
+        const error = new ApiError(why, false);
+        error.account = true;
+        throw error;
       }
       throw new ApiError(body.error?.message || `HTTP ${body._status}`, body._status >= 500 || !!body.error?.is_transient);
     };
     if (!s.stage && post.ig.video) {
       const body = await check(await this.form(`${base}/media`, { media_type: 'REELS', video_url: this.mediaUrl(post.ig.video), caption: post.ig.caption,
-        share_to_feed: 'true', ...(post.ai ? { is_ai_generated: 'true' } : {}), access_token: ig.token }));
+        share_to_feed: 'true', access_token: ig.token }));
       Object.assign(s, { stage: 'wait', container: body.id, since: now });
       await this.save();
     }
@@ -275,7 +369,7 @@ export class SocialPoster {
       const media = post.ig.media;
       if (media.length === 1) {
         const body = await check(await this.form(`${base}/media`, { image_url: this.mediaUrl(media[0]), caption: post.ig.caption,
-          ...(post.ai ? { is_ai_generated: 'true' } : {}), access_token: ig.token }));
+          access_token: ig.token }));
         Object.assign(s, { stage: 'wait', container: body.id, since: now });
       } else {
         s.stage = 'children';
@@ -286,7 +380,7 @@ export class SocialPoster {
           await this.save();
         }
         const body = await check(await this.form(`${base}/media`, { media_type: 'CAROUSEL', children: s.children.join(','), caption: post.ig.caption,
-          ...(post.ai ? { is_ai_generated: 'true' } : {}), access_token: ig.token }));
+          access_token: ig.token }));
         Object.assign(s, { stage: 'wait', container: body.id, since: now });
       }
       await this.save(); // keep the container id even if a later step stops the run
@@ -316,7 +410,7 @@ export class SocialPoster {
         // Inbox video uploads take only the video: TikTok has no caption field here, so the caption is added in the app.
         ? await this.tiktok('/post/publish/inbox/video/init/', { source_info: { source: 'PULL_FROM_URL', video_url: this.mediaUrl(post.tt.video) } }, tt.access)
         : await this.tiktok('/post/publish/content/init/', {
-        media_type: 'PHOTO', post_mode: 'MEDIA_UPLOAD', ...(post.ai ? { is_aigc: true } : {}),
+        media_type: 'PHOTO', post_mode: 'MEDIA_UPLOAD',
         post_info: { title: post.tt.title, description: post.tt.description },
         source_info: { source: 'PULL_FROM_URL', photo_cover_index: 0, photo_images: post.tt.media.map(m => this.mediaUrl(m)) },
       }, tt.access);
@@ -383,8 +477,9 @@ export class SocialPoster {
 
   // Upload each image or the video to Buffer from its yapstats.tech URL, wait until Buffer has processed them,
   // then create one post scheduled for the queue time. The create call is never repeated: a duplicate is worse than a gap.
-  async bufferStep(post, s, bf, now) {
-    const files = post.tt.video ? [post.tt.video] : pickImages(post.tt.media, post.type);
+  // Upload each file to Buffer from its yapstats.tech URL and wait until Buffer has processed them.
+  // Returns true once every asset is ready (stage 'processing'); false while still waiting.
+  async bufferMedia(post, s, bf, files, now) {
     if (!s.stage) Object.assign(s, { stage: 'uploading', assets: [] });
     if (s.stage === 'uploading') {
       for (let i = s.assets.length; i < files.length; i++) {
@@ -413,6 +508,15 @@ export class SocialPoster {
           return;
         }
       }
+      return true;
+    }
+    return false;
+  }
+
+  async bufferStep(post, s, bf, now) {
+    const files = post.tt.video ? [post.tt.video] : pickImages(post.tt.media, post.type);
+    if (!await this.bufferMedia(post, s, bf, files, now)) return;
+    if (s.stage === 'processing') {
       s.stage = 'initiating';
       await this.save();
       const at = Date.parse(post.at);
@@ -420,7 +524,7 @@ export class SocialPoster {
       const data = await this.bufferData(`mutation($p: CreatePostInput!) { createPost(input: $p) {
         ... on PostActionSuccess { post { id } } ... on MutationError { message } } }`, { p: {
         channelId: bf.channelId, schedulingType: 'automatic', mode: late ? 'shareNow' : 'customScheduled', ...(late ? {} : { dueAt: post.at }),
-        text: post.tt.description, metadata: { tiktok: { title: post.tt.title, isAiGenerated: !!post.ai } },
+        text: post.tt.description, metadata: { tiktok: { title: post.tt.title, isAiGenerated: false } },
         assets: post.tt.video ? [{ video: { id: s.assets[0].id } }] : s.assets.map(a => ({ image: { id: a.id } })),
       } }).catch(error => { if (error.refused) s.stage = 'processing'; throw error; });
       const made = data.createPost;
@@ -429,6 +533,89 @@ export class SocialPoster {
       delete s.assets;
       await this.log(post.id, 'bf', `scheduled in Buffer for ${post.at} (${made.post.id})`);
     }
+  }
+
+  /* ---------- X and YouTube Shorts (videos only, through Buffer) ---------- */
+
+  // Each video network has its own state key (x, yt), so one network can never block or change ig, tt, bf or the other.
+  videoTargets() {
+    return [
+      { key: 'x', name: 'X', channelId: (this.env.BUFFER_X_CHANNEL_ID || X_CHANNEL).trim(),
+        payload: post => ({ text: xText(post.ig.caption) }) },
+      { key: 'yt', name: 'YouTube', channelId: (this.env.BUFFER_YT_CHANNEL_ID || YT_CHANNEL).trim(),
+        payload: post => ({ text: ytDescription(post.ig.caption), metadata: { youtube: { type: 'short', title: ytTitle(post),
+          categoryId: '24', privacy: 'public', madeForKids: false, notifySubscribers: true } } }) },
+    ];
+  }
+
+  async xPass(posts, bf, now, done) {
+    for (const target of this.videoTargets()) await this.videoPass(target, posts, bf, now, done);
+  }
+
+  async videoPass(target, posts, bf, now, done) {
+    const { key, name, channelId } = target;
+    for (const post of posts) {
+      if (post.type !== 'video' || !post.ig?.video) continue; // carousels and image posts stay off X and YouTube
+      if (Array.isArray(post.only) && !post.only.includes(key)) continue;
+      const at = Date.parse(post.at);
+      if (!(at - now <= LEAD)) continue;
+      const state = (await this.storage.get(`post:${post.id}`)) || {};
+      const before = JSON.stringify(state);
+      const s = state[key] || {};
+      if (['done', 'failed', 'unknown', 'skipped'].includes(s.stage)) continue;
+      if (at <= now) {
+        if (!state[key]) continue; // already past when this network was switched on: leave it alone
+        if (s.stage === 'initiating') s.stage = 'unknown'; // a create may have reached Buffer: never resend
+        else s.stage = 'skipped', s.reason = s.full ? `Buffer ${name} queue full until post time (${s.error})` : `post time passed before ${name} was scheduled${s.error ? ` (${s.error})` : ''}`;
+        state[key] = s;
+        await this.log(post.id, key, `${name}: ${s.stage}: ${s.reason || 'create may have reached Buffer'}`);
+        if (s.stage === 'unknown') await this.alert(`Buffer (${name}) post ${post.id} unclear`, 'A create may have reached Buffer; check the Buffer queue.');
+      } else {
+        state[key] = s;
+        this.save = () => this.storage.put(`post:${post.id}`, state);
+        try {
+          if (s.stage === 'initiating') throw new ApiError('create may have reached Buffer', false);
+          await this.videoStep(target, post, s, { ...bf, channelId }, now);
+        } catch (error) {
+          if (error.message.startsWith('request budget')) { await this.storage.put(`post:${post.id}`, state); return; }
+          if (error.full) { // queue full: wait for a free slot on later ticks without using up the 3 retries
+            if (s.error !== error.message) await this.log(post.id, key, `${name}: waiting, Buffer queue full: ${error.message}`);
+            Object.assign(s, { full: true, error: error.message });
+          } else {
+            s.tries = (s.tries || 0) + 1;
+            s.error = error.message;
+            if (s.stage === 'initiating') s.stage = 'unknown';
+            else if (!error.retry || s.tries >= MAX_TRIES) s.stage = 'failed';
+            await this.log(post.id, key, `${name}: ${s.stage === 'failed' || s.stage === 'unknown' ? 'FAILED' : 'retrying'}: ${error.message}`);
+            if (s.stage === 'failed' || s.stage === 'unknown') await this.alert(`Buffer (${name}) post ${post.id} failed`, error.message);
+          }
+        }
+      }
+      // Always write: save() may have stored a mid-step stage that a refusal has since rolled back.
+      await this.storage.put(`post:${post.id}`, state);
+      if (JSON.stringify(state) !== before && !done.includes(post.id)) done.push(post.id);
+    }
+  }
+
+  async videoStep(target, post, s, bf, now) {
+    if (!await this.bufferMedia(post, s, bf, [post.ig.video], now)) return;
+    s.stage = 'initiating';
+    await this.save();
+    const data = await this.bufferData(`mutation($p: CreatePostInput!) { createPost(input: $p) {
+      __typename ... on PostActionSuccess { post { id } } ... on MutationError { message } } }`, { p: {
+      channelId: bf.channelId, schedulingType: 'automatic', mode: 'customScheduled', dueAt: post.at,
+      ...target.payload(post), assets: [{ video: { id: s.assets[0].id } }],
+    } }).catch(error => { if (error.refused) s.stage = 'processing'; throw error; });
+    const made = data.createPost;
+    if (!made?.post?.id) {
+      s.stage = 'processing'; // Buffer answered with a refusal, so nothing was created
+      const message = `Buffer refused the ${target.name} post: ${made?.message || 'no id'}`;
+      if (made?.__typename === 'LimitReachedError' || /limit|queue is full|too many scheduled/i.test(made?.message || '')) throw Object.assign(new ApiError(message), { full: true });
+      throw new ApiError(message, false);
+    }
+    Object.assign(s, { stage: 'done', postId: made.post.id });
+    delete s.assets; delete s.full;
+    await this.log(post.id, target.key, `${target.name}: scheduled in Buffer for ${post.at} (${made.post.id})`);
   }
 
   /* ---------- reporting ---------- */
@@ -461,9 +648,13 @@ export class SocialPoster {
     const states = {};
     for (const [key, value] of posts) states[key.slice(5)] = value;
     return {
-      instagram: ig ? { connected: true, username: ig.username, tokenExpires: new Date(ig.expires).toISOString() } : { connected: false },
+      instagram: ig ? { connected: true, username: ig.username, tokenExpires: new Date(ig.expires).toISOString(),
+        ...(ig.broken ? { paused: { since: ig.brokenAt ? new Date(ig.brokenAt).toISOString() : 'unknown', why: ig.brokenWhy || 'token revoked',
+          lastCheck: ig.probedAt ? new Date(ig.probedAt).toISOString() : 'none' } } : {}) } : { connected: false },
       tiktok: tt ? { connected: true, refreshExpires: new Date(tt.refreshExp).toISOString() } : { connected: false },
       buffer: this.env.BUFFER_API_KEY ? { keySet: true, ...((await this.storage.get('bf')) || { channel: 'not found yet' }) } : { keySet: false },
+      x: this.env.BUFFER_API_KEY ? { channelId: (this.env.BUFFER_X_CHANNEL_ID || X_CHANNEL).trim() } : { off: 'no Buffer key' },
+      youtube: this.env.BUFFER_API_KEY ? { channelId: (this.env.BUFFER_YT_CHANNEL_ID || YT_CHANNEL).trim() } : { off: 'no Buffer key' },
       posts: states, log: (log || []).slice(0, 40),
     };
   }
@@ -480,4 +671,62 @@ export function pickImages(media, type = '') {
     if (keep.length <= BUFFER_IMAGES) return keep.map(i => media[i]);
   }
   return [...media.slice(0, BUFFER_IMAGES - 1), media[n - 1]];
+}
+
+// X post text: the caption without "Posting note" lines, at most 2 hashtags, cut at a word boundary so it fits X's
+// 280 weighted characters (links count 23, emoji and other wide characters 2), always ending with yapstats.tech.
+const LINK = /\bhttps?:\/\/\S+|\b(?:[a-z0-9-]+\.)+(?:tech|com|co|uk|io|app|net|org|me|ly)\b(?:\/\S*)?/gi;
+export function xWeight(text) {
+  let n = 0;
+  for (const ch of String(text).replace(LINK, 'x'.repeat(X_LINK))) {
+    const c = ch.codePointAt(0);
+    n += c <= 0x10ff || (c >= 0x2000 && c <= 0x200d) || (c >= 0x2010 && c <= 0x201f) || (c >= 0x2032 && c <= 0x2037) ? 1 : 2;
+  }
+  return n;
+}
+
+export function xText(caption) {
+  const lines = String(caption || '').split('\n');
+  const note = lines.findIndex(l => /^\s*posting note/i.test(l));
+  let body = (note < 0 ? lines : lines.slice(0, note)).join('\n');
+  const tags = [...new Set(body.match(/#[\p{L}\p{N}_]+/gu) || [])].slice(0, 2);
+  body = body.replace(/#[\p{L}\p{N}_]+/gu, '').replace(/[ \t]+$/gm, '').replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+  if (body.endsWith(SITE)) body = body.slice(0, -SITE.length).replace(/[\s·:-]+$/u, '');
+  const tail = [...tags, SITE].join(' ');
+  if (!body) return tail;
+  const room = X_LIMIT - xWeight('\n\n' + tail);
+  if (xWeight(body) > room) {
+    const cuts = [...body.matchAll(/\s+/g)].map(m => m.index).reverse();
+    const at = cuts.find(i => xWeight(body.slice(0, i).replace(/[\s,;:·-]+$/u, '') + '…') <= room);
+    body = at === undefined ? '' : body.slice(0, at).replace(/[\s,;:·-]+$/u, '') + '…';
+    if (!body) return tail;
+  }
+  return `${body}\n\n${tail}`;
+}
+
+// YouTube text: no "<" or ">" (YouTube rejects them) and no posting notes. "link in bio" stays: the link is in the channel's About.
+const ytClean = text => String(text || '').replace(/[<>]/g, '');
+function cut(text, limit) {
+  if (text.length <= limit) return text;
+  const at = text.lastIndexOf(' ', limit - 1);
+  return (at > limit / 2 ? text.slice(0, at) : text.slice(0, limit - 1)).replace(/[\s,;:·…-]+$/u, '') + '…';
+}
+
+export function ytTitle(post) {
+  const fallback = 'Who runs your group chat?';
+  const line = ytClean(String(post.ig?.caption || '').split('\n')[0] || post.tt?.title || '').replace(/\s+/g, ' ').trim();
+  if (!line) return fallback;
+  if (line.length <= YT_TITLE) return line;
+  // Prefer ending on a whole sentence (an emoji after the full stop stays with it) over cutting mid-sentence.
+  const ends = [...line.slice(0, YT_TITLE + 1).matchAll(/[.!?](?:\s*\p{Extended_Pictographic}\uFE0F?)*(?=\s)/gu)].map(m => m.index + m[0].length);
+  const end = ends.filter(i => i >= 25 && i <= YT_TITLE).pop();
+  return end ? line.slice(0, end) : cut(line, YT_TITLE);
+}
+
+export function ytDescription(caption) {
+  const lines = ytClean(caption).split('\n');
+  const note = lines.findIndex(l => /^\s*posting note/i.test(l));
+  let body = (note < 0 ? lines : lines.slice(0, note)).join('\n').replace(/[ \t]+$/gm, '').replace(/\n{3,}/g, '\n\n').trim();
+  if (!/yapstats\.tech/i.test(body)) body += '\n\nFree at yapstats.tech';
+  return cut(body, YT_DESCRIPTION);
 }
