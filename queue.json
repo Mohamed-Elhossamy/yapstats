@@ -590,6 +590,20 @@
    }
   },
   {
+   "id": "2026-12-12-1345",
+   "at": "2026-12-12T13:45:00Z",
+   "type": "repost",
+   "only": [
+    "ig"
+   ],
+   "ai": false,
+   "note": "Instagram-only repost of 2026-12-12-1230 (Meta refused the account at 12:30)",
+   "ig": {
+    "video": "media/2026-12-12-1230/video.mp4",
+    "caption": "84 days in a row. Not one quiet day 🔥 How long is your group chat's streak? Real Yapstats cards from a sample chat, made-up names. Free group cards at yapstats.tech\n\n#groupchat #bestfriends #friendgroup #uklife #texting #stats #fyp"
+   }
+  },
+  {
    "id": "2026-12-12-1830",
    "at": "2026-12-12T18:30:00Z",
    "type": "video",
