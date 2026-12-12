@@ -14,6 +14,7 @@ const MEDIA = /^media\/\d{4}-\d\d-\d\d-\d{4}\/(?:(?:ig|tt)-\d\d\.jpg|video\.mp4)
 const GRACE = 3 * 36e5;          // a post more than 3 hours late is skipped, not dumped late
 const MAX_TRIES = 3;
 const WAIT_LIMIT = 2 * 36e5;     // give up on a container/draft still processing after 2 hours
+const RUNWAY = 7 * 864e5;        // email once a day when less than a week of posts is left
 const BUDGET = 40;               // outbound requests per run (Workers free plan allows 50)
 // Buffer (optional): when BUFFER_API_KEY is set, TikTok posts go through Buffer, whose audited TikTok app publishes them
 // publicly at the scheduled time, so no phone is needed. The TikTok inbox drafts stop. Buffer's free plan holds 10 queued
@@ -25,6 +26,11 @@ const BUFFER_IMAGES = 10;        // Buffer takes at most 10 images per TikTok po
 // X: every queued video is also scheduled in Buffer on the X channel, in its own pass after the other steps, so an X
 // problem can never block or change ig, tt or bf. BUFFER_X_CHANNEL_ID overrides the channel.
 const X_CHANNEL = '6b1b52735ead0a865d8d2717';
+// YouTube Shorts: the same videos also go to the YouTube channel through Buffer, in the same separate pass as X.
+// BUFFER_YT_CHANNEL_ID overrides the channel.
+const YT_CHANNEL = '6b1c90c35ead0a865da00eb7';
+const YT_TITLE = 100;            // YouTube's title limit (characters)
+const YT_DESCRIPTION = 4500;     // YouTube allows 5,000 bytes; leave room for multi-byte characters
 const X_LIMIT = 280;
 const X_LINK = 23;               // X counts every link as 23 characters
 const SITE = 'yapstats.tech';
@@ -187,7 +193,12 @@ export class SocialPoster {
     this.budget = BUDGET;
     try {
       const queue = await this.get(`${RAW}queue.json?t=${Math.floor(now / 60_000)}`);
-      if (!Array.isArray(queue.posts)) throw new Error(`queue unreadable (${queue._status})`);
+      if (!Array.isArray(queue.posts)) {
+        await this.alert('queue unreadable', `queue.json on the social-queue branch could not be read (HTTP ${queue._status}). Nothing posts until it is fixed.`, 'queue-unreadable');
+        throw new Error(`queue unreadable (${queue._status})`);
+      }
+      const last = Math.max(0, ...queue.posts.map(x => Date.parse(x.at)).filter(Number.isFinite));
+      if (last - now < RUNWAY) await this.alert('queue running out', `The last queued post is ${last ? new Date(last).toISOString() : 'missing'}. Add posts before then or posting stops.`, 'queue-low');
       const ig = await this.instagramAccount(now);
       const tt = await this.tiktokAccount(now);
       const done = [];
@@ -448,43 +459,58 @@ export class SocialPoster {
     }
   }
 
-  /* ---------- X (videos only, through Buffer) ---------- */
+  /* ---------- X and YouTube Shorts (videos only, through Buffer) ---------- */
 
-  // Runs after every other step, with its own state key `x`, so it can never block or change ig, tt or bf.
+  // Each video network has its own state key (x, yt), so one network can never block or change ig, tt, bf or the other.
+  videoTargets() {
+    return [
+      { key: 'x', name: 'X', channelId: (this.env.BUFFER_X_CHANNEL_ID || X_CHANNEL).trim(),
+        payload: post => ({ text: xText(post.ig.caption) }) },
+      { key: 'yt', name: 'YouTube', channelId: (this.env.BUFFER_YT_CHANNEL_ID || YT_CHANNEL).trim(),
+        payload: post => ({ text: ytDescription(post.ig.caption), metadata: { youtube: { type: 'short', title: ytTitle(post),
+          categoryId: '24', privacy: 'public', madeForKids: false, notifySubscribers: true, ...(post.ai ? { isAiGenerated: true } : {}) } } }) },
+    ];
+  }
+
   async xPass(posts, bf, now, done) {
-    const channelId = (this.env.BUFFER_X_CHANNEL_ID || X_CHANNEL).trim();
+    for (const target of this.videoTargets()) await this.videoPass(target, posts, bf, now, done);
+  }
+
+  async videoPass(target, posts, bf, now, done) {
+    const { key, name, channelId } = target;
     for (const post of posts) {
-      if (post.type !== 'video' || !post.ig?.video) continue; // carousels and image posts stay off X
+      if (post.type !== 'video' || !post.ig?.video) continue; // carousels and image posts stay off X and YouTube
       const at = Date.parse(post.at);
       if (!(at - now <= LEAD)) continue;
       const state = (await this.storage.get(`post:${post.id}`)) || {};
       const before = JSON.stringify(state);
-      const s = state.x || {};
+      const s = state[key] || {};
       if (['done', 'failed', 'unknown', 'skipped'].includes(s.stage)) continue;
       if (at <= now) {
-        if (!state.x) continue; // already past when X was switched on: leave it alone
+        if (!state[key]) continue; // already past when this network was switched on: leave it alone
         if (s.stage === 'initiating') s.stage = 'unknown'; // a create may have reached Buffer: never resend
-        else s.stage = 'skipped', s.reason = s.full ? `Buffer X queue full until post time (${s.error})` : `post time passed before X was scheduled${s.error ? ` (${s.error})` : ''}`;
-        state.x = s;
-        await this.log(post.id, 'x', `X: ${s.stage}: ${s.reason || 'create may have reached Buffer'}`);
+        else s.stage = 'skipped', s.reason = s.full ? `Buffer ${name} queue full until post time (${s.error})` : `post time passed before ${name} was scheduled${s.error ? ` (${s.error})` : ''}`;
+        state[key] = s;
+        await this.log(post.id, key, `${name}: ${s.stage}: ${s.reason || 'create may have reached Buffer'}`);
+        if (s.stage === 'unknown') await this.alert(`Buffer (${name}) post ${post.id} unclear`, 'A create may have reached Buffer; check the Buffer queue.');
       } else {
-        state.x = s;
+        state[key] = s;
         this.save = () => this.storage.put(`post:${post.id}`, state);
         try {
           if (s.stage === 'initiating') throw new ApiError('create may have reached Buffer', false);
-          await this.xStep(post, s, { ...bf, channelId }, now);
+          await this.videoStep(target, post, s, { ...bf, channelId }, now);
         } catch (error) {
           if (error.message.startsWith('request budget')) { await this.storage.put(`post:${post.id}`, state); return; }
           if (error.full) { // queue full: wait for a free slot on later ticks without using up the 3 retries
-            if (s.error !== error.message) await this.log(post.id, 'x', `X: waiting, Buffer queue full: ${error.message}`);
+            if (s.error !== error.message) await this.log(post.id, key, `${name}: waiting, Buffer queue full: ${error.message}`);
             Object.assign(s, { full: true, error: error.message });
           } else {
             s.tries = (s.tries || 0) + 1;
             s.error = error.message;
             if (s.stage === 'initiating') s.stage = 'unknown';
             else if (!error.retry || s.tries >= MAX_TRIES) s.stage = 'failed';
-            await this.log(post.id, 'x', `X: ${s.stage === 'failed' || s.stage === 'unknown' ? 'FAILED' : 'retrying'}: ${error.message}`);
-            if (s.stage === 'failed' || s.stage === 'unknown') await this.alert(`Buffer (X) post ${post.id} failed`, error.message);
+            await this.log(post.id, key, `${name}: ${s.stage === 'failed' || s.stage === 'unknown' ? 'FAILED' : 'retrying'}: ${error.message}`);
+            if (s.stage === 'failed' || s.stage === 'unknown') await this.alert(`Buffer (${name}) post ${post.id} failed`, error.message);
           }
         }
       }
@@ -494,25 +520,25 @@ export class SocialPoster {
     }
   }
 
-  async xStep(post, s, bf, now) {
+  async videoStep(target, post, s, bf, now) {
     if (!await this.bufferMedia(post, s, bf, [post.ig.video], now)) return;
     s.stage = 'initiating';
     await this.save();
     const data = await this.bufferData(`mutation($p: CreatePostInput!) { createPost(input: $p) {
       __typename ... on PostActionSuccess { post { id } } ... on MutationError { message } } }`, { p: {
       channelId: bf.channelId, schedulingType: 'automatic', mode: 'customScheduled', dueAt: post.at,
-      text: xText(post.ig.caption), assets: [{ video: { id: s.assets[0].id } }],
+      ...target.payload(post), assets: [{ video: { id: s.assets[0].id } }],
     } }).catch(error => { if (error.refused) s.stage = 'processing'; throw error; });
     const made = data.createPost;
     if (!made?.post?.id) {
       s.stage = 'processing'; // Buffer answered with a refusal, so nothing was created
-      const message = `Buffer refused the X post: ${made?.message || 'no id'}`;
+      const message = `Buffer refused the ${target.name} post: ${made?.message || 'no id'}`;
       if (made?.__typename === 'LimitReachedError' || /limit|queue is full|too many scheduled/i.test(made?.message || '')) throw Object.assign(new ApiError(message), { full: true });
       throw new ApiError(message, false);
     }
     Object.assign(s, { stage: 'done', postId: made.post.id });
     delete s.assets; delete s.full;
-    await this.log(post.id, 'x', `X: scheduled in Buffer for ${post.at} (${made.post.id})`);
+    await this.log(post.id, target.key, `${target.name}: scheduled in Buffer for ${post.at} (${made.post.id})`);
   }
 
   /* ---------- reporting ---------- */
@@ -549,6 +575,7 @@ export class SocialPoster {
       tiktok: tt ? { connected: true, refreshExpires: new Date(tt.refreshExp).toISOString() } : { connected: false },
       buffer: this.env.BUFFER_API_KEY ? { keySet: true, ...((await this.storage.get('bf')) || { channel: 'not found yet' }) } : { keySet: false },
       x: this.env.BUFFER_API_KEY ? { channelId: (this.env.BUFFER_X_CHANNEL_ID || X_CHANNEL).trim() } : { off: 'no Buffer key' },
+      youtube: this.env.BUFFER_API_KEY ? { channelId: (this.env.BUFFER_YT_CHANNEL_ID || YT_CHANNEL).trim() } : { off: 'no Buffer key' },
       posts: states, log: (log || []).slice(0, 40),
     };
   }
@@ -596,4 +623,31 @@ export function xText(caption) {
     if (!body) return tail;
   }
   return `${body}\n\n${tail}`;
+}
+
+// YouTube text: no "<" or ">" (YouTube rejects them) and no posting notes. "link in bio" stays: the link is in the channel's About.
+const ytClean = text => String(text || '').replace(/[<>]/g, '');
+function cut(text, limit) {
+  if (text.length <= limit) return text;
+  const at = text.lastIndexOf(' ', limit - 1);
+  return (at > limit / 2 ? text.slice(0, at) : text.slice(0, limit - 1)).replace(/[\s,;:·…-]+$/u, '') + '…';
+}
+
+export function ytTitle(post) {
+  const fallback = 'Who runs your group chat?';
+  const line = ytClean(String(post.ig?.caption || '').split('\n')[0] || post.tt?.title || '').replace(/\s+/g, ' ').trim();
+  if (!line) return fallback;
+  if (line.length <= YT_TITLE) return line;
+  // Prefer ending on a whole sentence (an emoji after the full stop stays with it) over cutting mid-sentence.
+  const ends = [...line.slice(0, YT_TITLE + 1).matchAll(/[.!?](?:\s*\p{Extended_Pictographic}\uFE0F?)*(?=\s)/gu)].map(m => m.index + m[0].length);
+  const end = ends.filter(i => i >= 25 && i <= YT_TITLE).pop();
+  return end ? line.slice(0, end) : cut(line, YT_TITLE);
+}
+
+export function ytDescription(caption) {
+  const lines = ytClean(caption).split('\n');
+  const note = lines.findIndex(l => /^\s*posting note/i.test(l));
+  let body = (note < 0 ? lines : lines.slice(0, note)).join('\n').replace(/[ \t]+$/gm, '').replace(/\n{3,}/g, '\n\n').trim();
+  if (!/yapstats\.tech/i.test(body)) body += '\n\nFree at yapstats.tech';
+  return cut(body, YT_DESCRIPTION);
 }
