@@ -373,3 +373,18 @@ test('a 100/33 about a container that is really gone fails only that post (accou
   assert.equal(s.map.get('ig').broken, undefined);
   assert.equal(s.map.get('post:2026-12-03-2100').ig.stage, 'failed');
 });
+
+test('a post limited to Instagram (an Instagram-only repost) never reaches TikTok', async () => {
+  const calls = fakeNet();
+  const { p, s } = await poster();
+  const original = queue.posts.slice();
+  queue.posts.splice(0, queue.posts.length, { id: '2026-12-03-2130', at: '2026-12-03T21:30:00Z', type: 'repost', only: ['ig'], ai: false,
+    ig: { video: 'media/2026-12-05-1830/video.mp4', caption: 'again' } });
+  try {
+    for (const m of [31, 36, 41]) await p.run(T0 + m * 60_000);
+  } finally { queue.posts.splice(0, queue.posts.length, ...original); }
+  const state = s.map.get('post:2026-12-03-2130');
+  assert.equal(state.ig.stage, 'done');
+  assert.equal(state.tt, undefined);
+  assert.equal(calls.filter(c => c.url.includes('tiktokapis')).length, 0);
+});

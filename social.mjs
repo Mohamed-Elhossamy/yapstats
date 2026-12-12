@@ -229,6 +229,8 @@ export class SocialPoster {
         const before = JSON.stringify(state);
         this.save = () => this.storage.put(`post:${post.id}`, state); // steps save before any call that can't be repeated
         for (const [key, account, step] of steps) {
+          // `only` limits a post to some networks, e.g. an Instagram-only repost of a post Instagram missed: ["ig"].
+          if (Array.isArray(post.only) && !post.only.includes(key === 'bf' ? 'tt' : key)) continue;
           if (at > now && key !== 'bf') continue; // only Buffer gets posts ahead of time
           if (key === 'bf' && state.tt?.stage) continue; // already sent as a TikTok draft before Buffer was switched on
           const s = state[key] ||= {};
@@ -553,6 +555,7 @@ export class SocialPoster {
     const { key, name, channelId } = target;
     for (const post of posts) {
       if (post.type !== 'video' || !post.ig?.video) continue; // carousels and image posts stay off X and YouTube
+      if (Array.isArray(post.only) && !post.only.includes(key)) continue;
       const at = Date.parse(post.at);
       if (!(at - now <= LEAD)) continue;
       const state = (await this.storage.get(`post:${post.id}`)) || {};

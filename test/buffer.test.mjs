@@ -127,3 +127,21 @@ test('a post already sent as a TikTok draft is not sent to Buffer as well', asyn
   await p.run(T0);
   assert.equal(creates(calls).filter(c => c.body.variables.p.dueAt === '2026-12-07T18:30:00Z').length, 0);
 });
+
+test('an Instagram-only post (only: ["ig"]) is never sent to Buffer: no TikTok, X or YouTube copy', async () => {
+  const original = queue.posts.slice();
+  queue.posts.splice(0, queue.posts.length, { id: '2026-12-07-1500', at: '2026-12-07T15:00:00Z', type: 'video', only: ['ig'], ai: false,
+    ig: { video: 'media/2026-12-07-1830/video.mp4', caption: 'again' } });
+  try {
+    const calls = fakeNet();
+    const { p, s } = await poster();
+    await p.run(T0);
+    await p.run(T0 + 3.2 * 36e5);
+    assert.equal(calls.filter(c => c.body?.query?.includes('createPost')).length, 0);
+    assert.equal(calls.filter(c => c.url === 'https://uploads.buffer.com/uploads/url').length, 0);
+    const state = s.map.get('post:2026-12-07-1500') || {};
+    assert.equal(state.bf, undefined);
+    assert.equal(state.x, undefined);
+    assert.equal(state.yt, undefined);
+  } finally { queue.posts.splice(0, queue.posts.length, ...original); }
+});
