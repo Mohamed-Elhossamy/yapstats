@@ -3868,7 +3868,7 @@
    "at": "2027-02-20T12:30:00Z",
    "type": "video",
    "ai": false,
-   "source": "videos/ugc-laughing-emoji-ximena-v1.mp4",
+   "source": "videos/ugc-laughing-emoji-ximena-v2.mp4",
    "ig": {
     "video": "media/2027-02-20-1230/video.mp4",
     "caption": "😂 used 359 times this year. We are not serious people.\n\nThe card shown is a real Yapstats card from our sample chat. Made-up names.\nyapstats.tech · link in bio\n\n#groupchat #yapstats #emoji #friends #groupchatstats"
@@ -3877,6 +3877,38 @@
     "video": "media/2027-02-20-1230/video.mp4",
     "title": "😂 used 359 times this year. We are not serious people.",
     "description": "😂 used 359 times this year. We are not serious people.\n\nThe card shown is a real Yapstats card from our sample chat. Made-up names.\nyapstats.tech · link in bio\n\n#groupchat #yapstats #emoji #friends #groupchatstats"
+   }
+  },
+  {
+   "id": "2027-02-21-1230",
+   "at": "2027-02-21T12:30:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/ugc-milk-word-adaeze-v1.mp4",
+   "ig": {
+    "video": "media/2027-02-21-1230/video.mp4",
+    "caption": "Our group chat's most-used word this year: milk 🥛\nUsed 211 times. Nobody can explain it.\n\nThe card shown is a real Yapstats card from our sample chat. Made-up names.\nyapstats.tech · link in bio\n\n#groupchat #yapstats #friends #groupchatstats #funny"
+   },
+   "tt": {
+    "video": "media/2027-02-21-1230/video.mp4",
+    "title": "Our group chat's most-used word this year: milk 🥛",
+    "description": "Our group chat's most-used word this year: milk 🥛\nUsed 211 times. Nobody can explain it.\n\nThe card shown is a real Yapstats card from our sample chat. Made-up names.\nyapstats.tech · link in bio\n\n#groupchat #yapstats #friends #groupchatstats #funny"
+   }
+  },
+  {
+   "id": "2027-02-22-1230",
+   "at": "2027-02-22T12:30:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/ugc-chat-blew-up-rania-v1.mp4",
+   "ig": {
+    "video": "media/2027-02-22-1230/video.mp4",
+    "caption": "16 messages in 10 minutes. Yapstats found the exact moment our chat blew up 💥\n\nThe card shown is a real Yapstats card from our sample chat. Made-up names.\nyapstats.tech · link in bio\n\n#groupchat #yapstats #friends #groupchatstats #chaos"
+   },
+   "tt": {
+    "video": "media/2027-02-22-1230/video.mp4",
+    "title": "16 messages in 10 minutes. Yapstats found the exact moment our chat blew up 💥",
+    "description": "16 messages in 10 minutes. Yapstats found the exact moment our chat blew up 💥\n\nThe card shown is a real Yapstats card from our sample chat. Made-up names.\nyapstats.tech · link in bio\n\n#groupchat #yapstats #friends #groupchatstats #chaos"
    }
   }
  ]
