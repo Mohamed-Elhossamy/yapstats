@@ -733,10 +733,14 @@ export function xText(caption) {
   let body = (note < 0 ? lines : lines.slice(0, note)).join('\n');
   const tags = [...new Set(body.match(/#[\p{L}\p{N}_]+/gu) || [])].slice(0, 2);
   body = body.replace(/#[\p{L}\p{N}_]+/gu, '').replace(/[ \t]+$/gm, '').replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
-  if (body.endsWith(SITE)) body = body.slice(0, -SITE.length).replace(/[\s·:-]+$/u, '');
+  // "link in bio" means nothing on X: the post itself ends with yapstats.tech (14 Dec 2026: a cut left "link in bio…").
+  body = body.replace(/[ \t]*·[ \t]*link in bio\b/gi, '').replace(/\blink in bio[ \t]*·?[ \t]*/gi, '').replace(/[ \t]+$/gm, '').trim();
+  if (body.endsWith(SITE)) body = body.slice(0, -SITE.length).replace(/[\s·:-]+$/u, '').replace(/\s+(?:at|on|to|via)$/i, '');
   const tail = [...tags, SITE].join(' ');
   if (!body) return tail;
   const room = X_LIMIT - xWeight('\n\n' + tail);
+  // Too long: first drop whole trailing paragraphs (the boilerplate line), then cut at a word.
+  while (xWeight(body) > room && body.includes('\n\n')) body = body.slice(0, body.lastIndexOf('\n\n')).trim();
   if (xWeight(body) > room) {
     const cuts = [...body.matchAll(/\s+/g)].map(m => m.index).reverse();
     const at = cuts.find(i => xWeight(body.slice(0, i).replace(/[\s,;:·-]+$/u, '') + '…') <= room);

@@ -164,3 +164,18 @@ test('videos already past when X is switched on are left alone', async () => {
   assert.equal(xCreates(calls).length, 0);
   assert.equal(s.map.get('post:2026-12-07-1230')?.x, undefined);
 });
+
+test('X text drops "link in bio" and trailing boilerplate instead of cutting mid-line', () => {
+  const cap = "Nominations close tonight. Upload yours and crown your chat's winners. Who goes quiet for weeks then comes back like nothing happened? The Yap Awards 2026 · nominations are open.\n\nFree at yapstats.tech · link in bio · also on the App Store\n\n#YapAwards #groupchat #friends #yapstats";
+  const t = xText(cap);
+  assert.ok(!/link in bio/i.test(t), t);
+  assert.ok(!t.includes('…'), t);
+  assert.ok(t.endsWith('#YapAwards #groupchat yapstats.tech'), t);
+  assert.ok(xWeight(t) <= 280);
+  assert.ok(!/link in bio/i.test(xText('Short one.\n\nFree at yapstats.tech · link in bio · also on the App Store')));
+});
+
+test('X text does not leave "at" dangling when the site moves to the end', () => {
+  const t = xText('find your speed replier at yapstats.tech\n#groupchat #fyp');
+  assert.equal(t, 'find your speed replier\n\n#groupchat #fyp yapstats.tech');
+});
