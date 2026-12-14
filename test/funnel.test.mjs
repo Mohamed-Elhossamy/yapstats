@@ -77,6 +77,22 @@ test('the stats page needs the secret key and does not exist without one', async
   assert.equal((await fixture({ statsKey: '' }).send('/e/stats?key=')).status, 404);
 });
 
+test('a reader key whose SHA-256 is the public STATS_KEY_SHA256 var also opens the stats, without the secret', async () => {
+  const { createHash } = await import('node:crypto');
+  const key = 'a-reader-key-for-tests';
+  const hash = createHash('sha256').update(key).digest('hex');
+  const { env, post, send } = fixture({ statsKey: '' });
+  env.STATS_KEY_SHA256 = hash;
+  await post('/e/restore?k=ios');
+  const response = await send(`/e/stats?key=${key}`);
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).total.restore, 1);
+  assert.equal((await send(`/e/stats?key=${hash}`)).status, 404, 'the public hash itself is not a key');
+  assert.equal((await send('/e/stats?key=wrong')).status, 404);
+  env.STATS_KEY_SHA256 = 'not-a-hash';
+  assert.equal((await send(`/e/stats?key=${key}`)).status, 404);
+});
+
 test('other paths still reach the site', async () => {
   const { send } = fixture();
   assert.equal(await (await send('/')).text(), 'page');

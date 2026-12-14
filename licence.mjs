@@ -61,8 +61,14 @@ async function readJson(request) {
   try { return JSON.parse(text); } catch { return null; }
 }
 
+// The price Polar's checkout will show this visitor. The Full recap has a GBP price (£2.99) and a USD price ($3.99) in
+// Polar; Polar charges US buyers in dollars and everyone else in pounds. Keep these in step with the product in Polar.
+const DOLLAR_COUNTRIES = new Set(['US', 'PR', 'GU', 'VI', 'AS', 'MP', 'UM']);
+export const priceFor = country => DOLLAR_COUNTRIES.has(country) ? '$3.99' : '£2.99';
+
 export async function licenceFetch(request, env) {
   const route = new URL(request.url).pathname.slice('/licence/'.length);
+  if (request.method === 'GET' && route === 'price') return reply({ price: priceFor(request.cf?.country) });
   if (request.method !== 'POST' || request.headers.get('origin') !== env.SITE_ORIGIN) return reply({}, 403);
   if (route !== 'activate' && route !== 'verify') return reply({}, 404);
   if (!env.LICENCE_PRIVATE_KEY || !uuid.test(env.POLAR_PRODUCT_ID || '') || !env.POLAR_ACCESS_TOKEN) {

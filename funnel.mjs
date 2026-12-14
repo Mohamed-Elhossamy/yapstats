@@ -1,9 +1,11 @@
 // Anonymous funnel counts for the website: how many browsers reached each step, per day and per kind of browser.
 // A request is POST /e/<step>?k=<kind> with no body. Nothing about the chat is ever sent, no cookie or ID is set,
 // and no IP address is stored (the rate limit uses it only in passing, like every Cloudflare request).
-// Read the totals at GET /e/stats?key=<STATS_KEY> once the STATS_KEY secret is set; without it that page does not exist.
+// Read the totals at GET /e/stats?key=<key>. The key is the STATS_KEY secret, or any key whose SHA-256 (hex) is the
+// STATS_KEY_SHA256 var in wrangler.jsonc, so a reader can be added without a dashboard secret. With neither, the page
+// does not exist. "restore" counts a recap reopened after the buyer came back from checkout, paid or not.
 
-export const STEPS = ['view', 'guide', 'sample', 'file', 'recap', 'error', 'offer', 'buy', 'checkout', 'paid', 'share'];
+export const STEPS = ['view', 'guide', 'sample', 'file', 'recap', 'error', 'offer', 'buy', 'checkout', 'restore', 'paid', 'share'];
 export const KINDS = ['ios', 'android', 'desktop', 'tiktok', 'instagram', 'facebook', 'other'];
 const steps = new Set(STEPS), kinds = new Set(KINDS);
 const noStore = { 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex, nofollow' };
@@ -12,11 +14,18 @@ function counter(env) {
   return env.FUNNEL.get(env.FUNNEL.idFromName('funnel'));
 }
 
+const sha256 = value => crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
 async function sameKey(given, expected) {
-  const encoder = new TextEncoder();
-  const [a, b] = await Promise.all([given, expected].map(value => crypto.subtle.digest('SHA-256', encoder.encode(value))));
+  const [a, b] = await Promise.all([given, expected].map(sha256));
   return crypto.subtle.timingSafeEqual ? crypto.subtle.timingSafeEqual(a, b)
     : new Uint8Array(a).every((byte, i) => byte === new Uint8Array(b)[i]);
+}
+async function statsAllowed(key, env) {
+  if (!key) return false;
+  if (env.STATS_KEY && await sameKey(key, env.STATS_KEY)) return true;
+  if (!/^[0-9a-f]{64}$/.test(env.STATS_KEY_SHA256 || '')) return false;
+  const hex = [...new Uint8Array(await sha256(key))].map(byte => byte.toString(16).padStart(2, '0')).join('');
+  return hex === env.STATS_KEY_SHA256; // the hash is public; only the key behind it opens the page
 }
 
 export async function funnelFetch(request, env) {
@@ -24,7 +33,7 @@ export async function funnelFetch(request, env) {
   const step = url.pathname.slice('/e/'.length);
   if (request.method === 'GET' && step === 'stats') {
     const key = url.searchParams.get('key') || '';
-    if (!env.STATS_KEY || !key || !(await sameKey(key, env.STATS_KEY))) return new Response('Not found', { status: 404, headers: noStore });
+    if (!(await statsAllowed(key, env))) return new Response('Not found', { status: 404, headers: noStore });
     const days = Math.min(Math.max(Number(url.searchParams.get('days')) || 30, 1), 365);
     const stats = await counter(env).fetch(`https://funnel.internal/stats?days=${days}`);
     return new Response(stats.body, { headers: { ...noStore, 'content-type': 'application/json; charset=utf-8' } });
