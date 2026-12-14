@@ -8822,6 +8822,26 @@
    ]
   },
   {
+   "id": "2027-03-05-0915",
+   "at": "2027-03-05T09:15:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/rx-ugc-002-deadpan-v1.mp4",
+   "ig": {
+    "video": "media/2027-03-05-0915/video.mp4",
+    "caption": "3.5 words per message. Riveting conversation.\n\nNumbers are a sample, not a real chat.\n\nFind out who really runs your group chat 👀 Free recap at yapstats.tech\n\n#groupchat #yapstats #bestfriends #friendgroup #groupchatstats #relatable #fyp"
+   },
+   "tt": {
+    "video": "media/2027-03-05-0915/video.mp4",
+    "title": "3.5 words per message. Riveting conversation.",
+    "description": "3.5 words per message. Riveting conversation.\n\nNumbers are a sample, not a real chat.\n\nFind out who really runs your group chat 👀 Free recap at yapstats.tech\n\n#groupchat #yapstats #bestfriends #friendgroup #groupchatstats #relatable #fyp"
+   },
+   "only": [
+    "ig",
+    "tt"
+   ]
+  },
+  {
    "id": "2027-03-05-1230",
    "at": "2027-03-05T12:30:00Z",
    "type": "editorial",
@@ -8840,6 +8860,46 @@
     "title": "The same person opened our group chat this year AND had the last word 🙄",
     "description": "The same person opened our group chat this year AND had the last word 🙄\n\nPriya: first message Thu 1 Jan at 8:22am, last word Tue 10 Nov at 9:01pm.\n\nSee who opened and closed your chat in the Full recap at yapstats.tech. Upload your WhatsApp export to start.\n\nCards shown are samples from a made-up chat with made-up names. Not affiliated with WhatsApp or Meta.\n\n#groupchat #yapstats #bestfriends #friendgroup #groupchatstats #texting"
    }
+  },
+  {
+   "id": "2027-03-05-1615",
+   "at": "2027-03-05T16:15:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/rx-ugc-010-smug-v1.mp4",
+   "ig": {
+    "video": "media/2027-03-05-1615/video.mp4",
+    "caption": "Opened the chat AND had the last word. Same person.\n\nExport your WhatsApp group chat, drop it into yapstats.tech, get the receipts 🧾\n\n#groupchat #yapstats #friends #groupchatstats #besties #fyp"
+   },
+   "tt": {
+    "video": "media/2027-03-05-1615/video.mp4",
+    "title": "Opened the chat AND had the last word. Same person.",
+    "description": "Opened the chat AND had the last word. Same person.\n\nExport your WhatsApp group chat, drop it into yapstats.tech, get the receipts 🧾\n\n#groupchat #yapstats #friends #groupchatstats #besties #fyp"
+   },
+   "only": [
+    "ig",
+    "tt"
+   ]
+  },
+  {
+   "id": "2027-03-06-0915",
+   "at": "2027-03-06T09:15:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/rx-ugc-027-awkward-v1.mp4",
+   "ig": {
+    "video": "media/2027-03-06-0915/video.mp4",
+    "caption": "476 replies to each other. Get a room.\n\nNumbers are a sample, not a real chat.\n\nYour group chat, ranked. Free recap at yapstats.tech\n\n#yapstats #groupchat #friendship #groupchatstats #relatable #foryou"
+   },
+   "tt": {
+    "video": "media/2027-03-06-0915/video.mp4",
+    "title": "476 replies to each other. Get a room.",
+    "description": "476 replies to each other. Get a room.\n\nNumbers are a sample, not a real chat.\n\nYour group chat, ranked. Free recap at yapstats.tech\n\n#yapstats #groupchat #friendship #groupchatstats #relatable #foryou"
+   },
+   "only": [
+    "ig",
+    "tt"
+   ]
   },
   {
    "id": "2027-03-06-1230",
@@ -8862,6 +8922,46 @@
    }
   },
   {
+   "id": "2027-03-06-1615",
+   "at": "2027-03-06T16:15:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/rx-ugc-064-sad-v1.mp4",
+   "ig": {
+    "video": "media/2027-03-06-1615/video.mp4",
+    "caption": "Last 30 days: 312 messages. First 30 days: 468.\n\nNumbers are a sample, not a real chat.\n\nWho sends the most messages? Who replies fastest? yapstats.tech shows you 💀\n\n#groupchat #yapstats #bestfriends #friendgroup #groupchatstats #relatable #fyp"
+   },
+   "tt": {
+    "video": "media/2027-03-06-1615/video.mp4",
+    "title": "Last 30 days: 312 messages. First 30 days: 468.",
+    "description": "Last 30 days: 312 messages. First 30 days: 468.\n\nNumbers are a sample, not a real chat.\n\nWho sends the most messages? Who replies fastest? yapstats.tech shows you 💀\n\n#groupchat #yapstats #bestfriends #friendgroup #groupchatstats #relatable #fyp"
+   },
+   "only": [
+    "ig",
+    "tt"
+   ]
+  },
+  {
+   "id": "2027-03-07-0915",
+   "at": "2027-03-07T09:15:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/rx-ugcawards-part4-v1.mp4",
+   "ig": {
+    "video": "media/2027-03-07-0915/video.mp4",
+    "caption": "Group chat awards, part 4 🏆 Chief Yapper, Night Owl, Chat Starter, The Comeback, Speed Replier, Link Dropper. Who wins each one in yours?\n\nSend this to the group chat, then try yapstats.tech 😭\n\n#groupchat #yapstats #friends #groupchatstats #besties #fyp"
+   },
+   "tt": {
+    "video": "media/2027-03-07-0915/video.mp4",
+    "title": "Group chat awards, part 4 🏆 Chief Yapper, Night Owl, Chat Starter, The Comeback, Speed…",
+    "description": "Group chat awards, part 4 🏆 Chief Yapper, Night Owl, Chat Starter, The Comeback, Speed Replier, Link Dropper. Who wins each one in yours?\n\nSend this to the group chat, then try yapstats.tech 😭\n\n#groupchat #yapstats #friends #groupchatstats #besties #fyp"
+   },
+   "only": [
+    "ig",
+    "tt"
+   ]
+  },
+  {
    "id": "2027-03-07-1230",
    "at": "2027-03-07T12:30:00Z",
    "type": "video",
@@ -8876,6 +8976,46 @@
     "title": "Yapstats says our group chat lives on the sofa, two episodes in 🛋️",
     "description": "Yapstats says our group chat lives on the sofa, two episodes in 🛋️\nBusiest hour 9pm–10pm. Honestly? Accurate.\n\nThe card shown is a real Yapstats card from our sample chat. Made-up names.\nIt's in the Full recap at yapstats.tech · link in bio\n\n#groupchat #yapstats #besties #groupchatstats #fyp"
    }
+  },
+  {
+   "id": "2027-03-07-1615",
+   "at": "2027-03-07T16:15:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/rx-ugc-136-tired-v1.mp4",
+   "ig": {
+    "video": "media/2027-03-07-1615/video.mp4",
+    "caption": "Longest quiet spell: 4 days. Then the chat came back.\n\nNumbers are a sample, not a real chat.\n\nEvery group chat needs this. Free recap at yapstats.tech\n\n#yapstats #groupchat #friendship #groupchatstats #relatable #foryou"
+   },
+   "tt": {
+    "video": "media/2027-03-07-1615/video.mp4",
+    "title": "Longest quiet spell: 4 days. Then the chat came back.",
+    "description": "Longest quiet spell: 4 days. Then the chat came back.\n\nNumbers are a sample, not a real chat.\n\nEvery group chat needs this. Free recap at yapstats.tech\n\n#yapstats #groupchat #friendship #groupchatstats #relatable #foryou"
+   },
+   "only": [
+    "ig",
+    "tt"
+   ]
+  },
+  {
+   "id": "2027-03-08-0915",
+   "at": "2027-03-08T09:15:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/rx-ugc-074-sideeye-v1.mp4",
+   "ig": {
+    "video": "media/2027-03-08-0915/video.mp4",
+    "caption": "Message eraser: 63 messages deleted. One person.\n\nNumbers are a sample, not a real chat.\n\nWho really runs the group chat? yapstats.tech knows 👀\n\n#groupchat #yapstats #bestfriends #friendgroup #groupchatstats #relatable #fyp"
+   },
+   "tt": {
+    "video": "media/2027-03-08-0915/video.mp4",
+    "title": "Message eraser: 63 messages deleted. One person.",
+    "description": "Message eraser: 63 messages deleted. One person.\n\nNumbers are a sample, not a real chat.\n\nWho really runs the group chat? yapstats.tech knows 👀\n\n#groupchat #yapstats #bestfriends #friendgroup #groupchatstats #relatable #fyp"
+   },
+   "only": [
+    "ig",
+    "tt"
+   ]
   },
   {
    "id": "2027-03-08-1230",
@@ -8898,6 +9038,46 @@
    }
   },
   {
+   "id": "2027-03-08-1615",
+   "at": "2027-03-08T16:15:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/rx-ugc-200-laugh-v1.mp4",
+   "ig": {
+    "video": "media/2027-03-08-1615/video.mp4",
+    "caption": "Someone got laughed at 91 times. Brutal.\n\nNumbers are a sample, not a real chat.\n\nUpload your WhatsApp export at yapstats.tech and see who wins 🏆\n\n#groupchat #yapstats #friends #groupchatstats #besties #fyp"
+   },
+   "tt": {
+    "video": "media/2027-03-08-1615/video.mp4",
+    "title": "Someone got laughed at 91 times. Brutal.",
+    "description": "Someone got laughed at 91 times. Brutal.\n\nNumbers are a sample, not a real chat.\n\nUpload your WhatsApp export at yapstats.tech and see who wins 🏆\n\n#groupchat #yapstats #friends #groupchatstats #besties #fyp"
+   },
+   "only": [
+    "ig",
+    "tt"
+   ]
+  },
+  {
+   "id": "2027-03-09-0915",
+   "at": "2027-03-09T09:15:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/rx-ugc-036-awkward-v1.mp4",
+   "ig": {
+    "video": "media/2027-03-09-0915/video.mp4",
+    "caption": "The day the chat lost it: 181 messages.\n\nNumbers are a sample, not a real chat.\n\nFind out who really runs your group chat 👀 Free recap at yapstats.tech\n\n#yapstats #groupchat #friendship #groupchatstats #relatable #foryou"
+   },
+   "tt": {
+    "video": "media/2027-03-09-0915/video.mp4",
+    "title": "The day the chat lost it: 181 messages.",
+    "description": "The day the chat lost it: 181 messages.\n\nNumbers are a sample, not a real chat.\n\nFind out who really runs your group chat 👀 Free recap at yapstats.tech\n\n#yapstats #groupchat #friendship #groupchatstats #relatable #foryou"
+   },
+   "only": [
+    "ig",
+    "tt"
+   ]
+  },
+  {
    "id": "2027-03-09-1230",
    "at": "2027-03-09T12:30:00Z",
    "type": "editorial",
@@ -8916,6 +9096,46 @@
     "title": "Our chat said “milk” 211 times this year 🥛",
     "description": "Our chat said “milk” 211 times this year 🥛\n\nIt beat “tonight” by one. Common words are left out, so milk really won.\n\nFind your chat's most used words with a free recap at yapstats.tech. Upload your WhatsApp export to start.\n\nCards shown are samples from a made-up chat with made-up names. Not affiliated with WhatsApp or Meta.\n\n#groupchat #yapstats #bestfriends #friendgroup #groupchatstats #texting"
    }
+  },
+  {
+   "id": "2027-03-09-1615",
+   "at": "2027-03-09T16:15:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/rx-ugc-099-deadpan-v1.mp4",
+   "ig": {
+    "video": "media/2027-03-09-1615/video.mp4",
+    "caption": "13,056 words in one chat. 0.1 novels' worth.\n\nNumbers are a sample, not a real chat.\n\nExport your WhatsApp group chat, drop it into yapstats.tech, get the receipts 🧾\n\n#groupchat #yapstats #bestfriends #friendgroup #groupchatstats #relatable #fyp"
+   },
+   "tt": {
+    "video": "media/2027-03-09-1615/video.mp4",
+    "title": "13,056 words in one chat. 0.1 novels' worth.",
+    "description": "13,056 words in one chat. 0.1 novels' worth.\n\nNumbers are a sample, not a real chat.\n\nExport your WhatsApp group chat, drop it into yapstats.tech, get the receipts 🧾\n\n#groupchat #yapstats #bestfriends #friendgroup #groupchatstats #relatable #fyp"
+   },
+   "only": [
+    "ig",
+    "tt"
+   ]
+  },
+  {
+   "id": "2027-03-10-0915",
+   "at": "2027-03-10T09:15:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/rx-ugc-234-smug-v1.mp4",
+   "ig": {
+    "video": "media/2027-03-10-0915/video.mp4",
+    "caption": "Texting twins: a 94% match in texting hours. Suspicious.\n\nNumbers are a sample, not a real chat.\n\nYour group chat, ranked. Free recap at yapstats.tech\n\n#groupchat #yapstats #friends #groupchatstats #besties #fyp"
+   },
+   "tt": {
+    "video": "media/2027-03-10-0915/video.mp4",
+    "title": "Texting twins: a 94% match in texting hours. Suspicious.",
+    "description": "Texting twins: a 94% match in texting hours. Suspicious.\n\nNumbers are a sample, not a real chat.\n\nYour group chat, ranked. Free recap at yapstats.tech\n\n#groupchat #yapstats #friends #groupchatstats #besties #fyp"
+   },
+   "only": [
+    "ig",
+    "tt"
+   ]
   },
   {
    "id": "2027-03-10-1230",
@@ -8938,6 +9158,46 @@
    }
   },
   {
+   "id": "2027-03-10-1615",
+   "at": "2027-03-10T16:15:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/rx-ugc-165-confused-v1.mp4",
+   "ig": {
+    "video": "media/2027-03-10-1615/video.mp4",
+    "caption": "271 messages with a question mark. Still confused.\n\nNumbers are a sample, not a real chat.\n\nWho sends the most messages? Who replies fastest? yapstats.tech shows you 💀\n\n#yapstats #groupchat #friendship #groupchatstats #relatable #foryou"
+   },
+   "tt": {
+    "video": "media/2027-03-10-1615/video.mp4",
+    "title": "271 messages with a question mark. Still confused.",
+    "description": "271 messages with a question mark. Still confused.\n\nNumbers are a sample, not a real chat.\n\nWho sends the most messages? Who replies fastest? yapstats.tech shows you 💀\n\n#yapstats #groupchat #friendship #groupchatstats #relatable #foryou"
+   },
+   "only": [
+    "ig",
+    "tt"
+   ]
+  },
+  {
+   "id": "2027-03-11-0915",
+   "at": "2027-03-11T09:15:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/rx-ugc-153-deadpan-v1.mp4",
+   "ig": {
+    "video": "media/2027-03-11-0915/video.mp4",
+    "caption": "Chief Yapper: 1,445 messages. 35% of the chat.\n\nNumbers are a sample, not a real chat.\n\nSend this to the group chat, then try yapstats.tech 😭\n\n#groupchat #yapstats #bestfriends #friendgroup #groupchatstats #relatable #fyp"
+   },
+   "tt": {
+    "video": "media/2027-03-11-0915/video.mp4",
+    "title": "Chief Yapper: 1,445 messages. 35% of the chat.",
+    "description": "Chief Yapper: 1,445 messages. 35% of the chat.\n\nNumbers are a sample, not a real chat.\n\nSend this to the group chat, then try yapstats.tech 😭\n\n#groupchat #yapstats #bestfriends #friendgroup #groupchatstats #relatable #fyp"
+   },
+   "only": [
+    "ig",
+    "tt"
+   ]
+  },
+  {
    "id": "2027-03-11-1230",
    "at": "2027-03-11T12:30:00Z",
    "type": "editorial",
@@ -8958,6 +9218,46 @@
    }
   },
   {
+   "id": "2027-03-11-1615",
+   "at": "2027-03-11T16:15:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/rx-ugc-281-smug-v1.mp4",
+   "ig": {
+    "video": "media/2027-03-11-1615/video.mp4",
+    "caption": "😂 appeared 359 times. The chat thinks it's funny.\n\nNumbers are a sample, not a real chat.\n\nEvery group chat needs this. Free recap at yapstats.tech\n\n#groupchat #yapstats #friends #groupchatstats #besties #fyp"
+   },
+   "tt": {
+    "video": "media/2027-03-11-1615/video.mp4",
+    "title": "😂 appeared 359 times. The chat thinks it's funny.",
+    "description": "😂 appeared 359 times. The chat thinks it's funny.\n\nNumbers are a sample, not a real chat.\n\nEvery group chat needs this. Free recap at yapstats.tech\n\n#groupchat #yapstats #friends #groupchatstats #besties #fyp"
+   },
+   "only": [
+    "ig",
+    "tt"
+   ]
+  },
+  {
+   "id": "2027-03-12-0915",
+   "at": "2027-03-12T09:15:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/rx-ugc-213-confused-v1.mp4",
+   "ig": {
+    "video": "media/2027-03-12-0915/video.mp4",
+    "caption": "“milk” appeared 211 times. In a group chat.\n\nNumbers are a sample, not a real chat.\n\nWho really runs the group chat? yapstats.tech knows 👀\n\n#yapstats #groupchat #friendship #groupchatstats #relatable #foryou"
+   },
+   "tt": {
+    "video": "media/2027-03-12-0915/video.mp4",
+    "title": "“milk” appeared 211 times. In a group chat.",
+    "description": "“milk” appeared 211 times. In a group chat.\n\nNumbers are a sample, not a real chat.\n\nWho really runs the group chat? yapstats.tech knows 👀\n\n#yapstats #groupchat #friendship #groupchatstats #relatable #foryou"
+   },
+   "only": [
+    "ig",
+    "tt"
+   ]
+  },
+  {
    "id": "2027-03-12-1230",
    "at": "2027-03-12T12:30:00Z",
    "type": "editorial",
@@ -8976,6 +9276,46 @@
     "title": "Our group chat texted 84 days in a row 😭",
     "description": "Our group chat texted 84 days in a row 😭\n\nSun 1 Feb to Sat 25 Apr. Not one day off.\n\nFind your chat's longest streak in the Full recap at yapstats.tech. Upload your WhatsApp export to start.\n\nCards shown are samples from a made-up chat with made-up names. Not affiliated with WhatsApp or Meta.\n\n#groupchat #yapstats #bestfriends #friendgroup #groupchatstats #texting"
    }
+  },
+  {
+   "id": "2027-03-12-1615",
+   "at": "2027-03-12T16:15:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/rx-ugc-205-eyeroll-v1.mp4",
+   "ig": {
+    "video": "media/2027-03-12-1615/video.mp4",
+    "caption": "Slowest replier: typical reply 2 minutes. The horror.\n\nNumbers are a sample, not a real chat.\n\nUpload your WhatsApp export at yapstats.tech and see who wins 🏆\n\n#groupchat #yapstats #bestfriends #friendgroup #groupchatstats #relatable #fyp"
+   },
+   "tt": {
+    "video": "media/2027-03-12-1615/video.mp4",
+    "title": "Slowest replier: typical reply 2 minutes. The horror.",
+    "description": "Slowest replier: typical reply 2 minutes. The horror.\n\nNumbers are a sample, not a real chat.\n\nUpload your WhatsApp export at yapstats.tech and see who wins 🏆\n\n#groupchat #yapstats #bestfriends #friendgroup #groupchatstats #relatable #fyp"
+   },
+   "only": [
+    "ig",
+    "tt"
+   ]
+  },
+  {
+   "id": "2027-03-13-0915",
+   "at": "2027-03-13T09:15:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/rx-ugc-273-thinking-v1.mp4",
+   "ig": {
+    "video": "media/2027-03-13-0915/video.mp4",
+    "caption": "84 days in a row with a message. Not one day off.\n\nNumbers are a sample, not a real chat.\n\nFind out who really runs your group chat 👀 Free recap at yapstats.tech\n\n#groupchat #yapstats #friends #groupchatstats #besties #fyp"
+   },
+   "tt": {
+    "video": "media/2027-03-13-0915/video.mp4",
+    "title": "84 days in a row with a message. Not one day off.",
+    "description": "84 days in a row with a message. Not one day off.\n\nNumbers are a sample, not a real chat.\n\nFind out who really runs your group chat 👀 Free recap at yapstats.tech\n\n#groupchat #yapstats #friends #groupchatstats #besties #fyp"
+   },
+   "only": [
+    "ig",
+    "tt"
+   ]
   },
   {
    "id": "2027-03-13-1230",
