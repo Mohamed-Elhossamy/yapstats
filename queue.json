@@ -771,7 +771,12 @@
     "video": "media/2026-12-14-1830/video.mp4",
     "title": "Nominations close tonight. Upload yours and crown your chat's winners. Who goes quiet…",
     "description": "Nominations close tonight. Upload yours and crown your chat's winners. Who goes quiet for weeks then comes back like nothing happened? The Yap Awards 2026 · nominations are open.\n\nFree at yapstats.tech · link in bio · also on the App Store\n\n#YapAwards #groupchat #friends #yapstats"
-   }
+   },
+   "only": [
+    "ig",
+    "tt",
+    "x"
+   ]
   },
   {
    "id": "2026-12-14-2100",
