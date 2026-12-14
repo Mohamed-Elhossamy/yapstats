@@ -16,6 +16,7 @@
   "vars": {
     "SITE_ORIGIN": "https://yapstats.tech",
     "RECAP_EMAIL_ENABLED": "false",
+    "STATS_KEY_SHA256": "5241b2ce055eeeb0680e0cd59fcf2ebaf9ca9a8b8ed8ce75c4c41c78f6587498",
     "EMAIL_FROM": "Yapstats <recaps@send.yapstats.tech>",
     "POLAR_PRODUCT_ID": "841fbefd-ac86-43e7-b15d-353606206595",
     "IG_APP_ID": "1135781259210895",

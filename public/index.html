@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-itunes-app" content="app-id=6839611903">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WfaotPwBHtLtlS2enSejpZNjGuMQbQCC5EvlzrUR7u8='; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8Q8uyncIRrdd05AU5uah7HeDLCRhk6EdS788PAgIyio='; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Turn your WhatsApp chats and Instagram DMs into shareable recap cards. Find your biggest talker, busiest hour and favourite emoji on your own device.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='y' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffe45c'/%3E%3Cstop offset='1' stop-color='%23ffc62a'/%3E%3C/linearGradient%3E%3Cg id='b'%3E%3Crect x='22.5' y='23.5' width='58' height='40' rx='10'/%3E%3Cpath d='M28.5 59.5V79.5L46.5 61.5z'/%3E%3C/g%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23y)'/%3E%3Cuse href='%23b' x='4' y='4' fill='%23c4961e'/%3E%3Cuse href='%23b' fill='%2317171c'/%3E%3Cg fill='%23ffd633'%3E%3Crect x='33.9' y='36.5' width='7.2' height='16' rx='3.6'/%3E%3Crect x='47.9' y='30.5' width='7.2' height='22' rx='3.6'/%3E%3Crect x='61.9' y='38.5' width='7.2' height='14' rx='3.6'/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
@@ -168,11 +168,11 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 .pack-details { display: grid; gap: 5px; list-style: none; margin: 1px 0 3px; padding: 0; font-size: .88rem; line-height: 1.35; }
 .pack-details li { padding-left: 15px; position: relative; overflow-wrap: anywhere; }
 .pack-details li::before { content: "↳"; position: absolute; left: 0; font-weight: 800; }
-.pack-buy { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: fit-content; min-height: 44px; padding: 8px 14px; border: 1px solid #17171c; border-radius: 9px; background: #17171c; color: #fff; font-size: .88rem; font-weight: 800; text-decoration: none; transition: transform 200ms var(--ease), box-shadow 200ms var(--ease); }
+.pack-buy { display: flex; align-items: center; justify-content: center; gap: 16px; width: 100%; min-height: 52px; padding: 10px 16px; border: 1px solid #17171c; border-radius: 12px; background: #17171c; color: #fff; font-size: 1rem; font-weight: 850; text-decoration: none; transition: transform 200ms var(--ease), box-shadow 200ms var(--ease); }
 .pack-buy:hover { transform: translate(-2px, -2px); box-shadow: 2px 2px 0 #fff; }
 .pack :focus-visible { outline-color: #17171c; }
 .pack-buy:active { transform: translate(0, 0); box-shadow: none; }
-.pack-note { font-size: .72rem; line-height: 1.35; color: #443a22; }
+.pack-note { font-size: .8rem; line-height: 1.4; color: #443a22; }
 .pack-art { position: relative; isolation: isolate; width: min(100%, 225px); min-height: 154px; margin: auto; display: grid; place-items: center; }
 .pack-ticket { position: absolute; width: 52%; max-width: 114px; min-height: 90px; aspect-ratio: 4 / 5; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 4px; padding: 9px; border: 1px solid #17171c; border-radius: 9px; background: #ff8fbd; box-shadow: 0 3px 0 #17171c; transform: translate(var(--ticket-x), var(--ticket-y)) rotate(var(--ticket-angle)); }
 .pack-ticket:first-child { --ticket-x: -43%; --ticket-y: -8%; --ticket-angle: -15deg; }
@@ -741,7 +741,7 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
         <div class="hero-offer" id="heroOffer" hidden>
           <div class="mini-deck" aria-hidden="true"><i></i><i></i><i></i></div>
           <div><strong>Full recap <span class="offer-price">£2.99</span></strong><p>A card for every member, plus 22 extras.</p></div>
-          <a class="checkout-link" target="_blank" rel="noopener noreferrer">Get it <span aria-hidden="true">↗</span></a>
+          <a class="checkout-link">Get it</a>
         </div>
         <div class="panel" id="deliveryReturn" hidden>
           <p role="status" id="deliveryReturnText">Checking your Polar purchase…</p>
@@ -762,10 +762,10 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
           <ul class="card-chips"><li>Messages sent</li><li>Your chat as books</li><li>The day the chat lost it</li><li>Top talkers</li><li>Busiest hour</li><li>Favourite emojis</li><li>Most-used words</li><li>Chat status</li><li>How your chat texts</li><li>Group awards</li><li>Top talker’s card</li><li>Group Chat Rewind</li><li class="chip-locked"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>Most laughed at teaser</li></ul>
         </article>
         <article class="recap-option option-full" id="fullOption" hidden>
-          <div class="option-head"><h3>Full recap</h3><span class="option-tag">£2.99</span></div>
+          <div class="option-head"><h3>Full recap</h3><span class="option-tag offer-price">£2.99</span></div>
           <p>Everything in the free recap, plus a personal card for each member (the 40 biggest talkers in very large groups) and these extra cards.</p>
           <ul class="card-chips"><li>Most laughed at</li><li>Left on delivered</li><li>What you lot talk about</li><li>Fastest replier</li><li>Longest streak</li><li>“Most likely to…”</li><li>Power duo</li><li>The squad</li><li>Texting twins</li><li>Where your chat lives</li><li>Then vs now</li><li>First &amp; last word</li><li>The chat blew up</li><li>Chat starter</li><li>Double texter</li><li>Message eraser</li><li>Slowest replier</li><li>Night owl</li><li>Biggest laugher</li><li>Question asker</li><li>Longest monologue</li><li>The receipt</li></ul>
-          <a class="checkout-link btn primary" target="_blank" rel="noopener noreferrer">Get full recap <span aria-hidden="true">↗</span></a>
+          <a class="checkout-link btn primary">Get full recap</a>
         </article>
       </div>
       <p class="note recap-privacy">No sign-up or install. Your chat export stays on this device. A card is left out when your chat doesn’t have the numbers for it.</p>
@@ -929,8 +929,8 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
         <p class="pack-label">The full recap</p>
         <h3 tabindex="-1"></h3>
         <ul class="pack-details"></ul>
-        <a class="pack-buy" target="_blank" rel="noopener noreferrer"></a>
-        <p class="pack-note">One payment unlocks every recap, in up to 3 browsers. Checkout is run by Polar, so Yapstats never sees your card details. Your chat stays on this device.</p>
+        <a class="pack-buy"></a>
+        <p class="pack-note">One-off payment, no subscription. After paying you come straight back to your recap with every card unlocked. One payment unlocks every recap, in up to 3 browsers. Polar runs the checkout, so Yapstats never sees your card details. Your chat stays on this device.</p>
       </div>
     </template>
   </section>
@@ -2887,7 +2887,7 @@ function unlockPack(announce) {
   packOwned = true;
   syncLandingOffer();
   if (announce) $('unlocked').hidden = false;
-  if (state.chat) redraw(true);
+  if (state.chat) return redraw(true);
 }
 async function loadLicence(announce = false) {
   if (IN_APP) return;
@@ -3989,15 +3989,12 @@ function fillPackOffer(container, { locked, people, rankings }) {
   buy.href = CHECKOUT_URL;
   buy.addEventListener('click', event => {
     track('buy');
-    if (!emailDeliveryEnabled || !state.chat || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return; // a new tab on purpose: this page stays open
     event.preventDefault();
-    openEmailRecap();
+    if (emailDeliveryEnabled && state.chat) openEmailRecap();
+    else goToCheckout();
   });
-  buy.append(`Unlock for ${PACK_PRICE}`);
-  const arrow = document.createElement('span');
-  arrow.setAttribute('aria-hidden', 'true');
-  arrow.textContent = '↗';
-  buy.append(arrow);
+  buy.append('Unlock for ', Object.assign(document.createElement('span'), { className: 'offer-price', textContent: PACK_PRICE }));
 }
 
 function showPack(recap) {
@@ -4497,6 +4494,14 @@ if (TIP_URL && !IN_APP) {
 if (CHECKOUT_URL) {
   for (const link of document.querySelectorAll('.checkout-link')) link.href = CHECKOUT_URL;
   for (const price of document.querySelectorAll('.offer-price')) price.textContent = PACK_PRICE;
+  // Polar charges in dollars in the US and in pounds elsewhere: show the price this visitor will see at checkout.
+  if (!IN_APP && location.protocol !== 'file:') {
+    fetch('/licence/price').then(response => response.ok ? response.json() : {}).then(({ price }) => {
+      if (typeof price !== 'string' || !/^[£$]\d{1,2}\.\d{2}$/.test(price)) return;
+      PACK_PRICE = price;
+      for (const label of document.querySelectorAll('.offer-price')) label.textContent = price;
+    }).catch(() => {});
+  }
   // The payment page opens in a new tab. When that tab stores a licence, check it here and redraw the open recap.
   if (!IN_APP) window.addEventListener('storage', event => {
     if (event.key === LICENCE_KEY && !packOwned) loadLicence(true);
@@ -4530,7 +4535,7 @@ if (!IN_APP && !appBarClosed && /iPhone|iPod/.test(navigator.userAgent) && /Inst
 // any message. Say so before someone uploads a chat, and on Android offer the link that reopens the page in the real browser.
 if (/BytedanceWebview|musical_ly|Instagram|FBAN|FBAV|FB_IAB|Snapchat/.test(navigator.userAgent)) {
   const note = $('inApp');
-  note.textContent = 'Saving cards can fail inside this app’s browser. For the full recap, open yapstats.tech in Safari or Chrome: tap the menu (⋯ or the share icon), then “Open in browser”.';
+  note.textContent = 'Tip: open yapstats.tech in Safari or Chrome. In this app’s browser, saving cards can fail and Apple Pay or Google Pay won’t show at checkout. Tap the menu (⋯ or the share icon), then “Open in browser”.';
   if (/Android/.test(navigator.userAgent)) {
     note.append(' ', Object.assign(document.createElement('a'), { href: 'intent://yapstats.tech/#Intent;scheme=https;end', textContent: 'Open in my browser' }));
   }
@@ -4658,9 +4663,11 @@ $('emailCheckout').addEventListener('click', () => { track('checkout'); $('email
 $('skipEmailRecap').addEventListener('click', () => track('checkout'));
 for (const link of document.querySelectorAll('.checkout-link')) {
   link.addEventListener('click', event => {
-    if (!emailDeliveryEnabled || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (!emailDeliveryEnabled) track('buy');
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    $('file').click();
+    if (emailDeliveryEnabled) $('file').click();
+    else goToCheckout();
   });
 }
 
@@ -4677,7 +4684,78 @@ if (location.protocol !== 'file:' && !IN_APP) {
 // and from "Email my cards" (the Worker's checkout, which adds recap-email=return and the delivery keys after #).
 // The licence comes from /licence/activate in both cases; the delivery status only adds the download link.
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
-async function activateLicence(checkout, message) {
+
+// Checkout opens in this tab, so nothing depends on an in-app browser handling a new window. Meanwhile the buyer's recap
+// waits in this tab's session storage, compressed, so coming back from Polar, paid or not, reopens it instead of an empty
+// page. It never leaves the device, and is deleted when it reopens, after two hours, or when the tab closes.
+const KEPT_KEY = 'yapstats-kept-recap', KEPT_FOR = 2 * 60 * 60e3;
+async function compressText(text) {
+  if (typeof CompressionStream !== 'function') return 't' + text;
+  const zipped = await new Response(new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+  const bytes = new Uint8Array(zipped);
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return 'g' + btoa(binary);
+}
+async function expandText(data) {
+  if (data[0] === 't') return data.slice(1);
+  const bytes = Uint8Array.from(atob(data.slice(1)), c => c.charCodeAt(0));
+  return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+}
+function forgetKeptRecap() {
+  try { sessionStorage.removeItem(KEPT_KEY); } catch { /* storage blocked: nothing was kept */ }
+}
+async function keepRecap() {
+  if (!state.chat || !fromFile) return; // the sample needs no keeping: buyers open their own chat next
+  const { messages, order, localTime } = state.chat;
+  const recap = { messages, order, localTime, group: state.group, names: [...state.names], year: state.year };
+  try {
+    sessionStorage.setItem(KEPT_KEY, JSON.stringify({ at: Date.now(), recap: await compressText(JSON.stringify(recap)) }));
+  } catch { forgetKeptRecap(); } // too big for this tab's storage, or storage blocked: the chat is opened again after paying
+}
+let leavingForCheckout = false;
+async function goToCheckout() {
+  if (leavingForCheckout) return;
+  leavingForCheckout = true;
+  track('checkout');
+  await Promise.race([keepRecap(), pause(2500)]);
+  location.assign(CHECKOUT_URL);
+  setTimeout(() => { leavingForCheckout = false; }, 3000); // still here (offline, or the browser stayed): allow another tap
+}
+// Back from checkout with the page restored whole (back-forward cache): the recap is on screen, so drop the kept copy.
+addEventListener('pageshow', event => {
+  if (!event.persisted) return;
+  leavingForCheckout = false;
+  forgetKeptRecap();
+});
+async function reopenKeptRecap() {
+  let kept = null, recap = null;
+  try { kept = JSON.parse(sessionStorage.getItem(KEPT_KEY)); } catch { /* storage blocked or unreadable */ }
+  if (!kept) return false;
+  if (Date.now() - kept.at < KEPT_FOR) {
+    try { recap = JSON.parse(await expandText(kept.recap)); } catch { /* damaged: dropped below */ }
+  }
+  if (!recap?.messages?.length || $('landing').hidden) {
+    forgetKeptRecap();
+    return false;
+  }
+  fromFile = true;
+  setupChat({ messages: recap.messages, order: recap.order, localTime: recap.localTime }, recap.group);
+  for (const [name, renamed] of recap.names || []) state.names.set(name, renamed);
+  for (const input of $('nameList').querySelectorAll('input:not(#name-group)')) {
+    const renamed = state.names.get(input.labels[0]?.textContent);
+    if (renamed) input.value = renamed;
+  }
+  const year = Number.isInteger(recap.year) && $('years').querySelector(`input[value="${recap.year}"]`);
+  if (year) {
+    state.year = recap.year;
+    year.checked = true;
+  }
+  await render(); // straight to the cards: no loading screen, intro or quiz the second time
+  track('restore');
+  return true;
+}
+async function activateLicence(checkout, message, reopened = false) {
   message.textContent = 'Checking your purchase with Polar…';
   for (let i = 0; i < 12; i++) {
     try {
@@ -4686,10 +4764,12 @@ async function activateLicence(checkout, message) {
       const result = await response.json().catch(() => ({}));
       if (response.ok && await licenceValid(result.licence)) {
         try { localStorage.setItem(LICENCE_KEY, result.licence); } catch { /* storage blocked: unlocked for this visit */ }
-        unlockPack(false);
+        const redrawn = unlockPack(false); // a reopened recap redraws and lands on its first new card
         track('paid');
         sfx.play('unlocked');
-        message.textContent = 'Full recap unlocked on this device.';
+        await redrawn;
+        message.textContent = reopened ? 'Full recap unlocked. Your new cards start here.'
+          : 'Full recap unlocked on this device. Upload your chat to see every card.';
         return true;
       }
       if (response.status !== 202 && response.status !== 429 && response.status < 500) {
@@ -4719,14 +4799,24 @@ async function deliveryLink(id, key, message) {
   }
 }
 async function returnFromCheckout() {
+  if (IN_APP) return;
   const params = new URLSearchParams(location.search);
   const checkout = params.get('checkout_id');
-  if (IN_APP || !checkout) return;
+  const reopened = await reopenKeptRecap();
+  if (!checkout) {
+    if (!reopened) return;
+    forgetKeptRecap(); // back from checkout without paying: the recap is open again, on the offer
+    if (offerSlide() >= 0) { go(offerSlide(), false); layoutDeck(); }
+    return;
+  }
   const [id, key] = location.hash.slice(1).split('.');
-  $('deliveryReturn').hidden = false;
-  const message = $('deliveryReturnText');
-  const unlocked = await activateLicence(checkout, message);
-  if (unlocked !== null) history.replaceState(null, '', location.pathname);
+  if (!reopened) $('deliveryReturn').hidden = false;
+  const message = reopened ? $('sendNote') : $('deliveryReturnText');
+  const unlocked = await activateLicence(checkout, message, reopened);
+  if (unlocked !== null) {
+    history.replaceState(null, '', location.pathname);
+    forgetKeptRecap(); // still pending keeps it, so a refresh tries again with the recap
+  }
   if (unlocked && params.get('recap-email') === 'return' && id && key) await deliveryLink(id, key, message);
 }
 loadLicence().then(() => {
