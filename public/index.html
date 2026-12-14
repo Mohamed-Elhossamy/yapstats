@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-itunes-app" content="app-id=6839611903">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-v5UJ9zV+vqWd88H5Ln3Pwo9GuTcv22Q6lxdc5Fp9iUQ='; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uFso0SpHmh7TBjS/Sw2ngRqdLrWvLs6ntTG5pr7ttyI='; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Turn your WhatsApp chats and Instagram DMs into shareable recap cards. Find your biggest talker, busiest hour and favourite emoji on your own device.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='y' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffe45c'/%3E%3Cstop offset='1' stop-color='%23ffc62a'/%3E%3C/linearGradient%3E%3Cg id='b'%3E%3Crect x='22.5' y='23.5' width='58' height='40' rx='10'/%3E%3Cpath d='M28.5 59.5V79.5L46.5 61.5z'/%3E%3C/g%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23y)'/%3E%3Cuse href='%23b' x='4' y='4' fill='%23c4961e'/%3E%3Cuse href='%23b' fill='%2317171c'/%3E%3Cg fill='%23ffd633'%3E%3Crect x='33.9' y='36.5' width='7.2' height='16' rx='3.6'/%3E%3Crect x='47.9' y='30.5' width='7.2' height='22' rx='3.6'/%3E%3Crect x='61.9' y='38.5' width='7.2' height='14' rx='3.6'/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
@@ -439,7 +439,7 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 .is-app .foot-links { gap: 0 14px; } .is-app .foot-links a { padding-block: 5px; }
 .is-app .foot-links { justify-content: center; }
 .is-app.guide-open .hero, .is-app.guide-open .foot { display: none; }
-.is-app .howto .panel:nth-child(2), .is-app:has(#landing[hidden]) .foot { display: none; } /* no Android steps on an iPhone; the footer belongs to the home screen */
+.is-app .howto .panel:nth-child(2), .is-app .quick-guide li:nth-child(2), .is-app:has(#landing[hidden]) .foot { display: none; } /* no Android steps in the app (full guide and quick guide); the footer belongs to the home screen */
 .is-app.guide-open #export-guide { display: block; border-top: 0; padding-top: 6px; }
 #landing:not([hidden]) .hero > *, #landing:not([hidden]) .hero-copy > * { animation: app-rise 560ms var(--intro, 0ms) var(--ease) both; }
 #landing .hero > .fan { animation-delay: calc(var(--intro, 0ms) + 90ms); }
@@ -4196,9 +4196,10 @@ function save() {
 function cardShareData(card) {
   const files = [card.file];
   // On iPhone and iPad, a share with text drops the image (WebKit bug 251500): WhatsApp gets the line of text and no
-  // card. The card itself shows yapstats.tech, so Apple touch devices share the image alone.
+  // card. The card itself shows yapstats.tech, so the app (WebKit on iPhone, iPad and Mac alike) and Apple touch
+  // devices on the web share the image alone.
   const ua = navigator.userAgent || '';
-  if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return { files };
+  if (IN_APP || /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return { files };
   const data = {
     files,
     title: 'Yapstats group chat recap',
