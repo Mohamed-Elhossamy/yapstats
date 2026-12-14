@@ -6142,6 +6142,26 @@
    }
   },
   {
+   "id": "2027-02-05-1615",
+   "at": "2027-02-05T16:15:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/rx-ugc-112-stress-v1.mp4",
+   "ig": {
+    "video": "media/2027-02-05-1615/video.mp4",
+    "caption": "Typical reply time: 9 hours. In a group chat.\n\nNumbers are a sample, not a real chat.\n\nYour group chat, ranked. Free recap at yapstats.tech\n\n#yapstats #groupchat #friendship #groupchatstats #relatable #foryou"
+   },
+   "tt": {
+    "video": "media/2027-02-05-1615/video.mp4",
+    "title": "Typical reply time: 9 hours. In a group chat.",
+    "description": "Typical reply time: 9 hours. In a group chat.\n\nNumbers are a sample, not a real chat.\n\nYour group chat, ranked. Free recap at yapstats.tech\n\n#yapstats #groupchat #friendship #groupchatstats #relatable #foryou"
+   },
+   "only": [
+    "ig",
+    "tt"
+   ]
+  },
+  {
    "id": "2027-02-05-1830",
    "at": "2027-02-05T18:30:00Z",
    "type": "video",
@@ -6185,6 +6205,26 @@
     "title": "Question Asker. Who asks the group chat everything? These are real Yapstats cards…",
     "description": "Question Asker. Who asks the group chat everything? These are real Yapstats cards (sample chat). Swipe to the end to get yours. The Question asker card is in the Full recap.\n\nFree at yapstats.tech · link in bio · also on the App Store\n\n#groupchat #friends #bestfriends #yapstats"
    }
+  },
+  {
+   "id": "2027-02-06-0915",
+   "at": "2027-02-06T09:15:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/rx-ugc-116-sideeye-v1.mp4",
+   "ig": {
+    "video": "media/2027-02-06-0915/video.mp4",
+    "caption": "11 messages in a row before anyone replied.\n\nNumbers are a sample, not a real chat.\n\nFind out who really runs your group chat 👀 Free recap at yapstats.tech\n\n#groupchat #yapstats #bestfriends #friendgroup #groupchatstats #relatable #fyp"
+   },
+   "tt": {
+    "video": "media/2027-02-06-0915/video.mp4",
+    "title": "11 messages in a row before anyone replied.",
+    "description": "11 messages in a row before anyone replied.\n\nNumbers are a sample, not a real chat.\n\nFind out who really runs your group chat 👀 Free recap at yapstats.tech\n\n#groupchat #yapstats #bestfriends #friendgroup #groupchatstats #relatable #fyp"
+   },
+   "only": [
+    "ig",
+    "tt"
+   ]
   },
   {
    "id": "2027-02-06-1230",
