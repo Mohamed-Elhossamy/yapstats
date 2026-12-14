@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-itunes-app" content="app-id=6839611903">
+<title>Instagram chat stats &amp; message counter | Yapstats</title>
+<meta name="description" content="Instagram doesn’t count your DMs. Download your messages as JSON, open them in Yapstats and see who texts most, the busiest hour and top emojis. Free.">
+<link rel="canonical" href="https://yapstats.tech/instagram-chat-stats/">
+<meta property="og:title" content="See who sends the most Instagram messages">
+<meta property="og:description" content="Instagram doesn’t count your DMs. Download your messages as JSON, open them in Yapstats and see who texts most, the busiest hour and top emojis. Free.">
+<meta property="og:image" content="https://yapstats.tech/og.png">
+<meta property="og:url" content="https://yapstats.tech/instagram-chat-stats/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Yapstats">
+<meta property="og:locale" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='y' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffe45c'/%3E%3Cstop offset='1' stop-color='%23ffc62a'/%3E%3C/linearGradient%3E%3Cg id='b'%3E%3Crect x='22.5' y='23.5' width='58' height='40' rx='10'/%3E%3Cpath d='M28.5 59.5V79.5L46.5 61.5z'/%3E%3C/g%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23y)'/%3E%3Cuse href='%23b' x='4' y='4' fill='%23c4961e'/%3E%3Cuse href='%23b' fill='%2317171c'/%3E%3Cg fill='%23ffd633'%3E%3Crect x='33.9' y='36.5' width='7.2' height='16' rx='3.6'/%3E%3Crect x='47.9' y='30.5' width='7.2' height='22' rx='3.6'/%3E%3Crect x='61.9' y='38.5' width='7.2' height='14' rx='3.6'/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "See who sends the most Instagram messages",
+      "description": "Instagram doesn’t count your DMs. Download your messages as JSON, open them in Yapstats and see who texts most, the busiest hour and top emojis. Free.",
+      "datePublished": "2026-12-14",
+      "dateModified": "2026-12-14",
+      "inLanguage": "en-GB",
+      "image": "https://yapstats.tech/og.png",
+      "mainEntityOfPage": "https://yapstats.tech/instagram-chat-stats/",
+      "author": {
+        "@type": "Organization",
+        "name": "Yapstats",
+        "url": "https://yapstats.tech/about/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Yapstats",
+        "url": "https://yapstats.tech/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://yapstats.tech/apple-touch-icon.png"
+        }
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://yapstats.tech/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Instagram chat stats",
+          "item": "https://yapstats.tech/instagram-chat-stats/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<style>
+:root { color-scheme: light dark; --ink: #f3f5f2; --surface: #fff; --text: #17171c; --muted: #575a63; --line: #d6d9d3; --accent: #ffd92e; --action: #17171c; --on-action: #fff; }
+@media (prefers-color-scheme: dark) { :root { --ink: #131317; --surface: #1e1e25; --text: #f1f2ee; --muted: #a6a8b2; --line: #34353f; --action: #ffd92e; --on-action: #17171c; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ink); color: var(--text); font: 1.0625rem/1.65 system-ui, -apple-system, "Segoe UI", sans-serif; }
+a { color: inherit; }
+.wrap { width: min(100% - 40px, 720px); margin-inline: auto; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-block: 18px; border-bottom: 1px solid var(--line); }
+.brand { font-weight: 850; font-size: 1.2rem; text-decoration: none; }
+.btn { display: inline-flex; align-items: center; min-height: 46px; padding: 9px 18px; border-radius: 12px; background: var(--action); color: var(--on-action); font-weight: 700; text-decoration: none; }
+.btn.ghost { background: transparent; color: var(--text); box-shadow: inset 0 0 0 2px var(--text); }
+main { padding-block: 34px 48px; }
+.kicker { margin: 0 0 10px; font-size: .9rem; font-weight: 750; color: var(--muted); }
+h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: 1.08; letter-spacing: -.02em; margin: 0 0 18px; text-wrap: balance; }
+h2 { font-size: 1.45rem; line-height: 1.2; margin: 40px 0 10px; text-wrap: balance; }
+h3 { font-size: 1.1rem; line-height: 1.3; margin: 24px 0 6px; }
+p, li, td { color: var(--muted); }
+p b, li b, td b, p strong, li strong { color: var(--text); }
+ol, ul { padding-left: 1.3em; }
+li { margin-block: 7px; }
+.lede { font-size: 1.15rem; color: var(--text); }
+.answer { margin: 24px 0 8px; padding: 18px 20px; border-radius: 18px; background: var(--accent); box-shadow: 5px 5px 0 #17171c; }
+.answer p, .answer li, .answer b { color: #17171c; }
+.answer p { margin: 0; }
+.answer p + p { margin-top: 8px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+figure { margin: 28px 0; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 260px)); gap: 14px; justify-content: start; }
+.cards img { display: block; width: 100%; height: auto; border-radius: 16px; box-shadow: 4px 4px 0 #17171c33; }
+figcaption { margin-top: 10px; font-size: .9rem; color: var(--muted); }
+.table-wrap { overflow-x: auto; margin: 14px 0; }
+table { width: 100%; border-collapse: collapse; font-size: .97rem; }
+th, td { text-align: left; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+th { color: var(--text); font-weight: 700; }
+.note { font-size: .95rem; }
+.updated { margin-top: 30px; font-size: .9rem; color: var(--muted); }
+.cta { margin-top: 36px; padding: 22px; border: 2px solid var(--text); border-radius: 18px; background: var(--surface); }
+.cta p { margin-top: 0; color: var(--text); font-weight: 650; }
+.related { margin-top: 30px; }
+.related ul { padding-left: 1.1em; }
+footer { padding-block: 22px 34px; border-top: 1px solid var(--line); color: var(--muted); font-size: .875rem; }
+footer nav { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px; }
+footer nav b { color: var(--text); }
+</style>
+</head>
+<body>
+<header class="wrap"><a class="brand" href="/">Yapstats</a><a class="btn" href="/">Make a recap</a></header>
+<main class="wrap">
+<p class="kicker">Instagram chat stats</p>
+<h1>See who sends the most Instagram messages</h1>
+<p class="lede">Instagram doesn’t show how many messages you’ve sent in a chat. Its own download of your messages has everything needed to count them, and Yapstats turns it into cards: who texts most, the busiest hour and your favourite emojis.</p>
+
+<div class="answer">
+<p><b>Short answer:</b> Instagram has no message counter. Download your messages from Accounts Centre in JSON format, open the whole ZIP on yapstats.tech and pick a conversation. Yapstats shows who sent the most messages, the busiest hour and the top emojis, for DMs and group chats. It never asks for your Instagram password.</p>
+</div>
+<div class="actions"><a class="btn" href="/">Make your recap free</a><a class="btn ghost" href="/#sample">Try the sample chat</a></div>
+
+<h2>Get your messages from Instagram</h2>
+<ol>
+<li>In Instagram, go to your profile, tap the menu, then <b>Accounts Centre</b>. Some accounts show <b>Meta Account</b> instead.</li>
+<li>Tap <b>Your information and permissions</b> › <b>Export your information</b> › <b>Create export</b>.</li>
+<li>Choose your Instagram profile, tap <b>Next</b>, then <b>Export to device</b>.</li>
+<li>Choose <b>Messages</b>, set the date range to <b>All time</b> and the format to <b>JSON</b>, then tap <b>Start export</b>. <!-- source: https://help.instagram.com/181231772500920 --></li>
+</ol>
+<p>Instagram lets you know when it’s ready. Meta says it can take up to 30 days. Once it’s ready, you have 4 days to download it from <b>Available downloads</b>. <!-- source: https://help.instagram.com/181231772500920 --> The <a href="/export-instagram-messages/">full Instagram download guide</a> has every step and the common problems.</p>
+
+<h2>Open it in Yapstats</h2>
+<ul>
+<li>Open <a href="/">yapstats.tech</a>, tap <b>Upload chat export</b> and choose the whole .zip. Keep it zipped.</li>
+<li>If the download holds several conversations, Yapstats asks you to choose one.</li>
+<li>Long chats are split across files called message_1.json, message_2.json and so on. Inside the ZIP, Yapstats joins the parts. A message_1.json opened on its own may only be part of a long chat.</li>
+<li>Choose JSON, not HTML, when you create the export. Yapstats reads the JSON version.</li>
+</ul>
+<figure>
+<div class="cards"><img src="/img/samples/busiest-hour.webp" width="540" height="960" alt="Sample Busiest hour card: 9pm to 10pm with 797 messages, and Aoife as the night owl with 181 messages after midnight." loading="lazy" decoding="async"><img src="/img/samples/favourite-emojis.webp" width="540" height="960" alt="Sample Favourite emojis card: the crying-laughing emoji used 359 times, then four more emojis with their counts." loading="lazy" decoding="async"></div>
+<figcaption>Sample cards from Yapstats’ built-in made-up chat. Names and numbers are fictional. Cards from an Instagram chat look the same.</figcaption>
+</figure>
+
+<h2>DMs and group chats</h2>
+<p>It works for one-to-one DMs and Instagram group chats. In a DM, Top talkers shows how many messages each of you sent. In a group, it ranks the top five, and Group awards gives every member an award, from Chief Yapper to Night Owl.</p>
+<p>The recap is free. The optional Full recap (£2.99, one-off) adds a personal card for each member and up to 22 more cards, such as Fastest replier, Double texter and Longest streak.</p>
+
+<h2>No password, no upload</h2>
+<p>Never give a third-party app or website your Instagram password to count messages. Yapstats doesn’t need it: it reads Instagram’s own download in your browser, on your device, and uploads nothing from the chat. There’s no account to make.</p>
+
+<h2>What isn’t in the download</h2>
+<p>Instagram says information you’ve deleted won’t appear when you download your information, so a recap can only count what’s left. <!-- source: https://help.instagram.com/181231772500920 --></p>
+
+<h2>Questions people ask</h2>
+<h3>How do I see how many messages I have with someone on Instagram?</h3>
+<p>Download your messages in JSON from Accounts Centre, open the ZIP in Yapstats and choose that conversation. Messages sent shows the total, and Top talkers shows how many each of you sent.</p>
+<h3>Is there an Instagram message counter?</h3>
+<p>Not inside Instagram. Its download has every message with the sender and time, which is what Yapstats counts.</p>
+<h3>Can I see stats for an Instagram group chat?</h3>
+<p>Yes. Choose the group when Yapstats lists your conversations. You get the same cards as a WhatsApp group, including Top talkers and Group awards.</p>
+<h3>JSON or HTML?</h3>
+<p>JSON. The HTML version is for reading your information in a browser. Yapstats reads the JSON version.</p>
+<h3>Is there an Instagram Wrapped for my DMs?</h3>
+<p>No. Instagram doesn’t make a recap of your DMs (checked December 2026). Yapstats makes one from Instagram’s own download of your messages, without asking for your login.</p>
+<h3>A conversation is missing from my download</h3>
+<p>Check that the date range was All time. If you used Instagram’s end-to-end encrypted chats before they ended on 8 May 2026, Instagram gave separate steps for downloading those. <!-- source: https://help.instagram.com/491565145294150 --></p>
+<h3>Does it work for TikTok messages?</h3>
+<p>Only in the Yapstats app for iPhone, iPad and Mac. The website reads WhatsApp and Instagram.</p>
+
+<div class="cta"><p>Got your Instagram download? Open the ZIP and see who texts most. Start free.</p><a class="btn" href="/">Make your recap</a></div>
+
+<div class="related">
+<h2>Related guides</h2>
+<ul>
+<li><a href="/export-instagram-messages/">How to download your Instagram messages</a></li>
+<li><a href="/whatsapp-group-stats/">Who sends the most messages in a WhatsApp group?</a></li>
+<li><a href="/count-whatsapp-messages/">How many messages are in your WhatsApp chat?</a></li>
+<li><a href="/whatsapp-year-in-review/">Your group chat’s year in review</a></li>
+</ul>
+</div>
+
+<p class="updated">Last checked: 14 December 2026.</p>
+</main>
+<footer class="wrap">
+<nav aria-label="Guides"><b>Guides</b><a href="/whatsapp-group-stats/">Who texts the most</a><a href="/count-whatsapp-messages/">Count WhatsApp messages</a><a href="/instagram-chat-stats/">Instagram chat stats</a><a href="/group-chat-awards/">Group chat awards</a><a href="/whatsapp-year-in-review/">Year in review</a><a href="/export-whatsapp-chat/">WhatsApp export guide</a><a href="/whatsapp-export-chat-missing/">Export chat missing?</a><a href="/export-instagram-messages/">Instagram export guide</a></nav>
+<nav aria-label="Site"><b>Yapstats</b><a href="/">Make a recap</a><a href="/rewind/">Group Chat Rewind</a><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="https://apps.apple.com/app/id6839611903">iPhone, iPad &amp; Mac app</a></nav>
+<p>Yapstats is independent. Not affiliated with, endorsed by or connected to WhatsApp, Instagram, Meta or TikTok. WhatsApp and Instagram are trademarks of Meta Platforms, Inc.</p>
+</footer>
+</body>
+</html>
