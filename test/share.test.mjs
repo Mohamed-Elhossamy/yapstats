@@ -31,3 +31,37 @@ test('a destination that rejects text with an image keeps the image-only payload
 test('missing sharing capability does not introduce text into the fallback', () => {
   assert.deepEqual(Object.keys(payload(undefined)), ['files']);
 });
+
+// iPhone and iPad drop the image when text comes with it (WebKit bug 251500), so the group chat would get a line of
+// text and no card. Apple touch devices share the image alone; everyone else keeps the caption with the link.
+function payloadOn(userAgent, maxTouchPoints) {
+  return vm.runInNewContext(page.slice(start, end) + '\ncardShareData(card)', {
+    navigator: { canShare: () => true, userAgent, maxTouchPoints },
+    card: { file: { name: 'recap.png' } },
+  });
+}
+
+test('iPhone, iPad and iPad desktop mode share the card image with no text', () => {
+  for (const ua of [
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1',
+    'Mozilla/5.0 (iPad; CPU OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1',
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Safari/605.1.15',
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 musical_ly_46.4.0 BytedanceWebview/d8a21c6',
+  ]) assert.deepEqual(Object.keys(payloadOn(ua, 5)), ['files'], ua);
+});
+
+test('Android phones and computers keep the caption with the link', () => {
+  for (const [ua, touch] of [
+    ['Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Mobile Safari/537.36', 5],
+    ['Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Safari/605.1.15', 0],
+  ]) {
+    const result = payloadOn(ua, touch);
+    assert.deepEqual(Object.keys(result), ['files', 'title', 'text'], ua);
+    assert.match(result.text, /https:\/\/yapstats\.tech\//);
+  }
+});
+
+test('the card image itself carries the site address, so an image-only share still names Yapstats', () => {
+  assert.match(page, /const SITE_URL = 'yapstats\.tech';/);
+  assert.match(page, /text\(c, `Made with \$\{SITE_URL\}`/);
+});
