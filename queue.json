@@ -1675,31 +1675,17 @@
   {
    "id": "2026-12-23-1230",
    "at": "2026-12-23T12:30:00Z",
-   "type": "carousel",
+   "type": "video",
    "ai": false,
-   "source": "images/pov-maisie-plays-it-cool-v1/01.png > images/pov-maisie-plays-it-cool-v1/02.png > images/pov-maisie-plays-it-cool-v1/03.png > images/pov-maisie-plays-it-cool-v1/04.png > images/pov-maisie-plays-it-cool-v1/05.png > images/pov-maisie-plays-it-cool-v1/06.png",
+   "source": "videos/anyone-v1.mp4",
    "ig": {
-    "media": [
-     "media/2026-12-23-1230/ig-01.jpg",
-     "media/2026-12-23-1230/ig-02.jpg",
-     "media/2026-12-23-1230/ig-03.jpg",
-     "media/2026-12-23-1230/ig-04.jpg",
-     "media/2026-12-23-1230/ig-05.jpg",
-     "media/2026-12-23-1230/ig-06.jpg"
-    ],
-    "caption": "\"I like to keep them waiting\" — her typical reply is under a minute 😭 we ran the group chat and the numbers did not lie. sample chat, made-up names. find your speed replier at yapstats.tech\n#groupchat #bestfriends #fyp #relatable #yapstats"
+    "video": "media/2026-12-23-1230/video.mp4",
+    "caption": "\"anyone up?\" \"who's hungry?\" \"is the chat dead?\" \"guys?\" There's always one person asking the group chat everything. Yapstats counts it: Tunde, 271 messages with a question mark. The next person? 151. Who's the question asker in your chat? Real Yapstats card from a sample chat, made-up names. Free recap at yapstats.tech, Question asker is in the full recap.\n\n#groupchat #friendgroup #texting #uklife #stats #fyp #groupchatchaos"
    },
    "tt": {
-    "media": [
-     "media/2026-12-23-1230/tt-01.jpg",
-     "media/2026-12-23-1230/tt-02.jpg",
-     "media/2026-12-23-1230/tt-03.jpg",
-     "media/2026-12-23-1230/tt-04.jpg",
-     "media/2026-12-23-1230/tt-05.jpg",
-     "media/2026-12-23-1230/tt-06.jpg"
-    ],
-    "title": "\"I like to keep them waiting\" — her typical reply is under a minute 😭 we ran the group…",
-    "description": "\"I like to keep them waiting\" — her typical reply is under a minute 😭 we ran the group chat and the numbers did not lie. sample chat, made-up names. find your speed replier at yapstats.tech\n#groupchat #bestfriends #fyp #relatable #yapstats"
+    "video": "media/2026-12-23-1230/video.mp4",
+    "title": "\"anyone up?\" \"who's hungry?\" \"is the chat dead?\" \"guys?\" There's always one person…",
+    "description": "\"anyone up?\" \"who's hungry?\" \"is the chat dead?\" \"guys?\" There's always one person asking the group chat everything. Yapstats counts it: Tunde, 271 messages with a question mark. The next person? 151. Who's the question asker in your chat? Real Yapstats card from a sample chat, made-up names. Free recap at yapstats.tech, Question asker is in the full recap.\n\n#groupchat #friendgroup #texting #uklife #stats #fyp #groupchatchaos"
    }
   },
   {
@@ -9455,17 +9441,31 @@
   {
    "id": "2027-03-20-1230",
    "at": "2027-03-20T12:30:00Z",
-   "type": "video",
+   "type": "carousel",
    "ai": false,
-   "source": "videos/anyone-v1.mp4",
+   "source": "images/pov-maisie-plays-it-cool-v1/01.png > images/pov-maisie-plays-it-cool-v1/02.png > images/pov-maisie-plays-it-cool-v1/03.png > images/pov-maisie-plays-it-cool-v1/04.png > images/pov-maisie-plays-it-cool-v1/05.png > images/pov-maisie-plays-it-cool-v1/06.png",
    "ig": {
-    "video": "media/2027-03-20-1230/video.mp4",
-    "caption": "\"anyone up?\" \"who's hungry?\" \"is the chat dead?\" \"guys?\" There's always one person asking the group chat everything. Yapstats counts it: Tunde, 271 messages with a question mark. The next person? 151. Who's the question asker in your chat? Real Yapstats card from a sample chat, made-up names. Free recap at yapstats.tech, Question asker is in the full recap.\n\n#groupchat #friendgroup #texting #uklife #stats #fyp #groupchatchaos"
+    "media": [
+     "media/2027-03-20-1230/ig-01.jpg",
+     "media/2027-03-20-1230/ig-02.jpg",
+     "media/2027-03-20-1230/ig-03.jpg",
+     "media/2027-03-20-1230/ig-04.jpg",
+     "media/2027-03-20-1230/ig-05.jpg",
+     "media/2027-03-20-1230/ig-06.jpg"
+    ],
+    "caption": "\"I like to keep them waiting\" — her typical reply is under a minute 😭 we ran the group chat and the numbers did not lie. sample chat, made-up names. find your speed replier at yapstats.tech\n#groupchat #bestfriends #fyp #relatable #yapstats"
    },
    "tt": {
-    "video": "media/2027-03-20-1230/video.mp4",
-    "title": "\"anyone up?\" \"who's hungry?\" \"is the chat dead?\" \"guys?\" There's always one person…",
-    "description": "\"anyone up?\" \"who's hungry?\" \"is the chat dead?\" \"guys?\" There's always one person asking the group chat everything. Yapstats counts it: Tunde, 271 messages with a question mark. The next person? 151. Who's the question asker in your chat? Real Yapstats card from a sample chat, made-up names. Free recap at yapstats.tech, Question asker is in the full recap.\n\n#groupchat #friendgroup #texting #uklife #stats #fyp #groupchatchaos"
+    "media": [
+     "media/2027-03-20-1230/tt-01.jpg",
+     "media/2027-03-20-1230/tt-02.jpg",
+     "media/2027-03-20-1230/tt-03.jpg",
+     "media/2027-03-20-1230/tt-04.jpg",
+     "media/2027-03-20-1230/tt-05.jpg",
+     "media/2027-03-20-1230/tt-06.jpg"
+    ],
+    "title": "\"I like to keep them waiting\" — her typical reply is under a minute 😭 we ran the group…",
+    "description": "\"I like to keep them waiting\" — her typical reply is under a minute 😭 we ran the group chat and the numbers did not lie. sample chat, made-up names. find your speed replier at yapstats.tech\n#groupchat #bestfriends #fyp #relatable #yapstats"
    }
   }
  ]
