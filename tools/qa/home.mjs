@@ -32,10 +32,10 @@ const haptics = page => page.evaluate(() => globalThis.__sent.filter(m => m.type
   const ctx = await phone({ userAgent: IPHONE });
   const page = await open(ctx);
   const beacons = []; page.on('request', r => { if (r.url().includes('/e/')) beacons.push(new URL(r.url()).pathname); });
-  assert.equal((await page.textContent('#pickText')).trim(), 'Get my chat');
+  assert.equal((await page.textContent('#pickText')).trim(), 'Make my recap');
   assert.equal(await page.isVisible('#howExport'), false); assert.equal(await page.isVisible('.start-sample'), true);
   assert.equal(await page.isVisible('#infoBtn'), false); assert.equal(await page.isVisible('#offerLine'), false);
-  ok('website, first visit: "Get my chat", the sample link, no app-only controls');
+  ok('website, first visit: "Make my recap", the sample link, no app-only controls');
   assert.equal(await page.isVisible('h1'), true); assert.match(await page.textContent('.lede:not(.app-only)'), /biggest yapper/);
   assert.equal(await page.evaluate(() => [...document.querySelectorAll('.foot p')].filter(p => /Not affiliated with/.test(p.textContent) && p.offsetParent).length), 1);
   assert.equal(await page.evaluate(() => !!document.querySelector('#landing > #hero + #library')), true);
@@ -78,9 +78,9 @@ const haptics = page => page.evaluate(() => globalThis.__sent.filter(m => m.type
   assert.equal(await page.evaluate(() => localStorage.getItem('yapstats-guide-done')), '1');
   ok('Choose my export opens the file picker, closes the lesson and remembers it was finished');
   await page.reload(); await page.waitForTimeout(600);
-  assert.equal((await page.textContent('#pickText')).trim(), 'Choose a chat export'); assert.equal(await page.isVisible('#howExport'), true);
+  assert.equal((await page.textContent('#pickText')).trim(), 'Choose export file'); assert.equal(await page.isVisible('#howExport'), true);
   const [again] = await Promise.all([page.waitForEvent('filechooser'), page.click('#pick')]);
-  assert.ok(again); ok('returning visitor: "Choose a chat export" goes straight to the picker, "How do I export?" sits beside it');
+  assert.ok(again); ok('returning visitor: "Choose export file" goes straight to the picker, "How do I export?" sits beside it');
   await page.click('#howExport'); await page.waitForSelector('#guide[open]'); assert.match(await title(page), /Open your group chat/);
   await page.keyboard.press('Escape'); await page.waitForTimeout(500);
   assert.equal(await page.evaluate(() => document.getElementById('guide').open), false); ok('"How do I export?" reopens the lesson; Escape closes it');
