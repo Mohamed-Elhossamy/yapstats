@@ -24,7 +24,8 @@ console.log('   error text:', await page.textContent('#error')); assert.equal(aw
 // first visit: the main button opens the guided export (home.mjs checks the steps); Instagram help jumps to the full guide
 await page.click('#pick'); await page.waitForSelector('#guide[open]'); assert.match(await page.textContent('#guideTitle'), /Open your group chat/); ok('first visit: the main button opens the guided export');
 await page.click('#guideStage .glink'); await page.waitForTimeout(800);
-assert.ok(await page.evaluate(() => !document.getElementById('guide').open && document.getElementById('export-guide').getBoundingClientRect().top < innerHeight)); ok('export help link jumps to the guide');
+assert.ok(await page.evaluate(() => document.getElementById('guide').open && /Accounts Centre/.test(document.getElementById('guideTitle').textContent))); ok('"Instagram instead?" switches the guide to Instagram steps, no jump down the page');
+await page.click('#guideBack'); await page.waitForTimeout(500);
 // recap
 await page.setInputFiles('#file', 'flat7-chat.txt'); await page.waitForSelector('#result:not([hidden])', { state: 'attached' }); await enterRecap(page); await page.waitForTimeout(2600);
 assert.equal(await page.isVisible('#packCue'), false); ok('no price cue on the first card');

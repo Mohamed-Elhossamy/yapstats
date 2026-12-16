@@ -146,7 +146,12 @@ function plain(steps, label) {
   assert.ok((await page.evaluate(() => globalThis.__sent)).some(m => m.type === 'haptic' && m.style === 'soft'), 'the finger’s first press is a soft tick');
   ok('the finger’s first press on a step is felt as one soft tick');
   for (let i = 0; i < 4; i++) { await page.click('#guideBack'); await page.waitForTimeout(150); }
-  await page.click('#guideStage .glink'); await page.waitForTimeout(700);
+  await page.click('#guideStage .gstep:last-child .glink >> text=Instagram instead?'); await page.waitForTimeout(700);
+  assert.ok(await page.evaluate(() => document.getElementById('guide').open)); assert.match(await page.textContent('#guideTitle'), /Accounts Centre/);
+  assert.equal(await page.getAttribute('#guideWhatsApp', 'href'), 'instagram://app');
+  ok('app: "Instagram instead?" swaps the guide to Instagram steps in place, with Open Instagram');
+  await page.click('#guideBack'); await page.waitForTimeout(400);
+  await page.evaluate(() => document.getElementById('exportLink').click()); await page.waitForTimeout(700);
   const screen = await page.evaluate(() => ({
     hero: !!document.getElementById('hero').offsetParent,
     panels: [...document.querySelectorAll('.howto .panel[data-os]')].filter(p => p.offsetParent).map(p => p.dataset.os),
