@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="google-site-verification" content="FoYI_OkL-LZCcm1XIKG5K9ccwXiT-C5OTZuSLFCnlmQ">
 <meta name="apple-itunes-app" content="app-id=6839611903">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src data:; script-src 'sha256-hxC30ssvYkFffTpherNOcbi57wI6jwUWtvrgI6fEyho='; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src data:; script-src 'sha256-ebXFUpIXIGoBhAgBEqSbUUaNfoLgw5nZh+LpMnISKl0='; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Free WhatsApp chat analyser for groups: see who sends the most messages, busiest hour and top emojis as cards to share. Your chat stays on your device.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='y' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffe45c'/%3E%3Cstop offset='1' stop-color='%23ffc62a'/%3E%3C/linearGradient%3E%3Cg id='b'%3E%3Crect x='22.5' y='23.5' width='58' height='40' rx='10'/%3E%3Cpath d='M28.5 59.5V79.5L46.5 61.5z'/%3E%3C/g%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23y)'/%3E%3Cuse href='%23b' x='4' y='4' fill='%23c4961e'/%3E%3Cuse href='%23b' fill='%2317171c'/%3E%3Cg fill='%23ffd633'%3E%3Crect x='33.9' y='36.5' width='7.2' height='16' rx='3.6'/%3E%3Crect x='47.9' y='30.5' width='7.2' height='22' rx='3.6'/%3E%3Crect x='61.9' y='38.5' width='7.2' height='14' rx='3.6'/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
@@ -1308,7 +1308,6 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 .gem-reveal h2 { max-width: 12ch; font-size: clamp(2.5rem, 12vw, 3.6rem); font-weight: 900; letter-spacing: -.06em; line-height: .95; }
 .gem-how { max-width: 27ch; color: #fffbf1cc; font-size: 1.04rem; font-weight: 650; line-height: 1.4; }
 .gem-progress { display: grid; justify-items: center; width: min(100%, 340px); padding: 2px 0 12px; border-radius: 22px; background: #fffbf10d; box-shadow: inset 0 0 0 2px #fffbf114; }
-.gem-progress .rw-track { margin: 38px 0 64px; }
 .gem-why { max-width: 30ch; margin-top: -4px; padding-inline: 12px; color: #fffbf1c7; font-size: .92rem; font-weight: 650; line-height: 1.35; }
 .gem-why b { color: var(--ys-yellow); font-weight: 850; }
 .gem-reveal.locked .gem-progress { opacity: .85; }
@@ -1466,46 +1465,11 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 .rw-fan img { position: absolute; left: 0; top: 0; width: 92px; aspect-ratio: 9 / 16; border-radius: 10px; box-shadow: 0 0 0 2px #fffbf140, 0 14px 30px #000a; opacity: 0; transform: translate(-50%, 40%) scale(.2); }
 .rw-paid-stage .rw-chest { z-index: 1; }
 /* Home: the cabinet's bar says what gems are for, and each kept chat whose chest is still shut shows it. */
-.rw-track { position: relative; width: min(calc(100% - 56px), 300px); margin: 34px 0 66px; --trough: #fffbf11f; --label: #fffbf1; --muted-label: #fffbf199; }
-.rw-bar { height: 16px; overflow: hidden; border-radius: 99px; background: var(--trough); box-shadow: inset 0 3px 0 #0003; }
-.rw-fill { display: block; width: calc(var(--n) * 100%); height: 100%; border-radius: inherit;
-  background: repeating-linear-gradient(-45deg, #fff4 0 7px, transparent 7px 14px) 0 0 / 19.8px 19.8px, linear-gradient(90deg, #ffd92e, #ff9b4a 55%, #ff7eb6);
-  box-shadow: inset 0 3px 0 #fff7, inset 0 -3px 0 #0002; animation: rw-stripes 900ms linear infinite; }
-@keyframes rw-stripes { to { background-position: 19.8px 0, 0 0; } }
-.rw-head { position: absolute; top: 8px; left: calc(var(--n) * 100%); width: 22px; height: 22px; border: 3px solid #17171c; border-radius: 50%; background: #fffbf1; translate: -50% -50%; box-shadow: 0 0 0 4px #ff7eb655, 0 0 16px #ff7eb6; animation: rw-knob 1600ms ease-in-out infinite; }
-@keyframes rw-knob { 50% { box-shadow: 0 0 0 7px #ff7eb622, 0 0 22px #ff7eb6; } }
-.rw-marks { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }
-.rw-marks li { position: absolute; top: 8px; left: calc(var(--at) * 100%); display: grid; justify-items: center; translate: -50% -33px; }
-.rw-cp { position: relative; display: block; width: 30px; transition: filter 300ms; }
-.rw-cp .rw-swatch { width: 100%; border-radius: 5px; box-shadow: 0 3px 0 #17171c; filter: saturate(.55) brightness(.7); transition: filter 300ms; }
-.rw-cp-lock, .rw-cp-tick { position: absolute; left: 50%; bottom: -7px; width: 18px; height: 18px; padding: 3px; translate: -50% 0; border-radius: 50%; fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.rw-cp-lock { background: #17171c; stroke: #fffbf1; }
-.rw-cp-tick { display: none; background: #3ccf6e; stroke: #17171c; stroke-width: 3.6; box-shadow: 0 0 0 2px #17171c; }
-.rw-cp-ring { position: absolute; inset: -4px; border: 3px solid var(--ys-yellow); border-radius: 8px; pointer-events: none; }
-.rw-marks b { margin-top: 12px; font-size: .78rem; font-weight: 900; letter-spacing: -.02em; line-height: 1; color: var(--muted-label); white-space: nowrap; }
-.rw-marks small { margin-top: 4px; padding: 2px 7px; border-radius: 99px; background: var(--trough); color: var(--muted-label); font-size: .66rem; font-weight: 850; line-height: 1.3; white-space: nowrap; }
-.rw-marks li.on b { color: var(--label); }
-.rw-marks li.on small { background: #3ccf6e; color: #17171c; }
-.rw-marks li.on .rw-swatch { filter: none; }
-.rw-marks li.on .rw-cp { filter: drop-shadow(0 0 10px #ffd92e99); }
-.rw-marks li.on .rw-cp-lock { display: none; }
-.rw-marks li.on .rw-cp-tick { display: block; }
-.rw-marks li.next .rw-swatch { filter: saturate(.9); }
-.rw-marks li.next .rw-cp { animation: rw-next 2400ms 600ms var(--ease) infinite; }
-.rw-marks li.next .rw-cp::after { content: ""; position: absolute; inset: -5px; border: 2.5px solid var(--ys-yellow); border-radius: 9px; animation: rw-ring 2400ms 600ms ease-out infinite; }
-.rw-marks li.next b { color: var(--label); }
-.rw-marks li.next small { background: var(--ys-yellow); color: #17171c; }
-@keyframes rw-next { 0%, 30%, 100% { transform: none; } 10% { transform: translateY(-7px) rotate(-6deg); } 20% { transform: translateY(0) rotate(3deg); } }
-@keyframes rw-ring { 0% { opacity: .9; scale: .9; } 45%, 100% { opacity: 0; scale: 1.35; } }
-.rw-track.rw-home { width: calc(100% - 44px); max-width: 560px; margin: 30px auto 64px; --trough: var(--line); --label: var(--text); --muted-label: var(--muted); }
-.rw-home .rw-bar { box-shadow: inset 0 3px 0 #0001; }
 .rw-swatch.rw-midnight::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(1.2px 1.2px at 22% 18%, #fff, transparent), radial-gradient(1px 1px at 76% 12%, #fff, transparent), radial-gradient(1.2px 1.2px at 64% 80%, #fff, transparent), radial-gradient(1px 1px at 18% 84%, #fff, transparent); animation: rw-twinkle 2.2s ease-in-out infinite alternate; }
 .rw-swatch.rw-gold { overflow: hidden; }
 .rw-swatch.rw-gold::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, #fff9 50%, transparent 65%) 0 0 / 300% 100%; animation: rw-sheen 2.6s 1s ease-in-out infinite; }
 @keyframes rw-twinkle { from { opacity: .35; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .rw-head, .rw-fill, .rw-marks li.next .rw-cp, .rw-marks li.next .rw-cp::after, .rw-swatch::after { animation: none !important; } }
-.rw-home-line { margin-top: -6px; color: var(--muted); font-size: .88rem; font-weight: 650; line-height: 1.4; }
-.rw-home-line b { color: var(--text); font-weight: 850; }
 .rw-tile-chest { position: absolute; top: 50px; right: 10px; display: grid; justify-items: center; width: 46px; pointer-events: none; }
 .rw-tile-chest::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 40%; width: 92px; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, #fffbf1f2, #fffbf100); animation: rw-halo 2600ms ease-in-out infinite; }
 .rw-tile-chest svg { position: relative; display: block; width: 100%; height: auto; overflow: visible; animation: rw-hop 2600ms 600ms var(--ease) infinite; transform-origin: 50% 100%; }
@@ -1584,11 +1548,6 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 #result #bulkActions #send {flex:1.3 1 146px}
 #result #bulkActions:not([hidden]) ~ #storyTools {margin-top:16px}
 #result .hook {transform-origin:50% 46%;overflow:hidden}
-.rw-track .rw-bar {height:15px;border-radius:8px;background:var(--trough);box-shadow:inset 0 1px 3px #0003}
-.rw-track .rw-fill {background:linear-gradient(90deg,#30d6b9,#78dafa 45%,#be96ff 78%,#ffba49);animation:none;box-shadow:inset 0 3px 0 #fff4}
-.rw-track .rw-head {background:#fff5c5;rotate:45deg;border:2px solid #19171d;border-radius:5px;box-shadow:inset 3px 3px 0 #fff,inset -4px -4px 0 #ffbe23;animation:none;width:19px;height:19px}
-.rw-track .rw-marks li.next .rw-cp {animation:none}
-.rw-track .rw-marks li.next .rw-cp::after {animation:none;border-color:#ffd42a}
 .rw-gems li {padding:2px;border-radius:25%;background:#ffffff0d}
 .burst .prism {position:absolute;top:0;left:0;width:19px;height:20px;clip-path:polygon(20% 0,80% 0,100% 37%,50% 100%,0 37%);background-image:linear-gradient(115deg,#fff7 33%,transparent 34%),linear-gradient(45deg,transparent 50%,#fff6 51% 64%,transparent 65%)}
 @media(prefers-reduced-motion:no-preference){
@@ -1602,11 +1561,32 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 #result .story-count {background:var(--surface);border-radius:12px;padding:4px 8px;width:fit-content;max-width:100%;margin-inline:auto}
 @media(prefers-reduced-motion:reduce){#result #hook.open .hook-chest svg {transition:none;scale:1}}
 
-.rw-track .rw-marks li:last-child {translate:-64% -33px}
-.rw-track .rw-marks li:last-child .rw-cp {left:14%}
-.rw-track .rw-marks small {padding-inline:4px}
-.rw-track .rw-marks li:last-child small {padding-inline:2px}
 #loadingFill::before {will-change:auto}
+
+.style-goal {display:flex;align-items:center;text-align:left;gap:18px;width:min(100%,350px);box-sizing:border-box;padding:16px 20px;border-radius:20px;background:#ffffff10;color:#fffbf1}
+.style-goal.rw-home {width:100%;margin:2px 0 8px;background:#201e27;color:#fffbf1}
+.style-goal .rw-swatch {flex:none;width:42px;transform:rotate(-7deg);border-radius:7px;box-shadow:0 2px 0 #17171c,4px 3px 0 #ffffff38}
+.style-goal .rw-gold {box-shadow:inset 0 0 0 3px #efb12b,4px 3px 0 #ffffff38}
+.style-goal .rw-swatch:before {content:'Y';position:absolute;inset:30% 0 auto;text-align:center;color:#17171c;font:900 17px/1.3 system-ui}
+.style-goal>div {flex:1;min-width:0}
+.style-goal b,.style-goal span {display:block;line-height:1.23;text-wrap:balance}
+.style-goal b {font-size:1.07rem;font-weight:850;letter-spacing:-.03em}
+.style-goal span {font-size:.86rem;margin-top:4px;opacity:.85;font-weight:600}
+.style-steps {display:flex;gap:4px;margin-top:12px}
+.style-steps i {flex:1;height:7px;background:currentColor;opacity:.21;border-radius:8px;transform-origin:left}
+.style-steps .collected {opacity:1;background:#ffda38}
+
+.gem-progress {background:none;border:0;padding:0}
+.gem-cell.locked {border:1px solid var(--line);background:color-mix(in srgb,var(--gem) 6%,transparent)}
+.gem-cell b {text-wrap:balance;line-height:1.28}
+.gem-grid {grid-template-columns:repeat(auto-fit,minmax(min(138px,100%),1fr));gap:12px}
+.gem-cell {padding:14px 10px;align-items:center}
+.gem-reveal[open]:not(.rw-sheet) {overflow-y:auto;align-content:safe center}
+@media (max-height:620px){.gem-reveal .gem-stage {width:100px}.gem-reveal[open]:not(.rw-sheet){gap:8px}}
+@media (prefers-reduced-motion:no-preference) {
+  .gem-cell,.rw-x,.gem-go,.rw-strip {transition:scale 140ms ease-out,background-color 140ms ease-out}
+  :is(.gem-cell,.rw-x,.gem-go,.rw-strip):active {scale:.965;transition-duration:65ms}
+}
 </style>
 </head>
 <body>
@@ -4457,6 +4437,12 @@ stripView.addEventListener('dragstart', event => event.preventDefault());
 stripView.addEventListener('touchmove', event => { if (drag?.moved && event.cancelable) event.preventDefault(); }, { passive: false });
 window.addEventListener('pointerup', finishDrag);
 window.addEventListener('pointercancel', finishDrag);
+stripView.addEventListener('lostpointercapture', event => {
+  if (event.target === stripView) finishDrag(event);
+});
+window.addEventListener('blur', () => {
+  if (drag) finishDrag({type:'pointercancel', pointerId:drag.id, clientX:0, clientY:0});
+});
 
 function imageFor(card, lazy = false) {
   return Object.assign(new Image(W, H), {
@@ -7071,7 +7057,7 @@ function burstFrom(image) {
 {
   const hook = $('hook');
   hook.addEventListener('pointerdown', event => {
-    if (!hookState || event.button > 0 || event.target.closest('.hook-skip')) return; // a swipe may start on the chest
+    if (hookPress || !event.isPrimary || !hookState || event.button > 0 || event.target.closest('.hook-skip')) return; // a swipe may start on the chest
     hookPress = { id: event.pointerId, x: event.clientX, y: event.clientY };
     hook.classList.add('held');
     hook.setPointerCapture?.(event.pointerId);
@@ -7087,6 +7073,7 @@ function burstFrom(image) {
     hook.classList.remove('held');
     hook.style.translate = '';
     if (event.type !== 'pointerup' || !hookState) return;
+    if (Math.hypot(dx, dy) > 10) hookSwiped = performance.now();
     const [along, across] = isVertical() ? [dy, dx] : [dx, dy];
     if (Math.abs(along) > 36 && Math.abs(along) > Math.abs(across)) {
       hookSwiped = performance.now();
@@ -7100,6 +7087,7 @@ function burstFrom(image) {
   };
   hook.addEventListener('pointerup', release);
   hook.addEventListener('pointercancel', release);
+  hook.addEventListener('lostpointercapture', release);
   hook.addEventListener('click', event => {
     if (performance.now() - hookSwiped < 450) return;
     if (event.target.closest('.hook-skip')) {
@@ -7503,16 +7491,16 @@ const faveIds = new Set();
 // Earned for real milestones only. Never lost, no streaks, nothing to buy. The two invite gems are website only:
 // the app cannot read the count (its page may only talk to itself), so it never shows a gem it could not give.
 const GEMS = [
-  { key: 'first', name: 'First Yap', hint: 'Make your first recap', how: 'You made a recap from your own chat.', color: '#ffd92e', cut: 'round' },
-  { key: 'three', name: 'Hat-trick', hint: 'Recap 3 different chats', how: 'You recapped three different chats.', color: '#ff7eb6', cut: 'heart' },
-  { key: 'big', name: 'Ten Grand', hint: 'Recap a 10,000-message chat', how: 'You recapped a chat with 10,000+ messages.', color: '#74c5ff', cut: 'emerald' },
-  { key: 'crowd', name: 'Full House', hint: 'Recap a chat of 5+ people', how: 'You recapped a chat with five or more people in it.', color: '#ff9b4a', cut: 'hexagon' },
-  { key: 'shared', name: 'Town Crier', hint: 'Share or save a card', how: 'You shared or saved a card from your own chat.', color: '#3fd6c0', cut: 'trillion' },
-  { key: 'allcards', name: 'Completionist', hint: 'View every card in a recap', how: 'You looked at every single card in a recap.', color: '#3ccf6e', cut: 'cushion' },
-  { key: 'quiz', name: 'Mind Reader', hint: 'Get every quiz answer right', how: 'You got every question in the chat quiz right.', color: '#ff5a5f', cut: 'marquise' },
-  { key: 'fave', name: 'Keeper', hint: 'Favourite a card', how: 'You kept your first favourite card.', color: '#dcefff', cut: 'diamond' },
-  { key: 'friend', name: 'Plus One', hint: 'A friend recaps from your link', how: 'A friend made a recap from your invite link.', color: '#4d7cff', cut: 'pear', web: true },
-  { key: 'friends', name: 'Ringleader', hint: '3 friends recap from your link', how: 'Three friends made recaps from your invite link.', color: '#ff7eb6', cut: 'oval', web: true, opal: true },
+  { key: 'first', name: 'First recap', hint: 'Make your first recap', how: 'You made a recap from your own chat.', color: '#ffd92e', cut: 'round' },
+  { key: 'three', name: 'Three chats', hint: 'Recap 3 different chats', how: 'You recapped three different chats.', color: '#ff7eb6', cut: 'heart' },
+  { key: 'big', name: '10,000 messages', hint: 'Recap a 10,000-message chat', how: 'You recapped a chat with 10,000+ messages.', color: '#74c5ff', cut: 'emerald' },
+  { key: 'crowd', name: 'Group of 5+', hint: 'Recap a chat of 5+ people', how: 'You recapped a chat with five or more people in it.', color: '#ff9b4a', cut: 'hexagon' },
+  { key: 'shared', name: 'Share or save', hint: 'Share or save a card from your own recap', how: 'You shared or saved a card from your own chat.', color: '#3fd6c0', cut: 'trillion' },
+  { key: 'allcards', name: 'Full recap', hint: 'View every card in a recap', how: 'You looked at every single card in a recap.', color: '#3ccf6e', cut: 'cushion' },
+  { key: 'quiz', name: 'Perfect quiz', hint: 'Get every quiz answer right', how: 'You got every question in the chat quiz right.', color: '#ff5a5f', cut: 'marquise' },
+  { key: 'fave', name: 'First favourite', hint: 'Favourite a card', how: 'You kept your first favourite card.', color: '#dcefff', cut: 'diamond' },
+  { key: 'friend', name: 'First invite', hint: 'A friend recaps from your link', how: 'A friend made a recap from your invite link.', color: '#4d7cff', cut: 'pear', web: true },
+  { key: 'friends', name: 'Three invites', hint: '3 friends recap from your link', how: 'Three friends made recaps from your invite link.', color: '#ff7eb6', cut: 'oval', web: true, opal: true },
 ].filter(gem => !(IN_APP && gem.web));
 const GEMS_KEY = 'yapstats-gems';
 const gems = (() => {
@@ -7793,13 +7781,15 @@ function showGem(key) {
   const gem = GEMS.find(item => item.key === key);
   if (!gem) return;
   const earned = Boolean(gems.earned[key]), dialog = gemView(), total = gemQueue.length;
+  dialog.dataset.token = '';
+  dialog.getAnimations({subtree:true}).forEach(a => a.cancel());
   dialog.dataset.mode = reveal ? 'reveal' : 'view';
   dialog.classList.toggle('locked', !earned);
   dialog.style.setProperty('--gem', gem.opal ? '#ff7eb6' : gem.color);
-  dialog.querySelector('.gem-kicker').textContent = reveal ? (total ? `New gem · ${total} more after this` : 'New gem') : earned ? 'Gem' : 'Locked gem';
+  dialog.querySelector('.gem-kicker').textContent = reveal ? (total ? `New gem · ${total} more after this` : 'New gem') : earned ? 'Gem' : 'Earn a gem';
   dialog.querySelector('h2').textContent = gem.name;
   const when = earned && new Date(gems.earned[key]).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-  dialog.querySelector('.gem-how').textContent = earned ? (reveal ? gem.how : `${gem.how} Earned ${when}.`) : `How to earn it: ${gem.hint.toLowerCase()}.`;
+  dialog.querySelector('.gem-how').textContent = earned ? (reveal ? gem.how : `${gem.how} Earned ${when}.`) : `${gem.hint}.`;
   dialog.querySelector('.gem-go').textContent = reveal ? (total ? 'Next gem' : 'Continue') : 'Close';
   const stage = dialog.querySelector('.gem-stage');
   const art = gemSvg(gem, earned);
@@ -7809,13 +7799,9 @@ function showGem(key) {
   dialog.querySelector('.gem-go').focus({ preventScroll: true });
   // Why it matters: the bar to the next card look, moving by this gem when it is new.
   const have = gemCount(), from = reveal ? Math.max(0, have - total - 1) : have, at = reveal ? from + 1 : have;
-  const track = lookTrack(at, from), next = LOOKS.find(look => at < look.at), crossed = LOOKS.find(look => look.at && look.at === at && from < at);
-  const why = tag('p', 'gem-why', '');
-  why.innerHTML = crossed ? `That’s ${at} gems. <b>${crossed.name} cards unlocked!</b>`
-    : next ? `<b>${next.at - at} more ${next.at - at === 1 ? 'gem' : 'gems'}</b> and your cards can go <b>${next.name}</b>.` : '<b>Every gem.</b> Gold cards are yours.';
-  if (!earned) why.innerHTML = `Earn it to move the bar. ${next ? `<b>${next.at - have} more</b> for <b>${next.name}</b> cards.` : ''}`;
+  const track = lookTrack(at, from);
   const panel = dialog.querySelector('.gem-progress');
-  panel.replaceChildren(track, why);
+  panel.replaceChildren(track);
   const words = [dialog.querySelector('.gem-kicker'), dialog.querySelector('h2'), dialog.querySelector('.gem-how'), panel, dialog.querySelector('.gem-go')];
   if (reveal) fillTrack(track, from, at, reducedMotion.matches ? 0 : 1250);
   if (!earned) {
@@ -8181,7 +8167,8 @@ function drawLibrary() {
     button.append(art);
     if (withText) {
       const text = document.createElement('span');
-      text.append(tag('b', '', item.gem.name), tag('small', '', item.earned ? `Earned ${new Date(gems.earned[item.gem.key]).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : item.gem.hint));
+      text.append(tag('b', '', item.earned ? item.gem.name : ''));
+      if (item.earned) text.append(tag('small', '', `Earned ${new Date(gems.earned[item.gem.key]).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`));
       button.append(text);
       button.classList.add(item.earned ? 'earned' : 'locked');
     }
@@ -8202,7 +8189,7 @@ function drawLibrary() {
     const perks = tag('ul', 'lib-perks', '');
     for (const [icon, text] of [['M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4', 'Every chat you recap lands here. Reopen it any time.'],
       ['M4 10h16v9H4zM4 10l2-5h12l2 5M10 13h4', 'Each recap ends with a chest of gems to crack open.'],
-      ['M12 3l3 6 6 .8-4.5 4.2 1.1 6L12 17l-5.6 3 1.1-6L3 9.8 9 9z', `Collect gems to unlock Holo, Midnight and Gold cards.`]]) {
+      ['M12 3l3 6 6 .8-4.5 4.2 1.1 6L12 17l-5.6 3 1.1-6L3 9.8 9 9z', `Earn gems to change how your cards look.`]]) {
       const li = document.createElement('li');
       li.innerHTML = `<i>${ICON(`<path d="${icon}"/>`)}</i><span></span>`;
       li.querySelector('span').textContent = text;
@@ -8410,7 +8397,7 @@ var QUESTS_KEY = 'yapstats-quests', LOOK_KEY = 'yapstats-look';
 var rw = { quests: null, demo: {}, look: null, sheet: null, flow: '', key: null, waited: new Set(), timer: 0, beats: 0, checking: false, paid: null, toastTimer: 0 };
 var LOOKS = [
   { key: 'classic', name: 'Classic', at: 0, line: 'The original cards.' },
-  { key: 'holo', name: 'Holo', at: 3, line: 'A foil sheen on every card you share and save.' },
+  { key: 'holo', name: 'Rainbow foil', at: 3, line: 'A foil sheen on every card you share and save.' },
   { key: 'midnight', name: 'Midnight', at: 6, line: 'Dark cards, same bright colours. Easy on the eyes at 3am.' },
   { key: 'gold', name: 'Gold', at: GEMS.length, line: 'A gold frame on every card, and every chest turns gold.' },
 ];
@@ -8427,7 +8414,7 @@ const rwIcon = (name, className = 'rw-icon') => `<svg class="${className}" viewB
 const QUESTS = {
   quiz: { name: 'Play the chat quiz', how: 'Think you know who runs the chat? Prove it.', toast: 'quiz played', color: '#ffd92e', gem: 'quiz', prize: 'Ace it for' },
   cards: { name: 'See every card', how: 'No skipping. Every receipt, start to finish.', toast: 'every card seen', color: '#74c5ff', gem: 'allcards', prize: 'Wins' },
-  share: { name: 'Share or save a card', how: 'Drop one in the chat. Let them see it.', toast: 'card shared', color: '#ff7eb6', gem: 'shared', prize: 'Wins' },
+  share: { name: 'Share or save a card from your own recap', how: 'Drop one in the chat. Let them see it.', toast: 'card shared', color: '#ff7eb6', gem: 'shared', prize: 'Wins' },
   fave: { name: 'Favourite a card', how: 'Heart the one you’d frame.', toast: 'card favourited', color: '#ff9b4a', gem: 'fave', prize: 'Wins' },
 };
 // Go: take the reader to where the quest is done, from the quest list.
@@ -8522,6 +8509,7 @@ toastBox.hidden = true;
 $('viewer').append(toastBox);
 function questToast(message) {
   clearTimeout(rw.toastTimer);
+  toastBox.getAnimations().forEach(a => a.cancel());
   toastBox.innerHTML = `${rwIcon('tick')}<span></span>`;
   toastBox.querySelector('span').textContent = message;
   toastBox.hidden = false;
@@ -8586,6 +8574,7 @@ function sheetView() {
   });
   sheet.addEventListener('cancel', event => { event.preventDefault(); closeRewards(); });
   sheet.addEventListener('close', () => {
+    sheet.inert = false;
     if (rw.flow === 'gems') return; // handing over to the gem reveal; it comes back here
     const paid = rw.flow === 'paid';
     rw.flow = '';
@@ -8601,9 +8590,10 @@ function sheetView() {
 }
 function closeRewards() {
   const sheet = rw.sheet;
-  if (!sheet?.open) return;
+  if (!sheet?.open || sheet.inert) return;
+  sheet.inert = true;
   if (reducedMotion.matches) return sheet.close();
-  sheet.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: 'ease-in', fill: 'forwards' }).onfinish = () => sheet.close();
+  sheet.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 135, easing: 'ease-out', fill: 'forwards' }).onfinish = () => sheet.close();
 }
 // The gem reveal closed: if it came out of the chest, come back to show the bar filling.
 document.addEventListener('close', event => {
@@ -8617,6 +8607,7 @@ document.addEventListener('close', event => {
 function openSheet(mode, extra) {
   const sheet = sheetView();
   if (document.querySelector('dialog[open]') && !sheet.open) return false;
+  if (sheet.inert) return false;
   if (sheet.open) sheet.getAnimations().forEach(animation => animation.cancel());
   rw.flow = mode;
   if (!sheet.open) sheet.showModal();
@@ -8655,7 +8646,7 @@ function fillFinish(body) {
     li.querySelector('small').textContent = record[key] ? 'Done' : quest.how;
     if (gem && !gems.earned[gem.key] && !record[key]) { // the prize: the gem this deed can win
       const prize = tag('span', 'rw-prize', '');
-      prize.append(gemSvg(gem, true), tag('span', '', `${quest.prize} ${gem.name}`));
+      prize.append(gemSvg(gem, true), tag('span', '', key === 'quiz' ? '1 gem for a perfect score' : '1 gem'));
       li.querySelector('.rw-qt').append(prize);
     }
     if (!record[key]) {
@@ -8687,7 +8678,7 @@ function fillFinish(body) {
     const again = tag('button', 'gem-go', 'See my gems');
     again.type = 'button';
     again.addEventListener('click', () => { feel('tap'); fillSheet('progress'); });
-    parts.push(tag('p', 'rw-line', 'Chest opened. Gems still to earn wait in the cabinet on the home screen.'), again);
+    parts.push(tag('p', 'rw-line', 'Chest opened. See your remaining challenges under Gems on the home screen.'), again);
   } else {
     const stage = tag('div', 'rw-stage', '');
     const chest = tag('button', 'hook-go hook-chest rw-chest', '');
@@ -8756,7 +8747,7 @@ function tapChest(mode) {
   }
   if (n < 3) return;
   setTimeout(() => {
-    if (!sheet.open) return;
+    if (!sheet.open || sheet.inert || !chest.isConnected) return;
     sfx.play('burst');
     feel('success');
     chestBurst(chest, mode === 'paid');
@@ -8806,7 +8797,7 @@ function finishOpen() {
   rw.found = gemQueue.length;
   drawLibrary();
   setTimeout(() => {
-    if (!rw.sheet.open) return;
+    if (!rw.sheet.open || rw.sheet.inert || !rw.sheet.classList.contains('opened')) return;
     if (gemQueue.length) { // out of the chest: the gem reveal, one gem at a time, then back here
       rw.flow = 'gems';
       rw.sheet.close();
@@ -8838,10 +8829,7 @@ function fillProgress(body) {
     row.append(li);
   }
   const track = lookTrack(have, from);
-  const next = nextLook(), line = tag('p', 'rw-line', '');
-  if (next) line.innerHTML = `<b>${next.at - have} more ${next.at - have === 1 ? 'gem' : 'gems'}</b> to unlock <b>${next.name}</b> cards.`;
-  else line.innerHTML = '<b>Every gem.</b> Gold cards and gold chests are yours.';
-  const parts = [kicker, title, line, track, row];
+  const parts = [kicker, title, track, row];
   const closest = CLOSEST.map(key => GEMS.find(gem => gem.key === key)).find(gem => gem && !gems.earned[gem.key]);
   if (closest) {
     const hint = tag('div', 'rw-closest', '');
@@ -8849,7 +8837,7 @@ function fillProgress(body) {
     art.append(gemSvg(closest, false));
     const words = tag('span', '', '');
     const progress = closest.key === 'three' ? ` (${Math.min(2, gems.chats.length)} of 3 so far)` : '';
-    words.append(tag('small', '', 'Closest gem'), tag('b', '', closest.name), tag('span', '', `${closest.hint}${progress}.`));
+    words.append(tag('small', '', 'Earn your next gem'), tag('b', '', `${closest.hint}${progress}`));
     hint.append(art, words);
     hint.setAttribute('aria-label', `Closest gem: ${closest.name}. ${closest.hint}${progress}.`);
     parts.push(hint);
@@ -8868,66 +8856,34 @@ function fillProgress(body) {
     { duration: 700, delay: 380 + i * 160, easing: SPRING, fill: 'backwards' }));
   fillTrack(track, from, have, 700 + found * 160);
 }
-// The bar: gems so far, with each look as a little card standing on it where it unlocks. The next one to win bounces
-// and says how many gems it still needs. Used on the chest screen, in the gem reveal and in the home cabinet.
+// Show one reachable goal. The preview uses the same finish as the style picker.
+function styleGoal(n, from = n) {
+  const unlocked = LOOKS.find(style => style.at === n && from < n);
+  const next = LOOKS.find(style => style.at > n);
+  const style = unlocked || next || LOOKS[LOOKS.length - 1];
+  const left = style.at - n;
+  return {style, left, label: left ? style.name + ' cards' : style.name + ' unlocked',
+    hint: left ? `${left} more ${left === 1 ? 'gem' : 'gems'} to unlock` : 'Choose a card style in Settings'};
+}
 function lookTrack(have, from = have) {
-  const total = GEMS.length, track = tag('div', 'rw-track', '');
-  track.setAttribute('aria-hidden', 'true');
-  const bar = tag('div', 'rw-bar', '');
-  bar.append(tag('span', 'rw-fill', ''));
-  const head = tag('span', 'rw-head', ''); // the glowing tip of the fill
-  const marks = tag('ol', 'rw-marks', '');
-  for (const look of LOOKS.slice(1)) {
-    const mark = tag('li', '', '');
-    mark.dataset.at = look.at;
-    mark.style.setProperty('--at', look.at / total);
-    mark.innerHTML = `<span class="rw-cp"><i class="rw-swatch rw-${look.key}"></i>${rwIcon('lock', 'rw-cp-lock')}${rwIcon('tick', 'rw-cp-tick')}</span><b>${look.name}</b><small></small>`;
-    marks.append(mark);
-  }
-  track.append(bar, head, marks);
-  markTrack(track, from);
+  const {style, label, hint} = styleGoal(have, from);
+  const track = tag('div', 'style-goal', '');
+  const preview = tag('i', 'rw-swatch rw-' + style.key, '');
+  preview.setAttribute('aria-hidden', 'true');
+  const text = tag('div', '', '');
+  const bar = tag('div', 'style-steps', '');
+  bar.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < style.at; i++) bar.append(tag('i', i < have ? 'collected' : '', ''));
+  text.append(tag('b', '', label), tag('span', '', hint), bar);
+  track.append(preview, text);
   return track;
 }
-// The bar at n gems: how full, the count at its tip, which looks are open, and which one is next with what it still needs.
-function markTrack(track, n) {
-  track.style.setProperty('--n', n / GEMS.length);
-  let next = true;
-  for (const mark of track.querySelectorAll('.rw-marks li')) {
-    const at = Number(mark.dataset.at), on = n >= at, isNext = !on && next;
-    if (!on) next = false;
-    mark.classList.toggle('on', on);
-    mark.classList.toggle('next', isNext);
-    mark.querySelector('small').textContent = on ? 'Unlocked' : isNext ? `${at - n} to go` : `${at} gems`;
-  }
-}
-function fillTrack(track, from, to, delay = 0, done = () => {}) {
-  if (from === to || reducedMotion.matches) {
-    markTrack(track, to);
-    return void done();
-  }
-  setTimeout(() => {
-    if (!track.isConnected) return;
-    const steps = to - from, each = 520 / Math.sqrt(steps), total = GEMS.length;
-    for (let g = from + 1; g <= to; g++) setTimeout(() => {
-      if (!track.isConnected) return;
-      const was = g - 1;
-      for (const [el, prop] of [[track.querySelector('.rw-fill'), 'width'], [track.querySelector('.rw-head'), 'left']])
-        el.animate([{ [prop]: `${was / total * 100}%` }, { [prop]: `${g / total * 100}%` }], { duration: each * .9, easing: 'cubic-bezier(.3,.7,.2,1)' });
-      markTrack(track, g);
-      track.querySelector('.rw-head').animate([{ scale: 1 }, { scale: 1.45, offset: .4 }, { scale: 1 }], { duration: 420, easing: SPRING });
-      sfx.play('tick', g * 3);
-      feel('combo', Math.min(5, g - from));
-      const mark = track.querySelector(`.rw-marks li[data-at="${g}"]`);
-      if (!mark) return;
-      sfx.play('badge');
-      feel('success');
-      mark.querySelector('.rw-cp').animate([{ transform: 'scale(.6) rotate(-14deg)' }, { transform: 'scale(1.5) rotate(6deg)', offset: .45 }, { transform: 'none' }], { duration: 700, easing: SPRING });
-      const ring = tag('i', 'rw-cp-ring', '');
-      mark.querySelector('.rw-cp').append(ring);
-      ring.animate([{ opacity: .9, transform: 'scale(.5)' }, { opacity: 0, transform: 'scale(2.4)' }], { duration: 700, easing: 'cubic-bezier(.2,.75,.25,1)' }).onfinish = () => ring.remove();
-    }, (g - from - 1) * each);
-    setTimeout(done, steps * each + 200);
-  }, delay);
+function fillTrack(track, from, to, delay = 0) {
+  if (reducedMotion.matches) return;
+  const steps = track.querySelectorAll('.collected');
+  for (let i = from; i < to; i++) steps[i]?.animate(
+    [{transform:'scaleX(0)'},{transform:'scaleX(1)'}],
+    {duration:240, delay:Math.min(delay,360)+(i-from)*65, easing:'ease-out', fill:'backwards'});
 }
 
 /* ---------- card looks: the celebration and the chooser ---------- */
@@ -9330,9 +9286,6 @@ function rewardsCabinet(meter) {
   const track = lookTrack(have);
   track.classList.add('rw-home');
   meter.replaceWith(track);
-  const line = tag('p', 'rw-home-line', '');
-  line.innerHTML = next ? `<b>${next.at - have} more ${next.at - have === 1 ? 'gem' : 'gems'}</b> to unlock <b>${next.name}</b> cards.` : 'Every gem: <b>Gold cards</b> are yours. Pick a look in Settings.';
-  track.after(line);
 }
 function rewardsTile(chat, open) {
   if (rwStore()[chat.sig]?.chest) return;
