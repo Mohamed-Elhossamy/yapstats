@@ -872,6 +872,10 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
   .touch { opacity: 1; scale: 1; }
   .t::before { opacity: .85; }
 }
+/* The main button breathes: a soft yellow ring pulses out of it, in the app and on the website. Its edge follows the button colour. */
+.is-app #landing #pick { --edge: var(--ys-yellow-deep); }
+#landing #pick { --edge: color-mix(in srgb, var(--action) 60%, #000); animation: cta-glow 1900ms 900ms ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { #landing #pick { animation: none; box-shadow: 0 4px 0 var(--edge), 0 0 22px #ffd92e55; } }
 /* ===== end HOME & GUIDED EXPORT ===== */
 /* ===== QUIZ (worker: quiz) ===== */
 /* The chat quiz: a full-screen lesson on cream, always light. Chunky tiles sink into their edge; a bottom sheet gives the verdict. */
