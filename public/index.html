@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="google-site-verification" content="FoYI_OkL-LZCcm1XIKG5K9ccwXiT-C5OTZuSLFCnlmQ">
 <meta name="apple-itunes-app" content="app-id=6839611903">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2ZxRiVYph/Ztbb6P4DlUjExS28Wh+3YvIbxnN5K7QIY='; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SS95gWztg8AzcfDwE0YD/4zLxVzmg5PrxgWxvsf+x18='; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Free WhatsApp chat analyser for groups: see who sends the most messages, busiest hour and top emojis as cards to share. Your chat stays on your device.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='y' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffe45c'/%3E%3Cstop offset='1' stop-color='%23ffc62a'/%3E%3C/linearGradient%3E%3Cg id='b'%3E%3Crect x='22.5' y='23.5' width='58' height='40' rx='10'/%3E%3Cpath d='M28.5 59.5V79.5L46.5 61.5z'/%3E%3C/g%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23y)'/%3E%3Cuse href='%23b' x='4' y='4' fill='%23c4961e'/%3E%3Cuse href='%23b' fill='%2317171c'/%3E%3Cg fill='%23ffd633'%3E%3Crect x='33.9' y='36.5' width='7.2' height='16' rx='3.6'/%3E%3Crect x='47.9' y='30.5' width='7.2' height='22' rx='3.6'/%3E%3Crect x='61.9' y='38.5' width='7.2' height='14' rx='3.6'/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
@@ -784,6 +784,53 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 }
 /* ===== end QUIZ ===== */
 /* ===== DECK & REVEALS (worker: deck) ===== */
+/* Each card lands with a small spring (it swells, dips a hair, settles) instead of a plain swell. */
+.slide:not([aria-hidden]) .card { animation: deck-land 620ms linear, pack-spin 6s linear infinite; }
+.slide.hooked .card { animation-duration: 0s, 6s; } /* under its card back the card holds still, so nothing ever shows round the edges; same names, so it never replays later */
+@keyframes deck-land { 0%, 26%, 56%, 80% { animation-timing-function: cubic-bezier(.37,0,.63,1); } 26% { scale: 1.032; } 56% { scale: .995; } 80% { scale: 1.003; } }
+.cards.flipping .slide[aria-hidden] { visibility: hidden; } /* while a card is edge-on, the pile under it stays out of sight */
+/* Swipe up (like TikTok): the slides are stacked in one cell and moved by the script, nothing scrolls. */
+.cards.vertical { display: grid; overflow: visible; scroll-snap-type: none; touch-action: none; }
+.cards.vertical > .slide { grid-area: 1 / 1; }
+.viewer:has(> .cards.vertical) .story-nav .arrow .icon { rotate: 90deg; }
+/* The card back: the hook screen, laid exactly over its card. */
+.hook { --charge: 0; container-type: inline-size; inset: auto; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 0; border: 2px solid transparent; /* no cqi on the container itself: there they would mean the window */ color: #17171c;
+  background: var(--back) center / cover no-repeat padding-box, conic-gradient(from var(--spin), #ffd92e, #ff7eb6, #ffd92e, #ff7eb6, #ffd92e) border-box;
+  box-shadow: 0 0 0 calc(var(--charge) * 3px) #ffd92e, 0 0 0 calc(var(--charge) * 6px) #ff7eb6, 0 0 calc(14px + var(--charge) * 16px) calc(var(--charge) * 3px) #ffab6080;
+  animation: pack-spin 6s linear infinite; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+  scale: calc(1 + var(--charge) * .012); transition: scale 300ms var(--ys-pop), box-shadow 300ms var(--ys-pop), translate 340ms var(--ys-pop); }
+.hook.held { transition-property: scale, box-shadow; } /* it leans with the finger, then springs back */
+.hook-logo { flex: none; margin-top: 10cqi; width: max(40px, 15cqi); height: auto; filter: drop-shadow(0 3px 0 #17171c33); }
+.hook p { max-width: min(11ch, 84cqi); padding: 6cqi 7cqi; border-width: 3px; box-shadow: 2.4cqi 2.4cqi 0 #17171c; font-size: clamp(1.35rem, 11.4cqi, 2.9rem); }
+.hook-foot { display: grid; justify-items: center; gap: 3.2cqi; min-height: 44px; margin-bottom: 9cqi; align-content: end; }
+.hook-how { white-space: nowrap; padding: 1.6cqi 4cqi; border-radius: 999px; background: #17171c; color: #ffd92e; font-size: clamp(.82rem, 4.6cqi, 1.1rem); font-weight: 850; letter-spacing: -.02em; }
+.hook-pips { display: flex; gap: 3cqi; }
+.hook-pips i { width: max(16px, 5.4cqi); aspect-ratio: 1; border: 3px solid #17171c; border-radius: 50%; background: #fffbf1; transition: background-color 120ms, scale 320ms var(--ys-pop); }
+.hook-pips i.on { background: #ff7eb6; scale: 1.3; }
+.hook-pips i.on:nth-child(2) { background: #74c5ff; }
+.hook-pips i.on:nth-child(3) { background: #ff9b4a; }
+.hook-go { display: grid; place-items: center; width: max(64px, 21cqi); aspect-ratio: 1; padding: 0; border: 3px solid #17171c; border-radius: 50%; background: #fffbf1; color: #17171c; box-shadow: 0 6px 0 #17171c; cursor: pointer; transition: translate 90ms var(--ease), box-shadow 90ms var(--ease); }
+.hook-go:active { translate: 0 5px; box-shadow: 0 1px 0 #17171c; }
+.hook-go:focus-visible { outline: 3px solid #17171c; outline-offset: 5px; }
+.hook-go svg { width: 52%; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.hook.charging:not(:has(.hook-pips .on)) .hook-go svg { animation: hook-nudge 1100ms var(--ease) infinite; } /* until the first swipe, the arrow shows which way */
+@keyframes hook-nudge { 0%, 55%, 100% { translate: 0 0; } 25% { translate: 0 -18%; } }
+.hook-skip { position: absolute; top: 5.6cqi; right: 5.6cqi; min-width: 44px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: #17171c; font: inherit; font-size: .88rem; font-weight: 800; cursor: pointer; }
+.hook-skip:hover { background: #17171c14; }
+.hook-skip:focus-visible { outline: 3px solid #17171c; outline-offset: -3px; }
+/* The burst: the logo's bars, dots and little bubbles in the brand colours, and one ring. */
+.burst { position: absolute; z-index: 10; width: 0; height: 0; pointer-events: none; }
+.burst i { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 3px; }
+.burst i.bar { left: -5px; top: -15px; width: 10px; height: 30px; border-radius: 5px; }
+.burst i.dot { border-radius: 50%; }
+.burst i.bubble { left: -13px; top: -10px; width: 26px; height: 19px; border: 3px solid #17171c; border-radius: 8px 8px 8px 2px; }
+.burst b { position: absolute; left: -35px; top: -35px; width: 70px; height: 70px; border: 5px solid #ffd92e; border-radius: 50%; }
+/* Settings switches: Sounds, Haptics and Swipe up read as on/off. */
+.settings-panel .sound-setting { justify-content: flex-start; text-align: left; }
+.settings-panel .sound-setting::after { content: ""; flex: none; margin-inline-start: auto; width: 42px; height: 26px; border-radius: 999px; background: var(--line) radial-gradient(circle at 13px 50%, #fff 9px, transparent 9.5px); transition: background-color 200ms var(--ease); }
+.settings-panel .sound-setting[aria-pressed="true"]::after { background: #2fa957 radial-gradient(circle at 29px 50%, #fff 9px, transparent 9.5px); }
+.deck-setting .icon { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@media (prefers-reduced-motion: reduce) { .hook-go svg { animation: none !important; } }
 /* ===== end DECK & REVEALS ===== */
 /* ===== CARD ART (worker: cards) ===== */
 /* ===== end CARD ART ===== */
@@ -960,6 +1007,8 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
             <div class="name-list" id="nameList"></div>
           </details>
           <button class="btn ghost sound-toggle sound-setting" type="button" aria-pressed="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="sound-on" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="sound-off" d="m16 9.5 5 5m0-5-5 5"/></svg><span>Sounds</span></button>
+          <button class="btn ghost sound-setting deck-setting" id="hapticsToggle" type="button" aria-pressed="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3.5" width="8" height="17" rx="2.2"/><path d="M4.5 8.5v7M19.5 8.5v7M2 10.5v3M22 10.5v3"/></svg><span>Haptics on</span></button>
+          <button class="btn ghost sound-setting deck-setting" id="swipeToggle" type="button" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="9" width="11" height="12" rx="2.4"/><path d="M12 6.5V2.5m-3 3 3-3 3 3"/></svg><span>Swipe up (like TikTok)</span></button>
           <button class="btn ghost" id="again" type="button">Use another chat</button>
         </div>
       </details>
@@ -967,7 +1016,7 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
     <div class="viewer" id="viewer">
       <div class="progress" id="progress" aria-hidden="true"></div>
       <div class="cards" id="cards" role="region" aria-label="Recap cards. Tap either side, swipe, or use the arrow keys." tabindex="0"></div>
-      <div class="hook" id="hook" role="status" hidden><p></p></div>
+      <div class="hook" id="hook" role="status" hidden><svg class="hook-logo" viewBox="0 0 107 107" aria-hidden="true"><rect x="7" y="7" width="100" height="100" rx="24" fill="#17171c"/><rect width="100" height="100" rx="24" fill="#ffd92e"/><g fill="#c4961e" transform="translate(4 4)"><rect x="22.5" y="23.5" width="58" height="40" rx="10"/><path d="M28.5 59.5V79.5L46.5 61.5z"/></g><g fill="#17171c"><rect x="22.5" y="23.5" width="58" height="40" rx="10"/><path d="M28.5 59.5V79.5L46.5 61.5z"/></g><g fill="#ffd633"><rect x="33.9" y="36.5" width="7.2" height="16" rx="3.6"/><rect x="47.9" y="30.5" width="7.2" height="22" rx="3.6"/><rect x="61.9" y="38.5" width="7.2" height="14" rx="3.6"/></g></svg><p></p></div>
       <nav class="story-nav" aria-label="Recap navigation">
         <button class="btn ghost arrow" id="prev" type="button" aria-label="Previous card"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
         <p class="story-count" id="storyCount" role="status"></p>
@@ -3098,8 +3147,9 @@ function activate(index) {
   state.index = index;
   const last = stripView.children.length - 1;
   $('result').style.setProperty('--p', (index / Math.max(1, last)).toFixed(3)); // drives the glow behind the cards
-  if (IN_APP && previous) toApp({ type: index === last ? 'success' : 'tick' });
+  if (previous) feel(index === last ? 'success' : 'soft'); // every card lands with a soft tap; the finale with a success
   if (previous) sfx.play(index === last ? 'finale' : 'swipe');
+  if (previous && hookedCards.has(state.cards[from]?.title)) unveil(from); // a card back skipped without its reveal turns over out of sight
   const slide = stripView.children[index];
   slide.removeAttribute('aria-hidden');
   slide.inert = false;
@@ -3148,24 +3198,29 @@ function activate(index) {
     segment.classList.toggle('current', i === index);
   });
   for (const i of [index - 1, index, index + 1]) warmCard(i);
+  globalThis.yapstatsCardShown?.(index);
 }
 
 // The strip scrolls sideways. Each card is placed by its distance from the centre, so the one leaving tips away
-// like a dealt card and the next one waits underneath with its edge showing.
-function layoutDeck(left = stripView.scrollLeft) {
-  const width = stripView.clientWidth;
+// like a dealt card and the next one waits underneath with its edge showing. With "Swipe up" on (deckPlace, in the
+// DECK & REVEALS section) the slides are stacked and the same position moves them up and down instead.
+function layoutDeck(left = deckScroll()) {
+  const width = deckSize();
   if (!width) return;
   const position = left / width;
-  const cardWidth = stripView.firstElementChild?.firstElementChild.offsetWidth || width;
+  const vertical = isVertical();
+  const first = stripView.firstElementChild?.firstElementChild;
+  const cardWidth = (vertical ? first?.offsetHeight : first?.offsetWidth) || width;
   const travel = Math.max(0, width - 16 - .03 * cardWidth);
   const count = stripView.children.length;
   Array.from(stripView.children).forEach((slide, i) => {
     const item = slide.firstElementChild;
     const d = clamp(i - position, -1, 2);
     let transform = '', opacity = '', origin = '';
-    if (d && !reducedMotion.matches && !slide.classList.contains('slide--offer')) {
+    if (vertical) [transform, opacity, origin] = deckPlace(d, width, cardWidth, slide.classList.contains('slide--offer'));
+    else if (d && !reducedMotion.matches && !slide.classList.contains('slide--offer')) {
       if (d < 0) {
-        transform = `rotate(${(5 * d).toFixed(2)}deg)`;
+        transform = `rotate(${(6 * d).toFixed(2)}deg) scale(${(1 + .05 * d).toFixed(4)})`; // dealt away: tips and drops back a little
         origin = '50% 100%';
       } else {
         const near = Math.min(d, 1);
@@ -3173,7 +3228,7 @@ function layoutDeck(left = stripView.scrollLeft) {
         opacity = (d > 1 ? .7 * (2 - d) : 1 - .3 * d).toFixed(3);
       }
     }
-    const key = transform + opacity + width;
+    const key = transform + opacity + width + vertical;
     if (item.deckKey === key) return;
     item.deckKey = key;
     slide.style.zIndex = d > 0 ? count - i : count + 1; // the card in hand on top, the rest stacked in order beneath
@@ -3183,13 +3238,13 @@ function layoutDeck(left = stripView.scrollLeft) {
 
 // One small pull on the first card shows that the deck moves. Any touch or key cancels it.
 function nudge() {
-  const width = stripView.clientWidth;
+  const width = stripView.clientWidth; // the same pull, in pixels, sideways or up
   if (reducedMotion.matches || state.index !== 0 || drag || settle || lastSlide() < 1 || !width || $('viewer').hidden || $('prediction').open) return;
   stripView.classList.add('settling');
   const started = performance.now();
   function step(now) {
     const t = clamp((now - started) / (IN_APP ? 900 : 760), 0, 1);
-    stripView.scrollLeft = (IN_APP ? .26 : .17) * width * Math.sin(Math.PI * t) ** 2;
+    setDeckScroll((IN_APP ? .26 : .17) * width * Math.sin(Math.PI * t) ** 2);
     layoutDeck();
     if (t < 1) settle.frame = requestAnimationFrame(step);
     else {
@@ -3223,17 +3278,17 @@ function go(index, smooth = true, velocity = 0) {
 }
 
 function settleTo(index, smooth = true, velocity = 0) {
-  const width = stripView.clientWidth;
+  const width = deckSize();
   if (!width || !state.cards.length) return;
   endGalleryFlight();
   index = clamp(index, 0, lastSlide());
   warmCard(index);
-  const start = stripView.scrollLeft;
+  const start = deckScroll();
   const target = index * width;
   const distance = target - start;
   if (!smooth || reducedMotion.matches || Math.abs(distance) < 1) {
     cancelSettle();
-    stripView.scrollTo({ left: target, behavior: 'instant' });
+    setDeckScroll(target);
     layoutDeck();
     activate(index);
     return;
@@ -3247,7 +3302,7 @@ function settleTo(index, smooth = true, velocity = 0) {
   function step(now) {
     const t = clamp((now - started) / duration, 0, 1);
     const eased = t * t * (3 - 2 * t) + slope * t * (1 - t) ** 2;
-    stripView.scrollLeft = start + distance * eased;
+    setDeckScroll(start + distance * eased);
     layoutDeck();
     if (t < 1) {
       settle.frame = requestAnimationFrame(step);
@@ -3261,6 +3316,7 @@ function settleTo(index, smooth = true, velocity = 0) {
 }
 
 stripView.addEventListener('scroll', () => {
+  if (isVertical()) return; // stacked: nothing scrolls, the position lives in deckScroll
   layoutDeck();
   if (!stripView.clientWidth || drag || settle) return;
   if (ON_MAC) { // nothing but a click moves the deck on a Mac: anything else that scrolls it is put back
@@ -3278,13 +3334,14 @@ stripView.addEventListener('scroll', () => {
 // swipe starts after a pause, a change of direction, or a clear new push.
 const wheelSwipe = { sum: 0, at: 0, last: 0, level: 0, peak: 0, low: 0, fell: false, turned: 0 };
 stripView.addEventListener('wheel', event => {
-  if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return; // up and down still scrolls the page
+  const [along, across] = isVertical() ? [event.deltaY, event.deltaX] : [event.deltaX, event.deltaY];
+  if (Math.abs(along) <= Math.abs(across)) return; // the other way still scrolls the page
   event.preventDefault();
   if (ON_MAC) return;
   const swipe = wheelSwipe;
   const now = event.timeStamp; // when the fingers moved: a busy page handles events late, and that must not read as a pause
-  const size = Math.abs(event.deltaX) * (event.deltaMode === 1 ? 16 : 1);
-  const direction = Math.sign(event.deltaX);
+  const size = Math.abs(along) * (event.deltaMode === 1 ? 16 : 1);
+  const direction = Math.sign(along);
   const gap = now - swipe.at;
   if (gap > 140) {
     // A short gap inside a tail that was still strong and falling is the same swipe carrying on, not a new one.
@@ -3332,30 +3389,36 @@ function moveBy(delta) {
 $('prev').addEventListener('click', () => moveBy(-1));
 $('next').addEventListener('click', () => moveBy(1));
 $('viewer').addEventListener('keydown', event => {
-  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+  if (hookKey(event)) return; // the card back takes Space and ↑ to charge
+  const step = keyStep(event.key);
+  if (!step && event.key !== 'Home' && event.key !== 'End') return;
   clearTimeout(nudgeTimer);
   event.preventDefault();
-  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') moveBy(event.key === 'ArrowLeft' ? -1 : 1);
+  if (step) moveBy(step);
   else go(event.key === 'Home' ? 0 : lastSlide());
 });
 // In the app on a Mac or an iPad with a keyboard, the arrow keys move the story without first clicking into the cards.
 if (IN_APP) document.addEventListener('keydown', event => {
   if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
-  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+  if (!/^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(event.target?.tagName) && !$('viewer').contains(event.target) && hookKey(event)) return;
+  const step = keyStep(event.key);
+  if (!step) return;
   if (/^(INPUT|TEXTAREA|SELECT)$/.test(event.target?.tagName) || $('viewer').contains(event.target)) return;
   if ($('result').hidden || !$('viewer').offsetParent) return;
   clearTimeout(nudgeTimer);
   event.preventDefault();
-  moveBy(event.key === 'ArrowLeft' ? -1 : 1);
+  moveBy(step);
 });
 let stripWidth = 0;
 new ResizeObserver(() => {
-  const width = stripView.clientWidth;
+  const width = deckSize();
+  placeHook(); // the card back stays exactly over its card
   if (!width || width === stripWidth) return;
   stripWidth = width;
   if (state.index < 0 || drag) return;
   settleTo(settle?.index ?? state.index, false);
   continueNavigation();
+  placeHook();
 }).observe(stripView);
 
 // Horizontal drags follow the pointer. Vertical touch gestures still scroll the page.
@@ -3365,8 +3428,9 @@ stripView.addEventListener('pointerdown', event => {
   if (settle?.nudge) cancelSettle();
   endGalleryFlight();
   const now = performance.now();
-  drag = { id: event.pointerId, start: event.clientX, startY: event.clientY, startedAt: now,
-    lastX: event.clientX, lastAt: now, velocity: 0, target: event.target, moved: false };
+  const [along, across] = deckAxis(event);
+  drag = { id: event.pointerId, start: along, startY: across, startedAt: now,
+    lastX: along, lastAt: now, velocity: 0, target: event.target, moved: false };
 });
 stripView.addEventListener('pointermove', event => {
   if (!drag || event.pointerId !== drag.id || ON_MAC) return;
@@ -3374,38 +3438,41 @@ stripView.addEventListener('pointermove', event => {
     finishDrag(event);
     return;
   }
-  const delta = event.clientX - drag.start;
+  const [along, across] = deckAxis(event);
+  const delta = along - drag.start;
   if (!drag.moved) {
-    if (Math.abs(delta) < 7 || Math.abs(delta) < Math.abs(event.clientY - drag.startY)) return;
+    if (Math.abs(delta) < 7 || Math.abs(delta) < Math.abs(across - drag.startY)) return;
     drag.moved = true;
-    drag.scroll = stripView.scrollLeft;
-    drag.index = clamp(Math.round(drag.scroll / stripView.clientWidth), 0, lastSlide());
+    hideHook(); // a drag beside the card back takes the deck: the back lifts away
+    drag.scroll = deckScroll();
+    drag.index = clamp(Math.round(drag.scroll / deckSize()), 0, lastSlide());
     requestedIndex = null;
     stripView.classList.add('dragging');
     cancelSettle();
     stripView.setPointerCapture(event.pointerId);
   }
-  const width = stripView.clientWidth;
+  const width = deckSize();
   const now = performance.now();
   const interval = now - drag.lastAt;
   if (interval >= 6) {
-    const sample = clamp((event.clientX - drag.lastX) / interval, -2.5, 2.5);
+    const sample = clamp((along - drag.lastX) / interval, -2.5, 2.5);
     drag.velocity = interval > 90 ? sample : drag.velocity * .32 + sample * .68;
     drag.lastAt = now;
-    drag.lastX = event.clientX;
+    drag.lastX = along;
   }
   const position = drag.scroll - clamp(delta, -width, width); // the card stays under the finger
   // One card at a time: the strip never leaves the neighbours of the card in hand, even when a second swipe
   // starts while the last turn is still finishing.
   const bounded = clamp(position, Math.max(0, state.index - 1) * width, Math.min(lastSlide(), state.index + 1) * width);
-  stripView.scrollLeft = bounded;
+  setDeckScroll(bounded);
   layoutDeck();
   const overshoot = bounded - position;
   if (overshoot && !reducedMotion.matches) {
     const image = stripView.children[Math.round(bounded / width)]?.querySelector('img');
     if (edgeCard && edgeCard !== image) edgeCard.style.translate = '';
     edgeCard = image;
-    if (image) image.style.translate = `${22 * overshoot / (Math.abs(overshoot) + 105)}px`;
+    const pull = (22 * overshoot / (Math.abs(overshoot) + 105)).toFixed(1);
+    if (image) image.style.translate = isVertical() ? `0 ${pull}px` : `${pull}px`;
   } else if (edgeCard) {
     edgeCard.style.translate = '';
     edgeCard = null;
@@ -3413,7 +3480,8 @@ stripView.addEventListener('pointermove', event => {
 });
 function finishDrag(event) {
   if (!drag || event.pointerId !== drag.id) return;
-  const delta = event.clientX - drag.start;
+  const [along, across] = deckAxis(event);
+  const delta = along - drag.start;
   const threshold = clamp(stripView.clientWidth * .11, 32, 48);
   const velocity = performance.now() - drag.lastAt < 95 ? drag.velocity : 0;
   const flick = Math.abs(delta) >= 19 && Math.sign(velocity) === Math.sign(delta) && Math.abs(velocity) >= .4;
@@ -3425,11 +3493,12 @@ function finishDrag(event) {
     go(index, true, event.type === 'pointerup' ? -velocity : 0);
   } else if (!settle && event.type === 'pointerup' && event.target === target &&
     (target === stripView.children[state.index] || target === stripView.children[state.index]?.firstElementChild) &&
-    Math.hypot(delta, event.clientY - startY) < 8 && performance.now() - startedAt < 450) {
+    Math.hypot(delta, across - startY) < 8 && performance.now() - startedAt < 450) {
     // Story layout: the left third goes back, the rest goes on, because forward is the tap people make most.
-    // On a Mac a click on the card's left half goes back and on its right half goes on.
+    // On a Mac a click on the card's left half goes back and on its right half goes on. Swiping up: top half back, bottom half on.
     const rect = ON_MAC ? target.closest('.slide').querySelector('.card').getBoundingClientRect() : stripView.getBoundingClientRect();
-    moveBy(event.clientX < rect.left + rect.width / (ON_MAC ? 2 : 3) ? -1 : 1);
+    if (isVertical()) moveBy(event.clientY < rect.top + rect.height / 2 ? -1 : 1);
+    else moveBy(event.clientX < rect.left + rect.width / (ON_MAC ? 2 : 3) ? -1 : 1);
   }
   stripView.classList.remove('dragging');
   if (edgeCard) {
@@ -3448,28 +3517,22 @@ function imageFor(card, lazy = false) {
     loading: lazy ? 'lazy' : 'eager', decoding: 'async', src: card.url, alt: card.alt, className: 'card', draggable: false,
   });
 }
-// A card with a hook screen shows a plain hook-yellow face until its hook plays, so sliding, dragging or the peek of the
-// next card never shows it early. The real card goes in under the hook screen (unveil, from activate).
-let hookFaceUrl;
+// A card with a hook screen shows the Yapstats card back until its hook plays, so sliding, dragging or the peek of the
+// next card never shows it early. Under the hook screen it turns over with the flip (flipHook); a card reached any other
+// way turns over at once (unveil, from activate).
 function hookFace() {
-  if (!hookFaceUrl) {
-    const canvas = Object.assign(document.createElement('canvas'), { width: 9, height: 16 });
-    const c = canvas.getContext('2d');
-    c.fillStyle = '#ffd92e';
-    c.fillRect(0, 0, 9, 16);
-    hookFaceUrl = canvas.toDataURL('image/png');
-  }
-  return hookFaceUrl;
+  return cardBack(true);
 }
 function unveil(index) {
-  const image = stripView.children[index]?.querySelector('img');
-  if (!image?.dataset.real) return;
+  const slide = stripView.children[index], image = slide?.querySelector('img');
+  if (!image?.dataset.real || slide.classList.contains('hooked')) return;
   image.src = image.dataset.real;
   delete image.dataset.real;
 }
 
 function showGallery(event) {
   if (!$('gallery').hidden && $('viewer').hidden) return;
+  hideHook(true);
   go(state.index, false);
   const current = stripView.children[state.index]?.querySelector('img');
   const origin = reducedMotion.matches ? null : current?.getBoundingClientRect();
@@ -3812,41 +3875,15 @@ $('rewind').addEventListener('keydown', event => {
   else if ((event.key === 'ArrowRight' || event.key === ' ') && event.target !== $('rewindSkip')) { event.preventDefault(); rewindStep(rewind.at + 1); }
 });
 
-// Hook screens: one line before a few key cards (at most 4 in a recap), shown the first time each is reached going forwards.
+// Hook screens: one line before a few key cards (4 at most), plus the charge reveal (DECK & REVEALS) on the 1 or 2 biggest,
+// shown the first time each is reached going forwards.
 const hookedCards = new Set();
 let hookTimer;
-function showHook(card) {
-  if (!card?.hook || hookedCards.has(card.title) || !$('rewind').hidden) return;
-  hookedCards.add(card.title);
-  sfx.play('hook');
-  const hook = $('hook');
-  hook.firstElementChild.textContent = card.hook;
-  // Cover exactly the card it comes before, whatever size the deck is.
-  const image = stripView.children[state.index]?.querySelector('img'), viewer = $('viewer').getBoundingClientRect();
-  if (image) {
-    const box = image.getBoundingClientRect();
-    Object.assign(hook.style, { inset: 'auto', left: `${box.left - viewer.left}px`, top: `${box.top - viewer.top}px`,
-      width: `${box.width}px`, height: `${box.height}px`, borderRadius: getComputedStyle(image).borderRadius });
-  }
-  stripView.children[state.index]?.classList.add('hooked');
-  hook.hidden = false;
-  enter(hook.firstElementChild);
-  clearTimeout(hookTimer);
-  hookTimer = setTimeout(hideHook, 1800);
-}
-function hideHook() {
-  clearTimeout(hookTimer);
-  const hook = $('hook');
-  if (hook.hidden) return;
-  for (const slide of stripView.querySelectorAll('.hooked')) slide.classList.remove('hooked'); // the card swells as it is revealed
-  if (reducedMotion.matches) { hook.hidden = true; return; }
-  // The cover lifts away, up and slightly turned, rather than fading in place.
-  hook.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-7%) rotate(-3deg) scale(1.04)' }],
-    { duration: 260, easing: 'cubic-bezier(.4,0,.7,.2)' }).onfinish = () => { hook.hidden = true; };
-}
-$('hook').addEventListener('click', hideHook);
+// showHook, flipHook and hideHook: see DECK & REVEALS.
 
 function mountStory(cards, highlights, recap) {
+  hideHook(true);
+  markCharges(cards, recap);
   clearTimeout(nudgeTimer);
   requestedIndex = null;
   cancelSettle();
@@ -3861,7 +3898,7 @@ function mountStory(cards, highlights, recap) {
   hookedCards.clear();
   const content = cards.map((card, index) => imageFor(card, index > 1));
   cards.forEach((card, index) => {
-    if (!card.hook || !index) return;
+    if (!(card.hook || card.charge) || !index) return;
     content[index].dataset.real = card.url;
     content[index].src = hookFace();
   });
@@ -5292,6 +5329,324 @@ $('prediction').addEventListener('keydown', event => {
 });
 /* ===== end QUIZ ===== */
 /* ===== DECK & REVEALS (worker: deck) ===== */
+// Card backs that flip over, the swipe-1-2-3 charge reveal on the biggest cards, the "Swipe up" deck and the Haptics switch.
+// Function declarations and `var`s: layoutDeck, activate and mountStory use these, and they are hoisted.
+
+// Which way the deck moves. Sideways by default; Settings > "Swipe up (like TikTok)" stacks the cards and moves them up
+// and down with the same physics (the position lives on the strip as deckY, since nothing scrolls).
+const SWIPE_KEY = 'yapstats-swipe';
+function isVertical() { return stripView.classList.contains('vertical'); }
+function deckSize() { return isVertical() ? stripView.clientHeight : stripView.clientWidth; }
+function deckScroll() { return isVertical() ? stripView.deckY || 0 : stripView.scrollLeft; }
+function setDeckScroll(value) {
+  if (isVertical()) stripView.deckY = value;
+  else stripView.scrollLeft = value;
+}
+function deckAxis(event) { return isVertical() ? [event.clientY, event.clientX] : [event.clientX, event.clientY]; }
+function keyStep(key) {
+  if (key === 'ArrowLeft' || (key === 'ArrowUp' && isVertical())) return -1;
+  if (key === 'ArrowRight' || (key === 'ArrowDown' && isVertical())) return 1;
+  return 0;
+}
+// Stacked deck: the card leaving is flicked up and fades; the next one waits underneath with a thin bottom edge showing
+// (thinner than sideways, where the edge has room: here the card count sits just below).
+function deckPlace(d, size, cardHeight, offer) {
+  if (!d) return ['', '', ''];
+  if (reducedMotion.matches) return ['', Math.max(0, 1 - Math.abs(d)).toFixed(3), '']; // a crossfade
+  if (d < 0) return [`translateY(${(d * size).toFixed(1)}px) rotate(${(-4 * d).toFixed(2)}deg) scale(${(1 + .06 * d).toFixed(4)})`,
+    clamp(2 + 2 * d, 0, 1).toFixed(3), '50% 100%'];
+  const near = Math.min(d, 1);
+  if (offer) return [`translateY(${(near * 28).toFixed(1)}px) scale(${(1 - .05 * near).toFixed(4)})`, clamp(1 - 1.5 * d, 0, 1).toFixed(3), ''];
+  return [`translateY(${(near * (9 + .03 * cardHeight)).toFixed(1)}px) scale(${(1 - .06 * near).toFixed(4)})`,
+    (d > 1 ? .7 * (2 - d) : 1 - .3 * d).toFixed(3), ''];
+}
+function setVertical(on, remember = true) {
+  if (remember) try { localStorage.setItem(SWIPE_KEY, on ? 'up' : 'side'); } catch { /* this visit only */ }
+  stripView.classList.toggle('vertical', on);
+  stripView.setAttribute('aria-label', on ? 'Recap cards. Tap the top or bottom half, swipe up or down, or use the arrow keys.'
+    : 'Recap cards. Tap either side, swipe, or use the arrow keys.');
+  if (hookState) $('hook').querySelector('.hook-how').textContent = chargeHow(hookState.charge);
+  if (state.index < 0) return;
+  cancelSettle();
+  requestedIndex = null;
+  stripView.deckY = 0;
+  stripView.scrollLeft = 0;
+  settleTo(state.index, false);
+  placeHook();
+}
+
+// The Yapstats card back: brand yellow, a quiet pattern of the logo's speech bubble, a frame like a playing card's,
+// and (on the card itself) the logo in the middle. SVG, so it is sharp at any size and costs nothing to draw.
+var cardBacks;
+function cardBack(logo) {
+  cardBacks ??= {};
+  if (cardBacks[logo]) return cardBacks[logo];
+  const bubble = (fill, bars) => `<g fill="${fill}"><rect width="58" height="40" rx="10"/><path d="M6 36v20l18-18z"/></g>` +
+    (bars ? `<g fill="${bars}"><rect x="11.4" y="13" width="7.2" height="16" rx="3.6"/><rect x="25.4" y="7" width="7.2" height="22" rx="3.6"/><rect x="39.4" y="15" width="7.2" height="14" rx="3.6"/></g>` : '');
+  const mark = logo ? `<g transform="translate(110 238) scale(2.3)"><g transform="translate(4 4)">${bubble('#c4961e')}</g>${bubble('#17171c', '#ffd633')}</g>
+    <text x="180" y="418" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif" font-size="34" font-weight="900" letter-spacing="-1.4" fill="#17171c">yapstats</text>` : '';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice">
+    <defs><pattern id="b" width="96" height="84" patternUnits="userSpaceOnUse" patternTransform="rotate(-14)">
+      <g transform="translate(8 8) scale(.5)">${bubble('#f6c814', '#ffd92e')}</g><g transform="translate(56 50) scale(.5)">${bubble('#f6c814', '#ffd92e')}</g>
+    </pattern></defs>
+    <rect width="360" height="640" fill="#ffd92e"/><rect width="360" height="640" fill="url(#b)"/>
+    <rect x="15" y="15" width="330" height="610" rx="22" fill="none" stroke="#17171c" stroke-width="3"/>
+    <rect x="23" y="23" width="314" height="594" rx="16" fill="none" stroke="#17171c" stroke-opacity=".22" stroke-width="2"/>${mark}</svg>`;
+  return cardBacks[logo] = `data:image/svg+xml,${encodeURIComponent(svg.replace(/\n\s*/g, ''))}`;
+}
+
+// The 1 or 2 biggest moments get a charge reveal instead of a plain hook: Top talkers, and the top talker's own card.
+function markCharges(cards, recap) {
+  const talkers = cards.find(card => card.title === 'Top talkers');
+  if (talkers) talkers.charge = 'Who runs this chat?';
+  const own = recap?.people?.[0] ? cards.findLast?.(card => card.title === recap.people[0] && !card.teaser) : null;
+  if (own) own.charge = 'Who’s the main character?';
+}
+function chargeHow(n) {
+  return n === 1 ? 'Again!' : n === 2 ? 'One more…' : n >= 3 ? 'Here it comes'
+    : isVertical() ? 'Tap 3 times' : matchMedia('(hover: hover) and (pointer: fine)').matches ? 'Click 3 times' : 'Swipe up 3 times';
+}
+
+// The hook screen is the card's back, laid exactly over it. A plain hook turns over by itself after a moment (or at a tap);
+// a charge card waits for three swipes up (taps, Space or ↑ work too). Sideways always moves on, and Skip turns it over.
+var hookState = null, hookPress = null, hookSwiped = 0;
+function showHook(card) {
+  if (!(card?.hook || card?.charge) || hookedCards.has(card.title) || !$('rewind').hidden) return;
+  hookedCards.add(card.title);
+  finishHook();
+  const hook = $('hook'), slide = stripView.children[state.index], charge = Boolean(card.charge);
+  hook.getAnimations().forEach(animation => animation.cancel()); // a back still lifting off the last card
+  hookState = { slide, index: state.index, charge: charge ? 0 : -1, flip: false, anims: [] };
+  hook.querySelector('p').textContent = card.charge || card.hook;
+  hook.querySelector('.hook-foot')?.remove();
+  hook.querySelector('.hook-skip')?.remove();
+  const foot = tag('div', 'hook-foot', '');
+  if (charge) {
+    const pips = tag('span', 'hook-pips', '');
+    pips.setAttribute('aria-hidden', 'true');
+    pips.append(tag('i', '', ''), tag('i', '', ''), tag('i', '', ''));
+    const button = tag('button', 'hook-go', '');
+    button.type = 'button';
+    button.setAttribute('aria-label', 'Charge the reveal: 0 of 3');
+    button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6.5 6.5L12 5l6.5 6.5"/></svg>';
+    const skip = tag('button', 'hook-skip', 'Skip');
+    skip.type = 'button';
+    foot.append(pips, button, tag('span', 'hook-how', chargeHow(0)));
+    hook.append(skip);
+  } else foot.append(tag('span', 'hook-how', 'Tap to flip'));
+  hook.append(foot);
+  hook.classList.toggle('charging', charge);
+  hook.style.setProperty('--charge', 0);
+  hook.style.setProperty('--back', `url("${cardBack(false)}")`);
+  slide?.classList.add('hooked');
+  const real = slide?.querySelector('img')?.dataset.real;
+  if (real) Object.assign(new Image(), { src: real }).decode?.().catch(() => {}); // ready before the flip, so it never waits
+  placeHook();
+  hook.hidden = false;
+  sfx.play('hook');
+  if (!reducedMotion.matches) {
+    hook.querySelector('p').animate([{ opacity: 0, transform: 'translateY(30%) scale(.6) rotate(6deg)' }, { opacity: 1, transform: 'none' }],
+      { duration: 640, easing: SPRING, fill: 'backwards' });
+    hook.querySelector('.hook-logo').animate([{ transform: 'scale(2.4) translateY(70%)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+      { duration: 520, easing: SPRING, fill: 'backwards' });
+    foot.animate([{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'none' }], { duration: 480, delay: 160, easing: SPRING, fill: 'backwards' });
+  }
+  if (charge) {
+    if ($('viewer').contains(document.activeElement)) hook.querySelector('.hook-go').focus({ preventScroll: true }); // Space charges from the keyboard
+  } else hookTimer = setTimeout(() => flipHook(), 1900);
+}
+// Cover exactly the card it belongs to, whatever size the deck is (layout boxes, so a card mid-animation never skews it).
+function placeHook() {
+  const image = hookState?.slide?.querySelector('img');
+  if (!image) return;
+  const slide = hookState.slide.getBoundingClientRect(), viewer = $('viewer').getBoundingClientRect();
+  Object.assign($('hook').style, { inset: 'auto', left: `${slide.left - viewer.left + image.offsetLeft}px`, top: `${slide.top - viewer.top + image.offsetTop}px`,
+    width: `${image.offsetWidth}px`, height: `${image.offsetHeight}px`, borderRadius: getComputedStyle(image).borderRadius });
+}
+function pressHook() {
+  if (hookState?.charge >= 0) chargeHook();
+  else flipHook();
+}
+function hookKey(event) {
+  if (!hookState || $('hook').hidden || event.metaKey || event.ctrlKey || event.altKey) return false;
+  const up = event.key === 'ArrowUp' && !isVertical();
+  const press = (event.key === ' ' || event.key === 'Enter') && !event.target.closest?.('button, a');
+  if (!up && !press) return false;
+  event.preventDefault();
+  pressHook();
+  return true;
+}
+// One swipe up: a pip lights, the card shakes harder, its lit edge grows, and the sound and the tap climb.
+function chargeHook() {
+  const cover = hookState, hook = $('hook');
+  if (!cover || cover.flip || cover.charge < 0 || cover.charge >= 3) return;
+  const n = ++cover.charge;
+  hook.style.setProperty('--charge', n);
+  hook.querySelectorAll('.hook-pips i')[n - 1]?.classList.add('on');
+  hook.querySelector('.hook-how').textContent = chargeHow(n);
+  hook.querySelector('.hook-go').setAttribute('aria-label', `Charge the reveal: ${n} of 3`);
+  sfx.play('charge', n);
+  feel(n === 1 ? 'rigid' : 'heavy', n);
+  if (reducedMotion.matches) {
+    if (n === 3) flipHook(true);
+    return;
+  }
+  const a = [4, 8, 12][n - 1], r = [1.2, 2.5, 4][n - 1], grow = n === 3 ? 1.09 : 1;
+  cover.shake?.cancel();
+  cover.shake = hook.animate([0, -1, 1, -.7, .45, -.2, 0].map((k, i, all) => ({
+    transform: `translateX(${(k * a).toFixed(1)}px) rotate(${(k * r).toFixed(2)}deg) scale(${(1 + (grow - 1) * i / (all.length - 1)).toFixed(3)})` })),
+  { duration: n === 3 ? 380 : 300 + n * 40, easing: 'ease-out', fill: n === 3 ? 'forwards' : 'none' });
+  if (n === 3) cover.shake.onfinish = () => flipHook(true);
+}
+// The flip: the back turns away to edge-on, the real card turns in from edge-on and springs flat. The charge ends in a burst.
+function flipHook(burst = false) {
+  const cover = hookState, hook = $('hook');
+  if (!cover || cover.flip) return;
+  clearTimeout(hookTimer);
+  cover.flip = true;
+  const image = cover.slide.querySelector('img');
+  cover.slide.classList.remove('hooked');
+  unveil(cover.index);
+  sfx.play(burst ? 'burst' : 'flip');
+  feel(burst ? 'success' : 'heavy');
+  if (!image || hook.hidden) return finishHook();
+  if (reducedMotion.matches) {
+    hook.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'linear', fill: 'forwards' }).onfinish = finishHook;
+    return;
+  }
+  stripView.classList.add('flipping'); // the cards underneath stay out of sight while the card is edge-on
+  const half = burst ? 130 : 190, lift = burst ? 1.14 : 1.05, from = burst ? 1.09 : 1;
+  const away = hook.animate([{ transform: `perspective(1600px) rotateY(0deg) scale(${from})` }, { transform: `perspective(1600px) rotateY(-90deg) scale(${lift})` }],
+    { duration: half, easing: 'cubic-bezier(.55,0,.85,.35)', fill: 'forwards' });
+  const land = image.animate([{ transform: `perspective(1600px) rotateY(90deg) scale(${lift})` }, { transform: 'perspective(1600px) rotateY(0deg) scale(1)' }],
+    { duration: burst ? 780 : 680, delay: half, easing: SPRING, fill: 'backwards' });
+  cover.anims = [away, land];
+  away.onfinish = () => {
+    if (hook.contains(document.activeElement)) stripView.focus({ preventScroll: true }); // keys keep working on the deck
+    hook.hidden = true;
+    if (burst) burstFrom(image);
+  };
+  land.onfinish = finishHook;
+  cover.timer = setTimeout(finishHook, 1600); // never left half-turned
+}
+function finishHook() {
+  const cover = hookState, hook = $('hook');
+  hookState = null;
+  clearTimeout(hookTimer);
+  if (!cover) return;
+  clearTimeout(cover.timer);
+  cover.shake?.cancel();
+  for (const animation of cover.anims) animation.cancel();
+  const focused = hook.contains(document.activeElement);
+  hook.getAnimations().forEach(animation => animation.cancel());
+  hook.hidden = true;
+  stripView.classList.remove('flipping');
+  for (const slide of stripView.querySelectorAll('.hooked')) slide.classList.remove('hooked');
+  if (focused) stripView.focus({ preventScroll: true });
+}
+// Moving on with the back still showing: it lifts away. The card under it stays face down until it is out of sight (activate).
+function hideHook(instant = false) {
+  const cover = hookState, hook = $('hook');
+  if (!cover || cover.flip || hook.hidden || instant || reducedMotion.matches) return finishHook();
+  hookState = null;
+  clearTimeout(hookTimer);
+  cover.shake?.cancel();
+  const focused = hook.contains(document.activeElement);
+  for (const slide of stripView.querySelectorAll('.hooked')) slide.classList.remove('hooked');
+  if (focused) stripView.focus({ preventScroll: true });
+  hook.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-7%) rotate(-3deg) scale(1.04)' }],
+    { duration: 260, easing: 'cubic-bezier(.4,0,.7,.2)' }).onfinish = () => { if (!hookState) hook.hidden = true; };
+}
+// Confetti in the brand colours: the logo's bars, dots and little speech bubbles, plus one ring, from the card's centre.
+function burstFrom(image) {
+  const slide = image.parentElement.getBoundingClientRect(), viewer = $('viewer').getBoundingClientRect();
+  const box = { width: image.offsetWidth, height: image.offsetHeight }; // layout size: mid-turn the card is edge-on
+  const layer = tag('div', 'burst', '');
+  layer.setAttribute('aria-hidden', 'true');
+  Object.assign(layer.style, { left: `${slide.left - viewer.left + image.offsetLeft + box.width / 2}px`, top: `${slide.top - viewer.top + image.offsetTop + box.height * .42}px` });
+  const colours = ['#ffd92e', '#ff7eb6', '#74c5ff', '#ff9b4a', '#3fd6c0', '#fffbf1', '#17171c'];
+  const ring = tag('b', '', '');
+  layer.append(ring);
+  ring.animate([{ transform: 'scale(.3)', opacity: 1 }, { transform: `scale(${(box.width / 70).toFixed(2)})`, opacity: 0 }], { duration: 560, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' });
+  for (let i = 0; i < 56; i++) {
+    const bit = tag('i', ['bar', 'dot', 'bubble'][i % 3], '');
+    bit.style.background = colours[i % colours.length];
+    layer.append(bit);
+    // out over the card and just past its edges, an oval the card's shape, then a little fall
+    const angle = i / 56 * Math.PI * 2 + Math.random() * .3, dist = .3 + Math.random() * .62;
+    const x = Math.cos(angle) * dist * box.width * .78, y = Math.sin(angle) * dist * box.height * .6 - 40, spin = (Math.random() - .5) * 540;
+    bit.animate([
+      { transform: 'translate(0, 0) scale(.3) rotate(0deg)', opacity: 1 },
+      { transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(1) rotate(${(spin * .7).toFixed(0)}deg)`, opacity: 1, offset: .62 },
+      { transform: `translate(${(x * 1.08).toFixed(1)}px, ${(y * 1.08 + 70).toFixed(1)}px) scale(.8) rotate(${spin.toFixed(0)}deg)`, opacity: 0 },
+    ], { duration: 950 + Math.random() * 450, easing: 'cubic-bezier(.12,.75,.3,1)', fill: 'forwards' });
+  }
+  $('viewer').append(layer);
+  Promise.all(layer.getAnimations({ subtree: true }).map(a => a.finished)).then(() => layer.remove(), () => layer.remove());
+}
+{
+  const hook = $('hook');
+  hook.addEventListener('pointerdown', event => {
+    if (!hookState || event.button > 0 || event.target.closest('button')) return;
+    hookPress = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    hook.classList.add('held');
+    hook.setPointerCapture?.(event.pointerId);
+  });
+  hook.addEventListener('pointermove', event => {
+    if (!hookPress || event.pointerId !== hookPress.id || reducedMotion.matches || hookState?.flip) return;
+    hook.style.translate = `${((event.clientX - hookPress.x) * .16).toFixed(1)}px ${((event.clientY - hookPress.y) * .16).toFixed(1)}px`; // it leans with the finger
+  });
+  const release = event => {
+    if (!hookPress || event.pointerId !== hookPress.id) return;
+    const dx = event.clientX - hookPress.x, dy = event.clientY - hookPress.y;
+    hookPress = null;
+    hook.classList.remove('held');
+    hook.style.translate = '';
+    if (event.type !== 'pointerup' || ON_MAC || !hookState) return;
+    const [along, across] = isVertical() ? [dy, dx] : [dx, dy];
+    if (Math.abs(along) > 36 && Math.abs(along) > Math.abs(across)) {
+      hookSwiped = performance.now();
+      // A charge card is never a trap: swiping either way moves on. A plain back turns over on a forward swipe.
+      if (hookState.charge >= 0 || along > 0) moveBy(along < 0 ? 1 : -1);
+      else flipHook();
+    } else if (!isVertical() && dy < -28 && -dy > Math.abs(dx)) {
+      hookSwiped = performance.now();
+      pressHook();
+    }
+  };
+  hook.addEventListener('pointerup', release);
+  hook.addEventListener('pointercancel', release);
+  hook.addEventListener('click', event => {
+    if (performance.now() - hookSwiped < 450) return;
+    if (event.target.closest('.hook-skip')) {
+      sfx.play('skip');
+      flipHook();
+    } else pressHook();
+  });
+}
+
+// Settings: Haptics (the design kit's switch) and Swipe up, both remembered on this device.
+function syncDeckSettings() {
+  const haptics = $('hapticsToggle'), swipe = $('swipeToggle');
+  haptics.hidden = !IN_APP && !navigator.vibrate; // nothing to switch where the browser has no vibration (iPhone Safari)
+  haptics.setAttribute('aria-pressed', String(hapticsOn));
+  haptics.querySelector('span').textContent = hapticsOn ? 'Haptics on' : 'Haptics off';
+  swipe.setAttribute('aria-pressed', String(isVertical()));
+}
+$('hapticsToggle').addEventListener('click', () => {
+  setHaptics(!hapticsOn);
+  syncDeckSettings();
+  feel('select');
+  sfx.play('select');
+});
+$('swipeToggle').addEventListener('click', () => {
+  setVertical(!isVertical());
+  syncDeckSettings();
+  feel('select');
+  sfx.play('select');
+});
+try { if (localStorage.getItem(SWIPE_KEY) === 'up') setVertical(true, false); } catch { /* storage blocked: sideways */ }
+syncDeckSettings();
 /* ===== end DECK & REVEALS ===== */
 /* ===== CARD ART (worker: cards) ===== */
 // Ranking cards each get their own art, picked by a motif id passed from buildCards (never by the title text).
