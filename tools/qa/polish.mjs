@@ -50,7 +50,7 @@ for (let i = 0; i < 3; i++) { await page.focus('#cards'); await page.keyboard.pr
 assert.match(await page.textContent('#storyCount'), new RegExp(`^4 of ${free}\\b`));
 const pay = await ctx.newPage(); await pay.goto(site + '/'); await pay.evaluate(unlockHere); await pay.waitForTimeout(400); await pay.close();
 // The locked teaser and the sample personal card stand in for paid cards, so the first new card takes the teaser's place.
-const teaser = await page.evaluate(() => [...document.querySelectorAll('#cards .slide img')].some(i => i.alt.startsWith('Someone got laughed at')));
+const teaser = await page.evaluate(() => [...document.querySelectorAll('#cards .slide img')].some(i => i.alt.startsWith('Someone’s actually funny')));
 const landing = free - (teaser ? 1 : 0);
 for (const end = Date.now() + 15000; ; await page.waitForTimeout(100)) {
   const [, at, of] = (await page.textContent('#storyCount')).match(/^(\d+) of (\d+)/) || [];

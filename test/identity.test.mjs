@@ -54,7 +54,7 @@ test('habitat follows the busiest hour and weekend share', () => {
   assert.equal(h.peak, 20);
   assert.equal(h.place, 'The sofa, two episodes in');
   const late = chatHabitat(stats(daily().map(([d, , m, a, x]) => [d, 2, m, a, x])));
-  assert.equal(late.place, 'A kebab shop at 3am');
+  assert.equal(late.place, 'A chicken shop at 3am');
   assert.equal(late.night, 100);
 });
 

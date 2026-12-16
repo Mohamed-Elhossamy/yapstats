@@ -27,12 +27,13 @@ test('books: total words ÷ 90,000, to one decimal place', () => {
 });
 
 test('the messages-per-day verdict uses the listed thresholds', () => {
-  assert.equal(paceTier(0), 'Nice');
-  assert.equal(paceTier(24.9), 'Nice');
-  assert.equal(paceTier(25), 'Busy chat');
-  assert.equal(paceTier(99.9), 'Busy chat');
-  assert.equal(paceTier(100), 'Do you lot sleep?');
-  assert.equal(paceTier(300), 'Uhhh how?');
+  const calm = ['Calm. Suspiciously calm.', 'Healthy. Weirdly healthy.', 'Chill. Almost too chill.'];
+  assert.ok(calm.includes(paceTier(0)) && calm.includes(paceTier(24.9, 'Jo\nSam')));
+  assert.equal(paceTier(24.9, 'Jo\nSam'), paceTier(24.9, 'Jo\nSam'), 'the same chat always gets the same line');
+  assert.equal(paceTier(25), 'Lowkey never shuts up');
+  assert.equal(paceTier(99.9), 'Lowkey never shuts up');
+  assert.equal(paceTier(100), 'Is this a full-time job?');
+  assert.equal(paceTier(300), 'Respectfully, go outside');
 });
 
 // Jo's joke gets a laugh from Sam on `laughs` days. On `quiet` days Ali's message is followed by 7 hours of silence.
@@ -51,10 +52,10 @@ test('Most laughed at needs 3 or more, and so does its locked teaser', () => {
   const two = laughAndQuiet(2, 0), three = laughAndQuiet(3, 0);
   assert.equal(Math.max(...two.members.map(p => p.laughedAt)), 2);
   assert.ok(!titles(two, 'full').includes('Most laughed at 💀'));
-  assert.ok(!titles(two, 'sample').includes('Someone got laughed at'));
+  assert.ok(!titles(two, 'sample').includes('Someone’s actually funny'));
   assert.equal(three.members.find(p => p.a === 'Jo').laughedAt, 3);
   assert.ok(titles(three, 'full').includes('Most laughed at 💀'));
-  assert.ok(titles(three, 'sample').includes('Someone got laughed at'));
+  assert.ok(titles(three, 'sample').includes('Someone’s actually funny'));
 });
 
 test('Left on delivered needs 3 or more and never talks about reading', () => {
@@ -76,14 +77,14 @@ test('the free recap runs in the agreed order, and Fastest replier and Longest s
   rows.push(['29/03/2026', '01:30', 'Mo', 'still up']); // a night owl, so Busiest hour gets its hook
   const S = stats(rows);
   const free = titles(S, 'sample');
-  const order = ['Messages sent', 'The day the chat lost it', 'Top talkers', 'Busiest hour', 'Favourite emojis', 'Most-used words', 'Chat status', 'Your chat texts like it’s…', 'Group awards'];
+  const order = ['Messages sent', 'The day the chat lost it', 'Top talkers', 'Busiest hour', 'Favourite emojis', 'Most-used words', 'Chat status', 'Your chat’s accent', 'Group awards'];
   assert.deepEqual(free.filter(t => order.includes(t)), order);
   assert.ok(!free.includes('Fastest replier') && !free.includes('Longest streak'));
   assert.ok(titles(S, 'full').includes('Fastest replier') && titles(S, 'full').includes('Longest streak'));
   const cards = Array.from(buildCards(S, meta, a => a, 'sample'));
   assert.deepEqual(cards.filter(c => c.hook).map(c => c.title), ['The day the chat lost it', 'Top talkers', 'Busiest hour', 'Group awards'], 'four hook screens at most');
   assert.ok(cards.at(-1).preview, 'the sample personal card comes last');
-  assert.match(cards.find(c => c.title === 'Your chat texts like it’s…').alt, /Just for fun/);
+  assert.match(cards.find(c => c.title === 'Your chat’s accent').alt, /A joke verdict; the numbers are real/);
 });
 
 test('the intro names who sent the first message of the latest year, and when, never what it said', () => {
