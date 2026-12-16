@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="google-site-verification" content="FoYI_OkL-LZCcm1XIKG5K9ccwXiT-C5OTZuSLFCnlmQ">
 <meta name="apple-itunes-app" content="app-id=6839611903">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BhJadTcd5OClV/YfYgEU+39kgkEsNEDD8aGn0swe1Uw='; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p8Z1agfIEUSCLE9uQYG5oSlT6xd9BGs8iVbEwi8nv+U='; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Free WhatsApp chat analyser for groups: see who sends the most messages, busiest hour and top emojis as cards to share. Your chat stays on your device.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='y' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffe45c'/%3E%3Cstop offset='1' stop-color='%23ffc62a'/%3E%3C/linearGradient%3E%3Cg id='b'%3E%3Crect x='22.5' y='23.5' width='58' height='40' rx='10'/%3E%3Cpath d='M28.5 59.5V79.5L46.5 61.5z'/%3E%3C/g%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23y)'/%3E%3Cuse href='%23b' x='4' y='4' fill='%23c4961e'/%3E%3Cuse href='%23b' fill='%2317171c'/%3E%3Cg fill='%23ffd633'%3E%3Crect x='33.9' y='36.5' width='7.2' height='16' rx='3.6'/%3E%3Crect x='47.9' y='30.5' width='7.2' height='22' rx='3.6'/%3E%3Crect x='61.9' y='38.5' width='7.2' height='14' rx='3.6'/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
@@ -2001,9 +2001,11 @@ function text(c, value, x, y, { max = INNER, size = 48, min = size, weight = 700
 }
 
 function frame(c, card, meta, index, total) {
-  const { background = PAPER, foreground = INK, muted = MUTED, divider = LINE } = card.theme || {};
+  const theme = (typeof card.theme === 'function' ? card.theme() : card.theme) || {}; // card art themes are looked up when drawn
+  const { background = PAPER, foreground = INK, muted = MUTED, divider = LINE } = theme;
   c.fillStyle = background;
   c.fillRect(0, 0, W, H);
+  theme.pattern?.(c);
   c.textBaseline = 'alphabetic';
   logoMark(c, PAD, 73, 65);
   text(c, SITE_URL, PAD + 86, 121, { size: 43, weight: 800, color: foreground });
@@ -2109,28 +2111,6 @@ function topicsCard(c, rows) {
   text(c, 'A message can count for more than one.', PAD, 1680, { size: 38, min: 30, weight: 590, color: MUTED });
 }
 
-function winnerLead(c, name, value, label, color, mark) {
-  poster(c, 594, color);
-  const centerX = W - PAD - 123;
-  disc(c, centerX, 494, 67, PAPER);
-  if (mark === 'chat') chatMark(c, centerX - 34, 467, .75, INK);
-  if (mark === 'reply') {
-    stroke(c, [[centerX + 28, 480], [centerX - 27, 480], [centerX - 27, 519], [centerX + 26, 519]], INK);
-    stroke(c, [[centerX - 8, 461], [centerX - 27, 480], [centerX - 8, 498]], INK);
-  }
-  if (mark === 'double') {
-    chatMark(c, centerX - 15, 458, .53, '#a54d75');
-    chatMark(c, centerX - 43, 489, .53, INK);
-  }
-  if (mark === 'erase') {
-    stroke(c, [[centerX - 30, 507], [centerX + 10, 466], [centerX + 34, 489], [centerX + 4, 520], [centerX - 18, 520], [centerX - 30, 507]], INK);
-    stroke(c, [[centerX - 8, 487], [centerX + 15, 509]], INK, 7);
-  }
-  text(c, name, LEAD, 544, { max: LEAD_WIDTH - 174, size: 113, min: 63, weight: 900 });
-  text(c, value, LEAD, 790, { max: LEAD_WIDTH, size: 197, min: 74, weight: 900 });
-  text(c, label, LEAD, 888, { max: LEAD_WIDTH, size: 52, min: 42, weight: 740 });
-}
-
 function topTalkersCard(c, leader, talkers, total, show) {
   const ratio = leader.n / total;
   const percent = Math.round(ratio * 100);
@@ -2197,19 +2177,19 @@ function streakCard(c, streak, from, to) {
   }
 }
 
-function ranks(c, rows, start = 1166) {
+function ranks(c, rows, start = 1166, { ink = INK, chip = '#efe9da', divider = LINE } = {}) {
   rows.forEach(([label, value, rank], index) => {
     const y = start + 129 * index;
     font(c, 55, 830);
     const valueWidth = c.measureText(value).width;
     const x = rank ? PAD + 94 : PAD;
     if (rank) {
-      box(c, PAD, y - 55, 62, 68, 14, '#efe9da');
-      text(c, rank, PAD + 31, y - 8, { size: 39, color: INK, align: 'center' });
+      box(c, PAD, y - 55, 62, 68, 14, chip);
+      text(c, rank, PAD + 31, y - 8, { size: 39, color: ink, align: 'center' });
     }
-    text(c, label, x, y, { max: W - PAD - x - valueWidth - 37, size: 61, min: 42, weight: 780 });
-    text(c, value, W - PAD, y, { size: 55, weight: 830, align: 'right' });
-    if (index < rows.length - 1) line(c, PAD, y + 43, INNER);
+    text(c, label, x, y, { max: W - PAD - x - valueWidth - 37, size: 61, min: 42, weight: 780, color: ink });
+    text(c, value, W - PAD, y, { size: 55, weight: 830, align: 'right', color: ink });
+    if (index < rows.length - 1) line(c, PAD, y + 43, INNER, divider);
   });
 }
 
@@ -2293,9 +2273,9 @@ function likelyCard(c, rows) {
   });
 }
 
-function personalCard(c, p, award, percent, tiles, color) {
-  poster(c, 441, color);
-  text(c, award.title, LEAD, 522, { max: LEAD_WIDTH, size: 96, min: 50, weight: 900 });
+function personalCard(c, p, award, percent, tiles, look, name) {
+  const titleMax = personalHero(c, look, name);
+  text(c, award.title, LEAD, 522, { max: titleMax, size: 96, min: 50, weight: 900 });
   text(c, fmt(p.n), LEAD, 704, { max: LEAD_WIDTH, size: 186, min: 92, weight: 900 });
   text(c, `${p.n === 1 ? 'message' : 'messages'} · ${percent}% of the chat`, LEAD, 792, { max: LEAD_WIDTH, size: 48, min: 38 });
 
@@ -2304,7 +2284,7 @@ function personalCard(c, p, award, percent, tiles, color) {
   text(c, award.line, PAD + 36, 1053, { max: INNER - 72, size: 62, min: 34, weight: 850, color: PAPER });
 
   const half = (INNER - 24) / 2;
-  const colors = ['#fff0a9', '#ffd6e6', '#d8edff', '#ffdfc2'];
+  const colors = ['#fff0a9', '#ffd6e6', '#d8edff', '#ffdfc2'].map(tint => tint === look.theme?.background ? PAPER : tint);
   tiles.forEach(([label, value, weight = 900], i) => {
     const x = PAD + (i % 2) * (half + 24), y = 1141 + Math.floor(i / 2) * 254;
     box(c, x, y, half, 230, 27, colors[i]);
@@ -2416,8 +2396,7 @@ function statusCard(c, status) {
 }
 
 function habitatCard(c, h) {
-  const color = h.peak < 5 || h.peak >= 22 ? BLUE : h.peak < 12 ? YELLOW : h.peak < 17 ? ORANGE : PINK;
-  poster(c, 560, color);
+  poster(c, 560, habitatColor(h));
   text(c, 'Your chat lives in', LEAD, 480, { max: LEAD_WIDTH, size: 50, weight: 760 });
   wrapped(c, h.place, LEAD, 620, { max: LEAD_WIDTH, size: 104, lines: 3 });
   text(c, 'Picked from', PAD, 1150, { size: 45, color: MUTED });
@@ -2426,7 +2405,7 @@ function habitatCard(c, h) {
 }
 
 function twinsCard(c, tw, show) {
-  winnerLead(c, `${show(tw.a.a)} & ${show(tw.b.a)}`, `${tw.percent}%`, 'match in the hours they text', BLUE, 'double');
+  artLead(c, 'twins', `${show(tw.a.a)} & ${show(tw.b.a)}`, `${tw.percent}%`, 'match in the hours they text');
   const peak = p => hourLabel(p.hours.indexOf(Math.max(...p.hours)));
   const fav = p => top(p.emoji, 1)[0]?.[0] || '–';
   const wpm = p => p.text ? (p.words / p.text).toFixed(1) : '–';
@@ -2548,7 +2527,7 @@ function buildCards(stats, meta, show, pack = 'none') {
   const add = (title, alt, layout, theme, extra = {}) => cards.push({ title, alt, layout, theme, ...extra });
   const share = n => Math.round(n / stats.total * 100);
 
-  function personCard(title, people, scoreText, unit, definition, color, mark) {
+  function personCard(title, people, scoreText, unit, definition, motif) {
     if (!people.length) return;
     const [winner, ...rest] = people;
     const runners = rest.slice(0, 3);
@@ -2556,13 +2535,14 @@ function buildCards(stats, meta, show, pack = 'none') {
     const details = definition ? ` ${definition}` : '';
     const others = runners.map(person => `${show(person.a)} ${scoreText(person)}`).join(', ');
     add(title, `${title}. ${show(winner.a)}, ${result} ${unit(winner)}.${others ? ` Also ranked: ${others}.` : ''}${details}`, c => {
-      winnerLead(c, show(winner.a), result, unit(winner), color, mark);
+      const tone = artRanks(motif);
+      artLead(c, motif, show(winner.a), result, unit(winner));
       if (runners.length) {
-        text(c, 'Also ranked', PAD, 1133, { size: 45, color: MUTED });
-        ranks(c, runners.map((person, i) => [show(person.a), scoreText(person), i + 2]), 1240);
+        text(c, 'Also ranked', PAD, 1133, { size: 45, color: tone.muted });
+        ranks(c, runners.map((person, i) => [show(person.a), scoreText(person), i + 2]), 1240, tone);
       }
-      if (definition) text(c, definition, PAD, 1674, { size: 41, min: 35, weight: 590, color: MUTED });
-    });
+      if (definition) text(c, definition, PAD, 1674, { size: 41, min: 35, weight: 590, color: tone.muted });
+    }, () => rankArt(motif).theme);
   }
 
   // The free recap, in this order. Four cards get a one-line hook screen before them (see showHook).
@@ -2634,17 +2614,17 @@ function buildCards(stats, meta, show, pack = 'none') {
   // then a personal card each.
   if (pack === 'full') {
     personCard('Most laughed at 💀', laughedAt, p => fmt(p.laughedAt), p => p.laughedAt === 1 ? 'time someone laughed' : 'times someone laughed',
-      'Someone else replied haha, lol or 😂 within 10 minutes.', YELLOW, 'chat');
+      'Someone else replied haha, lol or 😂 within 10 minutes.', 'laughedAt');
     personCard('Left on delivered 🫥', hanging, p => fmt(p.hanging), p => p.hanging === 1 ? 'message, then 6+ hours of silence' : 'messages, then 6+ hours of silence',
-      'The chat went quiet for 6+ hours after their message.', BLUE, 'chat');
+      'The chat went quiet for 6+ hours after their message.', 'delivered');
     if (topics.length >= 2) {
       add('What you lot talk about', `Messages mentioning: ${topics.slice(0, 5).map(([label, n]) => `${label.toLowerCase()}, ${fmt(n)}`).join('; ')}. Keyword matches counted on this device.`, c => topicsCard(c, topics.slice(0, 5)));
     }
     personCard('Fastest replier', order(stats.members, p => p.med === null ? -1 : 1e12 - p.med, 0), p => dur(p.med),
-      () => 'typical reply time', `Median time to answer. At least ${MIN_REPLIES} replies to rank.`, BLUE, 'reply');
+      () => 'typical reply time', `Median time to answer. At least ${MIN_REPLIES} replies to rank.`, 'fast');
     if (stats.streak.len > 1) {
       const from = dayLabel(stats.streak.from), to = dayLabel(stats.streak.to);
-      add('Longest streak', `${stats.streak.len} days in a row with a message, ${from} to ${to}.`, c => streakCard(c, stats.streak.len, from, to));
+      add('Longest streak', `${stats.streak.len} days in a row with a message, ${from} to ${to}.`, c => streakCard(c, stats.streak.len, from, to), () => tintTheme(YELLOW));
     }
     const likely = stats.members.length > 2 ? mostLikely(stats) : [];
     if (likely.length >= 3) {
@@ -2655,13 +2635,14 @@ function buildCards(stats, meta, show, pack = 'none') {
     if (duo) {
       const pair = d => `${show(d.a)} & ${show(d.b)}`;
       add('Power duo', `Power duo. ${pair(duo)}, ${fmt(duo.n)} ${duo.n === 1 ? 'reply' : 'replies'} to each other.${nextDuos.length ? ` Also close: ${nextDuos.map(d => `${pair(d)} ${fmt(d.n)}`).join(', ')}.` : ''} Counted when one answers the other in the same conversation.`, c => {
-        winnerLead(c, pair(duo), fmt(duo.n), 'replies to each other', PINK, 'reply');
+        const tone = artRanks('duo');
+        artLead(c, 'duo', pair(duo), fmt(duo.n), 'replies to each other');
         if (nextDuos.length) {
-          text(c, 'Also close', PAD, 1133, { size: 45, color: MUTED });
-          ranks(c, nextDuos.map((d, i) => [pair(d), fmt(d.n), i + 2]), 1240);
+          text(c, 'Also close', PAD, 1133, { size: 45, color: tone.muted });
+          ranks(c, nextDuos.map((d, i) => [pair(d), fmt(d.n), i + 2]), 1240, tone);
         }
-        text(c, 'Counted when one answers the other.', PAD, 1674, { size: 41, min: 35, weight: 590, color: MUTED });
-      });
+        text(c, 'Counted when one answers the other.', PAD, 1674, { size: 41, min: 35, weight: 590, color: tone.muted });
+      }, () => rankArt('duo').theme);
     }
     if (stats.members.length > 2) {
       const squad = stats.members.slice(0, 4).map((p, i) => ({ rank: i + 1, name: show(p.a), n: p.n, percent: share(p.n), award: given.find(a => a.a === p.a).title }));
@@ -2669,18 +2650,18 @@ function buildCards(stats, meta, show, pack = 'none') {
     }
     const twins = textingTwins(stats);
     if (twins) {
-      add('Texting twins', `Texting twins: ${show(twins.a.a)} and ${show(twins.b.a)}, a ${twins.percent}% match in the hours they text. Messages ${fmt(twins.a.n)} and ${fmt(twins.b.n)}.`, c => twinsCard(c, twins, show));
+      add('Texting twins', `Texting twins: ${show(twins.a.a)} and ${show(twins.b.a)}, a ${twins.percent}% match in the hours they text. Messages ${fmt(twins.a.n)} and ${fmt(twins.b.n)}.`, c => twinsCard(c, twins, show), () => rankArt('twins').theme);
     }
     const habitat = chatHabitat(stats);
     if (habitat) {
-      add('Where your chat lives', `Your chat lives in: ${habitat.place}. Busiest hour ${hourLabel(habitat.peak)} to ${hourLabel(habitat.peak + 1)}, ${habitat.weekend}% of messages at the weekend, ${habitat.night}% after midnight. A joke from when the chat is busiest; the numbers are real.`, c => habitatCard(c, habitat));
+      add('Where your chat lives', `Your chat lives in: ${habitat.place}. Busiest hour ${hourLabel(habitat.peak)} to ${hourLabel(habitat.peak + 1)}, ${habitat.weekend}% of messages at the weekend, ${habitat.night}% after midnight. A joke from when the chat is busiest; the numbers are real.`, c => habitatCard(c, habitat), () => tintTheme(habitatColor(habitat)));
     }
     if (stats.thenNow) {
       const [then, now] = stats.thenNow;
-      add('Then vs now', `First 30 days: ${count(then.n, 'message')}, top talker ${show(then.leader[0][0])}. Last 30 days: ${count(now.n, 'message')}, top talker ${show(now.leader[0][0])}.`, c => thenNowCard(c, stats.thenNow, show));
+      add('Then vs now', `First 30 days: ${count(then.n, 'message')}, top talker ${show(then.leader[0][0])}. Last 30 days: ${count(now.n, 'message')}, top talker ${show(now.leader[0][0])}.`, c => thenNowCard(c, stats.thenNow, show), () => tintTheme(ORANGE));
     }
     if (stats.opener && stats.closer) {
-      add('First & last word', `Opened the chat: ${show(stats.opener.a)}, ${stats.opener.day} at ${stats.opener.time}. Had the last word: ${show(stats.closer.a)}, ${stats.closer.day} at ${stats.closer.time}.`, c => bookendsCard(c, stats.opener, stats.closer, show));
+      add('First & last word', `Opened the chat: ${show(stats.opener.a)}, ${stats.opener.day} at ${stats.opener.time}. Had the last word: ${show(stats.closer.a)}, ${stats.closer.day} at ${stats.closer.time}.`, c => bookendsCard(c, stats.opener, stats.closer, show), () => tintTheme(PINK));
     }
     if (stats.burst) {
       const burst = stats.burst;
@@ -2688,17 +2669,17 @@ function buildCards(stats, meta, show, pack = 'none') {
         c => burstCard(c, burst, show));
     }
     personCard('Chat starter', order(stats.members, p => p.starts, 2), p => fmt(p.starts),
-      p => p.starts === 1 ? 'conversation started' : 'conversations started', 'A conversation starts after 6+ hours of quiet.', YELLOW, 'chat');
+      p => p.starts === 1 ? 'conversation started' : 'conversations started', 'A conversation starts after 6+ hours of quiet.', 'starter');
     personCard('Double texter', order(stats.members, p => p.runs, 2), p => fmt(p.runs),
-      () => 'runs of 2+ messages in a row', `Longest run in the group: ${count(stats.longestRun, 'message')}.`, PINK, 'double');
+      () => 'runs of 2+ messages in a row', `Longest run in the group: ${count(stats.longestRun, 'message')}.`, 'double');
     personCard('Message eraser', order(stats.members, p => p.deleted, 1), p => fmt(p.deleted),
-      p => p.deleted === 1 ? 'message deleted' : 'messages deleted', 'Counted from deleted-message notices in the export.', ORANGE, 'erase');
+      p => p.deleted === 1 ? 'message deleted' : 'messages deleted', 'Counted from deleted-message notices in the export.', 'eraser');
     const slow = order(stats.members, p => p.med ?? -1, 0);
-    if (slow.length > 1) personCard('Slowest replier', slow, p => dur(p.med), () => 'typical reply time', `Median time to answer. At least ${MIN_REPLIES} replies to rank.`, ORANGE, 'reply');
-    personCard('Night owl', order(stats.members, p => p.night, 3), p => fmt(p.night), () => 'messages between midnight and 5am', '', BLUE, 'chat');
-    personCard('Biggest laugher', order(stats.members, p => p.laughs, 3), p => fmt(p.laughs), () => 'messages with haha, lol or 😂', '', YELLOW, 'chat');
-    personCard('Question asker', order(stats.members, p => p.q, 3), p => fmt(p.q), () => 'messages with a question mark', '', PINK, 'chat');
-    personCard('Longest monologue', order(stats.members, p => p.maxRun, 5), p => fmt(p.maxRun), () => 'messages in a row, uninterrupted', '', ORANGE, 'double');
+    if (slow.length > 1) personCard('Slowest replier', slow, p => dur(p.med), () => 'typical reply time', `Median time to answer. At least ${MIN_REPLIES} replies to rank.`, 'slow');
+    personCard('Night owl', order(stats.members, p => p.night, 3), p => fmt(p.night), () => 'messages between midnight and 5am', '', 'owl');
+    personCard('Biggest laugher', order(stats.members, p => p.laughs, 3), p => fmt(p.laughs), () => 'messages with haha, lol or 😂', '', 'laugher');
+    personCard('Question asker', order(stats.members, p => p.q, 3), p => fmt(p.q), () => 'messages with a question mark', '', 'question');
+    personCard('Longest monologue', order(stats.members, p => p.maxRun, 5), p => fmt(p.maxRun), () => 'messages in a row, uninterrupted', '', 'monologue');
     const sum = key => stats.members.reduce((n, p) => n + p[key], 0);
     const bigDays = n => `${fmt(n)} ${n === 1 ? 'DAY' : 'DAYS'}`;
     const silence = Math.max(0, ...stats.members.map(p => p.quietGap));
@@ -2722,7 +2703,7 @@ function buildCards(stats, meta, show, pack = 'none') {
     ];
     const name = show(p.a), percent = share(p.n);
     add(name, `${name}: ${award.title}, ${award.line}. ${count(p.n, 'message')}, ${percent}% of the chat. ${tiles.map(([label, value]) => `${label}: ${value}`).join('. ')}.`,
-      c => personalCard(c, p, award, percent, tiles, [YELLOW, PINK, BLUE, ORANGE][i % 4]), undefined, pack === 'sample' ? { preview: true } : {});
+      c => personalCard(c, p, award, percent, tiles, personalLook(i), name), () => personalLook(i).theme, pack === 'sample' ? { preview: true } : {});
   });
 
   // Before the Full recap is bought: the top talker's personal card as a sample, then a locked teaser of "Most laughed at".
@@ -4946,6 +4927,331 @@ loadLicence().then(() => {
 /* ===== DECK & REVEALS (worker: deck) ===== */
 /* ===== end DECK & REVEALS ===== */
 /* ===== CARD ART (worker: cards) ===== */
+// Ranking cards each get their own art, picked by a motif id passed from buildCards (never by the title text).
+// The grid stays shared: name at the top of the hero box, the number as the biggest text, the unit line under it.
+// Art is plain canvas paths. Everything here is declared as functions, so the samples drawn while the page loads can use it.
+const HERO_Y = 373, HERO_H = 594, HERO_W = INNER - 2;
+function seeded(seed) { return () => (seed = seed * 16807 % 2147483647) / 2147483647; }
+function turned(c, x, y, angle, draw) { c.save(); c.translate(x, y); c.rotate(angle); draw(); c.restore(); }
+function tinted(c, alpha, draw) { c.save(); c.globalAlpha = alpha; draw(); c.restore(); }
+function heroClip(c, draw) {
+  c.save(); c.beginPath();
+  if (c.roundRect) c.roundRect(PAD, HERO_Y, HERO_W, HERO_H, 35); else c.rect(PAD, HERO_Y, HERO_W, HERO_H);
+  c.clip(); draw(); c.restore();
+}
+// A chat bubble with its tail at the bottom left or right, sitting on a solid offset shadow.
+function bubbleArt(c, x, y, w, h, color, { tail = 'right', shadow = INK, lift = 8, lines = 0, lineColor = '#00000026' } = {}) {
+  const shape = (d, fill) => {
+    box(c, x + d, y + d, w, h, Math.min(h / 2, 30), fill);
+    if (tail === 'right') polygon(c, [[x + w - 58 + d, y + h - 20 + d], [x + w + 14 + d, y + h + 20 + d], [x + w - 8 + d, y + h - 20 + d]], fill);
+    if (tail === 'left') polygon(c, [[x + 58 + d, y + h - 20 + d], [x - 14 + d, y + h + 20 + d], [x + 8 + d, y + h - 20 + d]], fill);
+  };
+  if (shadow) shape(lift, shadow);
+  shape(0, color);
+  const pad = Math.min(34, h * .3), step = (h - 2 * pad) / Math.max(1, lines - 1), first = lines === 1 ? h / 2 : pad;
+  for (let i = 0; i < lines; i++) box(c, x + pad, y + first + i * step - 6, (w - 2 * pad) * (i === lines - 1 && lines > 1 ? .55 : 1), 12, 6, lineColor);
+}
+// "HA" in heavy rounded strokes, s tall.
+function laughArt(c, x, y, s, color) {
+  const width = s * .21, seg = (...points) => stroke(c, points, color, width), a = x + s * .98;
+  seg([x, y], [x, y + s]); seg([x + s * .6, y], [x + s * .6, y + s]); seg([x, y + s * .5], [x + s * .6, y + s * .5]);
+  seg([a, y + s], [a + s * .34, y], [a + s * .68, y + s]); seg([a + s * .17, y + s * .64], [a + s * .51, y + s * .64]);
+}
+function questionArt(c, cx, top, s, color) {
+  const width = s * .17, r = s * .23, cy = top + r + width / 2;
+  c.strokeStyle = color; c.lineWidth = width; c.lineCap = 'round'; c.lineJoin = 'round';
+  c.beginPath(); c.arc(cx, cy, r, Math.PI * 1.05, Math.PI * 2.4); c.lineTo(cx, cy + r + s * .14); c.stroke();
+  disc(c, cx, top + s - s * .1, width * .6, color);
+}
+function starArt(c, x, y, outer, inner, points, color, turn = -Math.PI / 2) {
+  polygon(c, Array.from({ length: points * 2 }, (_, i) => {
+    const a = turn + i * Math.PI / points, r = i % 2 ? inner : outer;
+    return [x + r * Math.cos(a), y + r * Math.sin(a)];
+  }), color);
+}
+const sparkleArt = (c, x, y, r, color) => starArt(c, x, y, r, r * .3, 4, color);
+function boltArt(c, x, y, s, color) {
+  polygon(c, [[.62, 0], [.08, .56], [.44, .56], [.28, 1], [.92, .4], [.56, .4], [.8, 0]].map(([px, py]) => [x + px * s * .7, y + py * s]), color);
+}
+// Background dots, stars or marks across the card, kept clear of the footer band (rewind.mjs reads it).
+function scatter(c, seed, n, draw, top = 330, bottom = 1700) {
+  const r = seeded(seed);
+  for (let i = 0; i < n; i++) draw(PAD / 2 + r() * (W - PAD), top + r() * (bottom - top), r(), i);
+}
+
+function rankArt(id) {
+  return (rankArt.table ||= {
+    owl: {
+      theme: { ...NIGHT, pattern: c => scatter(c, 11, 52, (x, y, k) => k > .8 ? sparkleArt(c, x, y, 7 + k * 6, '#59628a') : disc(c, x, y, 1.5 + k * 2.5, '#454d70'), 190) },
+      fill: c => { const g = c.createLinearGradient(0, HERO_Y, 0, HERO_Y + HERO_H); g.addColorStop(0, '#3a4aa6'); g.addColorStop(1, '#1f2756'); return g; },
+      shadow: '#07080d', name: PAPER, value: '#ffe780', label: '#d5ddf7', chip: '#30364b',
+      back(c) {
+        scatter(c, 5, 30, (x, y, k) => k > .75 ? sparkleArt(c, x, y, 8 + k * 8, '#fffbf1cc') : disc(c, x, y, 2 + k * 2, '#c9d4ff99'), HERO_Y, HERO_Y + 470);
+        const r = seeded(3);
+        for (let x = PAD; x < PAD + HERO_W; ) { // a sleeping-street skyline along the bottom, a few windows still lit
+          const w = 60 + r() * 70, h = 16 + r() * 44;
+          box(c, x, HERO_Y + HERO_H - h, w - 6, h + 20, 6, '#161c40');
+          if (h > 34 && r() > .4) box(c, x + 18, HERO_Y + HERO_H - h + 12, 14, 14, 3, '#ffe780');
+          x += w;
+        }
+      },
+      front(c, fill) {
+        disc(c, 892, 476, 82, '#ffe780');
+        disc(c, 930, 448, 70, fill);
+        sparkleArt(c, 808, 412, 18, PAPER); sparkleArt(c, 972, 590, 14, PAPER); sparkleArt(c, 790, 560, 10, '#ffe780');
+      },
+    },
+    laughedAt: {
+      theme: { background: PINK, foreground: INK, muted: '#5c1a38', divider: '#e0699d',
+        pattern: c => scatter(c, 21, 14, (x, y, k) => turned(c, x, y, (k - .5) * .8, () => laughArt(c, 0, 0, 26, '#ff9dc6'))) },
+      fill: YELLOW, name: INK, value: INK, label: INK, chip: '#ffffff8c',
+      back(c) { [[430, 420, -.3], [600, 520, .25], [560, 700, -.2], [760, 800, .3], [470, 610, .15]].forEach(([x, y, turn]) => turned(c, x, y, turn, () => laughArt(c, 0, 0, 40, '#f5c900'))); },
+      front(c) {
+        [[786, 392, 212, 100, PAPER, INK, -.07], [828, 506, 190, 92, PINK, INK, .05], [774, 614, 170, 84, INK, YELLOW, -.04]].forEach(([x, y, w, h, color, ink, turn]) => {
+          turned(c, x + w / 2, y + h / 2, turn, () => {
+            bubbleArt(c, -w / 2, -h / 2, w, h, color, { tail: 'left', shadow: color === INK ? '#b08f00' : INK, lift: 7 });
+            laughArt(c, -h * .44 * 1.85 / 2 - 6, -h * .22, h * .44, ink);
+          });
+        });
+      },
+    },
+    laugher: {
+      theme: { background: YELLOW, foreground: INK, muted: '#5c4a00', divider: '#c7a400' },
+      fill: INK, shadow: '#b08f00', name: PAPER, value: YELLOW, label: '#e8e4d8', chip: '#ffffff8c',
+      back(c) {
+        turned(c, 540, 670, -.16, () => { for (let row = -3; row <= 3; row++) for (let col = -4; col <= 3; col++) laughArt(c, col * 190 + (row % 2) * 95, row * 150 - 50, 92, '#27272f'); });
+      },
+      front(c) {
+        const x = 884, y = 488;
+        for (const a of [-2.75, -2.3, -.84, -.39]) stroke(c, [[x + Math.cos(a) * 112, y + Math.sin(a) * 112], [x + Math.cos(a) * 140, y + Math.sin(a) * 140]], PINK, 10);
+        disc(c, x + 8, y + 8, 92, '#b08f00'); disc(c, x, y, 92, YELLOW);
+        stroke(c, [[x - 52, y - 40], [x - 24, y - 24], [x - 52, y - 8]], INK, 11);
+        stroke(c, [[x + 52, y - 40], [x + 24, y - 24], [x + 52, y - 8]], INK, 11);
+        c.save(); c.beginPath(); c.moveTo(x - 58, y + 6); c.lineTo(x + 58, y + 6); c.arc(x, y + 6, 58, 0, Math.PI); c.closePath();
+        c.fillStyle = INK; c.fill(); c.clip(); disc(c, x, y + 72, 32, PINK); c.restore();
+        for (const side of [-1, 1]) { // tears flying off both sides
+          const tx = x + side * 92, ty = y + 26;
+          polygon(c, [[tx - 13, ty], [tx - side * 6, ty - 34], [tx + 13, ty]], BLUE); disc(c, tx, ty + 2, 14, BLUE);
+        }
+      },
+    },
+    delivered: {
+      theme: { background: '#d8edff', foreground: INK, muted: '#2f5675', divider: '#9cc6e6' },
+      fill: BLUE, name: INK, value: INK, label: INK, chip: '#ffffff99',
+      front(c) {
+        const x = 752, y = 396, w = 236, h = 118;
+        bubbleArt(c, x, y, w, h, PAPER, { lines: 2, lineColor: '#d6d2c6' });
+        stroke(c, [[x + w - 70, y + h - 30], [x + w - 56, y + h - 17], [x + w - 30, y + h - 46]], '#8f8c84', 8); // one grey tick: delivered, no reply
+        tinted(c, .5, () => bubbleArt(c, 812, 560, 176, 64, PAPER, { shadow: null }));
+        tinted(c, .26, () => bubbleArt(c, 862, 650, 126, 48, PAPER, { shadow: null }));
+        tinted(c, .14, () => [904, 930, 956].forEach(dx => disc(c, dx, 736, 8, PAPER)));
+      },
+    },
+    fast: {
+      theme: { background: BLUE, foreground: INK, muted: '#17384f', divider: '#4d9fd8',
+        pattern: c => scatter(c, 31, 16, (x, y, k) => stroke(c, [[x, y], [x + 90 + k * 160, y]], '#8ed0ff', 12)) },
+      fill: INK, shadow: '#21557d', name: PAPER, value: YELLOW, label: '#e3e0d6', chip: '#ffffff8c',
+      back(c) { scatter(c, 4, 18, (x, y, k) => stroke(c, [[x, y], [x + 120 + k * 260, y]], '#2a2a33', 10 + k * 10), HERO_Y + 20, HERO_Y + HERO_H - 20); },
+      front(c) {
+        [[440, 150], [486, 200], [532, 130]].forEach(([y, len]) => stroke(c, [[830 - len, y], [800, y]], YELLOW, 12));
+        boltArt(c, 822 + 9, 376 + 9, 250, '#b08f00');
+        boltArt(c, 822, 376, 250, YELLOW);
+      },
+    },
+    slow: {
+      theme: { background: '#fff0a9', foreground: INK, muted: '#5c4a00', divider: '#e2c862' },
+      fill: '#3fd6c0', name: INK, value: INK, label: INK, chip: '#ffffffb3',
+      back(c) {
+        box(c, LEAD, 916, LEAD_WIDTH, 28, 14, '#2aa893');
+        box(c, LEAD, 916, LEAD_WIDTH * .12, 28, 14, INK); // the reply, loading
+      },
+      front(c) {
+        const sx = 846, sy = 512;
+        stroke(c, [[700, 604], [790, 602]], '#9de9dd', 9);
+        box(c, 772 + 7, 556 + 7, 236, 50, 25, INK); box(c, 772, 556, 236, 50, 25, '#ffd6a8');
+        box(c, 950 + 7, 470 + 7, 50, 130, 25, INK); box(c, 950, 470, 50, 130, 25, '#ffd6a8');
+        stroke(c, [[962, 478], [948, 420]], INK, 7); stroke(c, [[988, 478], [1000, 424]], INK, 7);
+        disc(c, 948, 418, 11, INK); disc(c, 1000, 422, 11, INK);
+        disc(c, sx + 8, sy + 8, 80, INK); disc(c, sx, sy, 80, ORANGE);
+        const spiral = Array.from({ length: 48 }, (_, i) => { const a = i / 47 * Math.PI * 4.2, r = 62 * (1 - i / 52); return [sx + r * Math.cos(a), sy + r * Math.sin(a)]; });
+        stroke(c, spiral.reverse(), INK, 9);
+      },
+    },
+    starter: {
+      theme: { background: '#3fd6c0', foreground: INK, muted: '#0d3f38', divider: '#2aa893',
+        pattern: c => scatter(c, 41, 18, (x, y, k) => sparkleArt(c, x, y, 10 + k * 12, '#74e3d3')) },
+      fill: YELLOW, name: INK, value: INK, label: INK, chip: '#ffffff8c',
+      back(c) {
+        for (let i = 0; i < 18; i++) {
+          const a = i * Math.PI / 9, b = a + Math.PI / 22;
+          polygon(c, [[886, 482], [886 + Math.cos(a) * 1400, 482 + Math.sin(a) * 1400], [886 + Math.cos(b) * 1400, 482 + Math.sin(b) * 1400]], '#ffcd1a');
+        }
+      },
+      front(c) {
+        const x = 886, y = 482;
+        for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + .2; stroke(c, [[x + Math.cos(a) * 128, y + Math.sin(a) * 128], [x + Math.cos(a) * 158, y + Math.sin(a) * 158]], INK, 10); }
+        starArt(c, x + 8, y + 8, 116, 76, 12, INK); starArt(c, x, y, 116, 76, 12, PINK);
+        starArt(c, x, y, 66, 46, 12, PAPER, 0);
+        chatMark(c, x - 30, y - 24, .66, INK);
+      },
+    },
+    double: {
+      theme: { background: '#ffd6e6', foreground: INK, muted: '#7a3a57', divider: '#e3a5c1' },
+      fill: BLUE, name: INK, value: INK, label: INK, chip: '#ffffffa6',
+      front(c) {
+        [[250, PAPER], [186, PAPER], [276, PINK], [164, YELLOW]].forEach(([w, color], i) =>
+          bubbleArt(c, 1034 - w, 382 + i * 80, w, 66, color, { tail: i === 3 ? 'right' : null, lift: 6, lines: 1 }));
+      },
+    },
+    eraser: {
+      theme: undefined,
+      fill: ORANGE, name: INK, value: INK, label: INK, chip: '#efe9da',
+      back(c) {
+        [[560, 410, 150], [600, 560, 120], [440, 690, 170]].forEach(([x, y, w]) => {
+          bubbleArt(c, x, y, w, 52, '#f6913f', { shadow: null, tail: 'left' });
+          stroke(c, [[x - 10, y + 26], [x + w + 10, y + 26]], '#d66a1d', 9);
+        });
+      },
+      front(c) {
+        const x = 742, y = 392, w = 258, h = 156;
+        bubbleArt(c, x, y, w, h, PAPER, { lines: 3, lineColor: '#d8d3c6' });
+        for (let i = 0; i < 3; i++) { // each line scribbled out
+          const ly = y + 34 + i * 44, end = i === 2 ? x + 34 + (w - 68) * .55 : x + w - 34;
+          const zig = []; for (let px = x + 28, k = 0; px <= end + 6; px += 19, k++) zig.push([px, ly + (k % 2 ? -13 : 13)]);
+          stroke(c, zig, INK, 7);
+        }
+        turned(c, 908, 610, -.5, () => {
+          box(c, -86 + 7, -34 + 7, 172, 68, 16, INK);
+          box(c, -86, -34, 172, 68, 16, PINK);
+          box(c, 14, -34, 72, 68, [0, 16, 16, 0], BLUE);
+        });
+        [[800, 632, 7], [824, 654, 5], [784, 664, 6], [846, 676, 4]].forEach(([dx, dy, r]) => disc(c, dx, dy, r, '#c35a85'));
+      },
+    },
+    question: {
+      theme: { background: PINK, foreground: INK, muted: '#5c1a38', divider: '#e0699d',
+        pattern: c => scatter(c, 51, 15, (x, y, k) => turned(c, x, y, (k - .5) * .8, () => questionArt(c, 0, 0, 44 + k * 30, '#ff9dc6'))) },
+      fill: BLUE, name: INK, value: INK, label: INK, chip: '#ffffff8c',
+      back(c) { scatter(c, 9, 8, (x, y, k) => turned(c, x, y, (k - .5) * .9, () => questionArt(c, 0, 0, 70, '#63b6f0')), HERO_Y, HERO_Y + HERO_H); },
+      front(c) {
+        turned(c, 890, 500, .12, () => { questionArt(c, 9, -131, 262, INK); questionArt(c, 0, -140, 262, PAPER); });
+      },
+    },
+    monologue: {
+      theme: { background: ORANGE, foreground: INK, muted: '#4a2300', divider: '#d97a2e' },
+      fill: YELLOW, name: INK, value: INK, label: INK, chip: '#ffffff8c',
+      front(c) {
+        const x = 822, w = 152, top = 384, bottom = 790;
+        const strip = (d, color) => {
+          c.fillStyle = color; c.beginPath(); c.moveTo(x + d, top + d); c.lineTo(x + w + d, top + d);
+          for (let i = 0; i <= 8; i++) c.lineTo(x + w + d - i * w / 8, bottom + d - (i % 2 ? 18 : 0));
+          c.closePath(); c.fill();
+        };
+        strip(8, INK); strip(0, PAPER);
+        for (let i = 0, y = top + 34; y < bottom - 40; i++, y += 44) {
+          const bw = [104, 78, 116, 66, 96][i % 5];
+          box(c, x + 18, y, bw, 28, 14, i % 3 === 2 ? INK : ORANGE);
+        }
+        box(c, x - 22 + 6, 352 + 6, w + 44, 50, 25, INK); box(c, x - 22, 352, w + 44, 50, 25, PINK);
+        box(c, x - 2, 366, w + 4, 10, 5, '#ffb8d6');
+      },
+    },
+    twins: {
+      theme: { background: '#c9f3ec', foreground: INK, muted: '#1f4f48', divider: '#8fd8cc' },
+      fill: BLUE, name: INK, value: INK, label: INK, chip: '#ffffffa6',
+      front(c) { // two clocks showing the same time
+        [[836, 470], [946, 470]].forEach(([x, y]) => {
+          disc(c, x + 7, y + 7, 62, INK); disc(c, x, y, 62, PAPER);
+          c.lineWidth = 8; c.strokeStyle = INK; c.beginPath(); c.arc(x, y, 58, 0, Math.PI * 2); c.stroke();
+          stroke(c, [[x, y], [x, y - 38]], INK, 9); stroke(c, [[x, y], [x + 28, y + 14]], INK, 9); disc(c, x, y, 8, PINK);
+        });
+      },
+    },
+    duo: {
+      theme: { background: '#ffdfc2', foreground: INK, muted: '#6b3a12', divider: '#e8b48a' },
+      fill: PINK, name: INK, value: INK, label: INK, chip: '#ffffffa6',
+      front(c) {
+        const ring = (x, y, color, lift = 0) => {
+          const path = () => { c.beginPath(); if (c.roundRect) c.roundRect(x + lift, y + lift, 170, 124, 40); else c.rect(x + lift, y + lift, 170, 124); };
+          c.lineWidth = 34; c.strokeStyle = INK; path(); c.stroke();
+          if (!lift) { c.lineWidth = 18; c.strokeStyle = color; path(); c.stroke(); }
+        };
+        const a = [782, 398], b = [866, 476];
+        ring(...a, YELLOW, 7); ring(...b, BLUE, 7);
+        ring(...a, YELLOW); ring(...b, BLUE);
+        c.save(); c.beginPath(); c.rect(a[0] + 140, b[1] - 30, 60, 60); c.clip(); ring(...a, YELLOW); c.restore(); // the yellow link passes over the blue once
+        polygon(c, [[b[0] + 132, b[1] + 124], [b[0] + 176, b[1] + 168], [b[0] + 150, b[1] + 118]], INK);
+        polygon(c, [[a[0] + 22, a[1] + 116], [a[0] - 20, a[1] + 160], [a[0] + 44, a[1] + 132]], INK);
+      },
+    },
+  })[id];
+}
+
+// The hero box of a ranking card, with its art behind and around the words.
+function artLead(c, id, name, value, label) {
+  const art = rankArt(id), fill = typeof art.fill === 'function' ? art.fill(c) : art.fill;
+  box(c, PAD + 13, HERO_Y + 13, HERO_W, HERO_H, 35, art.shadow || INK);
+  box(c, PAD, HERO_Y, HERO_W, HERO_H, 35, fill);
+  if (art.back) heroClip(c, () => art.back(c));
+  art.front(c, fill);
+  text(c, name, LEAD, 544, { max: LEAD_WIDTH - 210, size: 113, min: 63, weight: 900, color: art.name });
+  text(c, value, LEAD, 790, { max: LEAD_WIDTH, size: 197, min: 74, weight: 900, color: art.value });
+  text(c, label, LEAD, 888, { max: LEAD_WIDTH, size: 52, min: 42, weight: 740, color: art.label });
+}
+// Colours for the "Also ranked" rows on a ranking card's own background.
+function artRanks(id) {
+  const { theme = {}, chip } = rankArt(id);
+  return { ink: theme.foreground || INK, chip, divider: theme.divider || LINE, muted: theme.muted || MUTED };
+}
+
+// A pale background in the family of a card's main colour, for cards that would otherwise sit on plain cream.
+function tintTheme(color) {
+  return { [YELLOW]: { background: '#fff0a9', divider: '#e2c862', muted: '#5c4a00' }, [PINK]: { background: '#ffd6e6', divider: '#e3a5c1', muted: '#7a3a57' },
+    [BLUE]: { background: '#d8edff', divider: '#9cc6e6', muted: '#2f5675' }, [ORANGE]: { background: '#ffdfc2', divider: '#e8b48a', muted: '#6b3a12' } }[color];
+}
+function habitatColor(h) { return h.peak < 5 || h.peak >= 22 ? BLUE : h.peak < 12 ? YELLOW : h.peak < 17 ? ORANGE : PINK; }
+
+// Personal cards: six looks in turn, so a row of them never looks cloned. Same words and numbers on every look.
+function personalLook(i) {
+  const looks = [
+    { color: YELLOW, shape: 'monogram' },
+    { color: PINK, shape: 'rosette', theme: { background: '#d8edff', divider: '#9cc6e6', muted: '#2f5675' } },
+    { color: BLUE, shape: 'ticket', theme: { background: '#fff0a9', divider: '#e2c862', muted: '#5c4a00' } },
+    { color: ORANGE, shape: 'bubble', theme: { background: '#c9f3ec', divider: '#8fd8cc', muted: '#1f4f48' } },
+    { color: '#3fd6c0', shape: 'monogram', theme: { background: '#ffd6e6', divider: '#e3a5c1', muted: '#7a3a57' } },
+    { color: YELLOW, shape: 'rosette', theme: { background: '#ffdfc2', divider: '#e8b48a', muted: '#6b3a12' } },
+  ];
+  return looks[i % looks.length];
+}
+// Draws the hero shape and its accent; returns how wide the award title may run.
+function personalHero(c, look, name) {
+  const { color, shape } = look, ground = look.theme?.background || PAPER, right = PAD + HERO_W;
+  poster(c, 441, color);
+  if (shape === 'monogram') {
+    disc(c, 906, 460, 96, INK);
+    c.lineWidth = 6; c.strokeStyle = color; c.beginPath(); c.arc(906, 460, 78, 0, Math.PI * 2); c.stroke();
+    text(c, (Array.from(name.trim())[0] || '').toUpperCase(), 906, 505, { max: 120, size: 128, min: 60, weight: 900, color, align: 'center' });
+  }
+  if (shape === 'rosette') {
+    const x = 900, y = 470, badge = color === YELLOW ? PINK : YELLOW;
+    polygon(c, [[x - 52, y + 40], [x - 82, y + 170], [x - 46, y + 146], [x - 22, y + 182], [x - 4, y + 52]], INK);
+    polygon(c, [[x + 52, y + 40], [x + 82, y + 170], [x + 46, y + 146], [x + 22, y + 182], [x + 4, y + 52]], INK);
+    starArt(c, x + 7, y + 7, 100, 86, 16, INK); starArt(c, x, y, 100, 86, 16, badge);
+    disc(c, x, y, 62, INK); starArt(c, x, y, 40, 17, 5, badge);
+  }
+  if (shape === 'ticket') {
+    for (const y of [432, 480, 528, 576, 624, 672, 720, 768]) box(c, 806, y, 6, 26, 3, '#17171c59');
+    disc(c, PAD, 594, 34, ground); disc(c, right + 13, 607, 34, ground); disc(c, right, 594, 34, ground);
+    starArt(c, 906 + 6, 560 + 6, 70, 30, 5, INK); starArt(c, 906, 560, 70, 30, 5, PAPER);
+  }
+  if (shape === 'bubble') {
+    polygon(c, [[PAD + 70 + 13, 800], [PAD + 44 + 13, 866], [PAD + 160 + 13, 800]], INK);
+    polygon(c, [[PAD + 70, 800], [PAD + 44, 853], [PAD + 160, 800]], color);
+    box(c, 806 + 7, 424 + 7, 176, 84, 42, INK); box(c, 806, 424, 176, 84, 42, PAPER);
+    [850, 894, 938].forEach((x, i) => disc(c, x, 466, 15, i === 1 ? '#17171c99' : INK));
+  }
+  return LEAD_WIDTH - 230;
+}
 /* ===== end CARD ART ===== */
 /* ===== LIBRARY, FAVOURITES, BADGES, REFERRALS (worker: library) ===== */
 /* ===== end LIBRARY, FAVOURITES, BADGES, REFERRALS ===== */
