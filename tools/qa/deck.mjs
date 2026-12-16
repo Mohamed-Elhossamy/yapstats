@@ -18,7 +18,7 @@ async function open(options = {}, { app = false, chat = 'flat7-chat.txt', storag
     // What the app's native side is asked to do (haptics), and which cards the library would hear about.
     globalThis.__haptics = []; globalThis.__shown = [];
     globalThis.webkit = { messageHandlers: { yapstats: { postMessage: m => { if (m?.type === 'haptic') globalThis.__haptics.push(m.style); } } } };
-    globalThis.yapstatsCardShown = index => globalThis.__shown.push(index);
+    { let real; Object.defineProperty(globalThis, 'yapstatsCardShown', { configurable: true, get: () => index => { globalThis.__shown.push(index); real?.(index); }, set: fn => { real = fn; } }); } // records the call and still runs the page's own handler (the library)
     if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); for (const [k, v] of Object.entries(storage)) localStorage.setItem(k, v); }
   }, [app, storage]);
   const page = await ctx.newPage();

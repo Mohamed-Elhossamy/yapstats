@@ -13,7 +13,7 @@ async function open(options = {}) {
   const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, hasTouch: true, isMobile: true, ...options });
   await ctx.addInitScript(() => {
     globalThis.Capacitor = { isNativePlatform: () => true, Plugins: {} };
-    window.__quizDone = []; window.yapstatsQuizDone = result => window.__quizDone.push(result);
+    window.__quizDone = []; { let real; Object.defineProperty(globalThis, 'yapstatsQuizDone', { configurable: true, get: () => result => { globalThis.__quizDone.push(result); real?.(result); }, set: fn => { real = fn; } }); } // records the call and still runs the page's own handler (the library)
     window.__audio = { tones: 0 };
     const Real = window.AudioContext, osc = Real.prototype.createOscillator;
     Real.prototype.createOscillator = function () { window.__audio.tones++; return osc.call(this); };

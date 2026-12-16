@@ -66,7 +66,7 @@ const home = async page => { await page.click('#brand'); await page.waitForTimeo
 {
   const { ctx, page } = await open();
   assert.equal(await page.isVisible('.lib-teaser'), true);
-  const teaser = await page.evaluate(() => ({ library: document.getElementById('library').getBoundingClientRect().top, button: document.querySelector('label[for=file]').getBoundingClientRect().bottom }));
+  const teaser = await page.evaluate(() => ({ library: document.getElementById('library').getBoundingClientRect().top, button: document.getElementById('pick').getBoundingClientRect().bottom }));
   assert.ok(teaser.button < 852 && teaser.library > teaser.button, JSON.stringify(teaser)); ok('first visit: one compact teaser under the start button, which stays on screen');
   await page.evaluate(() => document.querySelector('.sample-link').click());
   await page.waitForSelector('#result:not([hidden])', { state: 'attached', timeout: 20000 }); await page.click('#rewindSkip'); await toFinale(page);

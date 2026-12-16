@@ -19,6 +19,8 @@ node polish.mjs      # 7 checks: sample chat, loading cards, unlock lands on the
 node rewind.mjs      # 27 checks: Group Chat Rewind intro (steps, 8 s cap, tap, Skip, reduced motion, no message text), hook screens,
                      # Send it to the chat + the share count, yapstats.tech on every image, a two-person chat, 375px/390px/desktop,
                      # and no card painted in any frame before the quiz closes
+node home.mjs        # 23 checks: one-button home (website and app), the guided export on iPhone, Android and a computer,
+                     # the app's settings sheet, the loading screen's equaliser, count, lines and haptics, reduced motion
 node sound.mjs       # 9 checks: sounds only after a tap, intro/quiz/swipe sounds, the off switch is remembered, no audio files
 node library.mjs     # 28 checks: My chats kept/listed/sorted/reopened/removed, the sample keeps nothing, favourites, gems revealed once at a
                      # calm moment, invite ?r= capture and the one {r} ping, the app sends nothing (SHOTS=<folder> saves screenshots)

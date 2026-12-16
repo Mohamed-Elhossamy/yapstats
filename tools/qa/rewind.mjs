@@ -172,15 +172,15 @@ const count = page => page.textContent('#storyCount');
   await ctx.close();
 }
 
-// 5. Landing at 375px and 390px, and the desktop: export steps and the sample link under the upload button, no scrolling.
+// 5. Landing at 375px and 390px, and the desktop: the sample link under the main button, no scrolling.
 for (const [width, height, mobile] of [[390, 844, true], [375, 812, true], [1280, 800, false]]) {
   const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: mobile, isMobile: mobile });
   const page = await ctx.newPage(); page.on('pageerror', e => errors.push(String(e)));
   await page.goto(SITE); await page.waitForTimeout(700);
-  const spots = await page.evaluate(() => ['label[for=file]', '.quick-guide summary', '.start-sample'].map(s => document.querySelector(s).getBoundingClientRect()).map(r => [Math.round(r.top), Math.round(r.bottom)]));
-  // on a phone they stack; on a wide screen the export steps and the sample link share a row
-  assert.ok(spots[0][1] <= spots[1][0] && spots[0][1] <= spots[2][0] && Math.max(spots[1][1], spots[2][1]) <= height, JSON.stringify(spots));
-  ok(`${width}px: upload, then export steps, then the sample link, all above the fold`);
+  const spots = await page.evaluate(() => ['#pick', '.start-sample'].map(s => document.querySelector(s).getBoundingClientRect()).map(r => [Math.round(r.top), Math.round(r.bottom)]));
+  // the main button (first visit: Get my chat, which opens the guided export), then the sample link under it
+  assert.ok(spots[0][1] <= spots[1][0] && spots[1][1] <= height, JSON.stringify(spots));
+  ok(`${width}px: the main button, then the sample link, all above the fold`);
   if (!mobile) { assert.equal(await page.isVisible('#desktopNote'), true); ok('desktop: the on-a-computer hint is still there'); }
   if (!mobile) {
     await page.setInputFiles('#file', 'flat7-chat.txt'); await page.waitForSelector('#rewind:not([hidden])'); await page.keyboard.press('Escape');
