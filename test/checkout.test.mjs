@@ -13,7 +13,7 @@ const body = name => script.slice(script.indexOf(name), script.indexOf('\n}\n', 
 
 test('no buy button opens checkout in a new tab', () => {
   for (const tag of page.match(/<a class="(?:checkout-link|pack-buy)[^"]*"[^>]*>/g)) assert.doesNotMatch(tag, /target=/, tag);
-  assert.equal(page.match(/<a class="(?:checkout-link|pack-buy)[^"]*"/g).length, 3);
+  assert.equal(page.match(/<a class="(?:checkout-link|pack-buy)[^"]*"/g).length, 2); // the full-recap section and the offer card; the hero bar went (16 Dec)
 });
 
 test('every buy button counts the tap and goes through goToCheckout, which counts the checkout and keeps the recap', () => {

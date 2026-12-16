@@ -15,7 +15,7 @@ const page = await ctx.newPage(); page.on('pageerror', e => errors.push(String(e
 await page.goto(`http://127.0.0.1:${process.env.QA_PORT || 8788}/`); await page.waitForTimeout(600);
 assert.equal(await page.isVisible('#inApp'), false); ok('no in-app notice in a normal browser');
 // phone order: upload button, then sample cards, then the paid offer
-const order = await page.evaluate(() => ['pick', 'fan', 'heroOffer'].map(id => Math.round(document.getElementById(id).getBoundingClientRect().top)));
+const order = await page.evaluate(() => ['pick', 'fan', 'fullOption'].map(id => Math.round(document.getElementById(id).getBoundingClientRect().top)));
 assert.ok(order[0] < order[1] && order[1] < order[2], String(order)); ok('phone: sample cards sit between the upload button and the offer');
 assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true); ok('landing has no sideways overflow');
 // a file that is not a chat gives a readable error and stays on the landing page
