@@ -125,6 +125,8 @@ const watchFrames = (page, index, ms) => page.evaluate(([index, ms]) => new Prom
   assert.equal(await page.evaluate(() => document.querySelectorAll('#cards .slide:not([aria-hidden]) img')[0].src.startsWith('blob:')), true); ok('coming back shows the card face up, once per recap');
   // the finale lands with a success
   await page.keyboard.press('End'); await page.waitForTimeout(900);
+  assert.equal(await count(page), 'Full recap'); // the offer is last; the finale sits just before it
+  await page.keyboard.press('ArrowLeft'); await page.waitForTimeout(900);
   assert.equal(await count(page), 'Group Chat Rewind'); assert.equal((await haptics(page)).at(-1), 'success'); ok('the finale lands with a success');
   const shown = await page.evaluate(() => globalThis.__shown);
   assert.equal(shown[0], 0); assert.ok(shown.includes(2) && shown.at(-1) >= 10, JSON.stringify(shown)); ok('yapstatsCardShown(index) is called for every card shown');
