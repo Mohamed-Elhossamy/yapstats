@@ -154,9 +154,11 @@ for (const [width, height] of [[393, 852], [375, 667]]) {
     const sizes = await page.evaluate(() => [...document.querySelectorAll('#guide button:not([hidden]), #guide a:not([hidden])')].filter(b => b.offsetParent).map(b => Math.round(Math.min(b.getBoundingClientRect().height, b.getBoundingClientRect().width))));
     assert.ok(sizes.every(s => s >= 40), sizes.join()); ok('every control in the lesson is a real button at least 44px to tap (40 for the inline text link)');
     await page.click('#guideBack'); await page.click('#guideBack'); await page.click('#guideBack'); await page.click('#guideBack'); await page.waitForTimeout(400);
-    await page.click('#guideStage .glink'); await page.waitForTimeout(500);
-    assert.ok(await page.evaluate(() => document.documentElement.classList.contains('guide-open') && !document.getElementById('guide').open));
-    ok('app: "Instagram or TikTok instead?" opens the full guide screen');
+    const links = await page.$$eval('#guideStage .gstep:last-child .glink', els => els.map(e => e.textContent));
+    assert.deepEqual(links, ['Instagram instead?', 'TikTok instead?']);
+    await page.click('#guideStage .gstep:last-child .glink >> text=TikTok instead?'); await page.waitForTimeout(500);
+    assert.ok(await page.evaluate(() => document.getElementById('guide').open)); assert.match(await title(page), /Settings and privacy/);
+    ok('app: "TikTok instead?" swaps the guide to TikTok steps in place');
   }
   await ctx.close();
 }

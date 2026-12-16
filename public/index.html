@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="google-site-verification" content="FoYI_OkL-LZCcm1XIKG5K9ccwXiT-C5OTZuSLFCnlmQ">
 <meta name="apple-itunes-app" content="app-id=6839611903">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4nec2VrfdzVmkZnlM0DiydCz+RP3ezjfqARUkGS5+Ro='; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wrwrDljTEAtf/n7bfjNQHmmXXfqPRpqbm2IB9q4MfS8='; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Free WhatsApp chat analyser for groups: see who sends the most messages, busiest hour and top emojis as cards to share. Your chat stays on your device.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='y' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffe45c'/%3E%3Cstop offset='1' stop-color='%23ffc62a'/%3E%3C/linearGradient%3E%3Cg id='b'%3E%3Crect x='22.5' y='23.5' width='58' height='40' rx='10'/%3E%3Cpath d='M28.5 59.5V79.5L46.5 61.5z'/%3E%3C/g%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23y)'/%3E%3Cuse href='%23b' x='4' y='4' fill='%23c4961e'/%3E%3Cuse href='%23b' fill='%2317171c'/%3E%3Cg fill='%23ffd633'%3E%3Crect x='33.9' y='36.5' width='7.2' height='16' rx='3.6'/%3E%3Crect x='47.9' y='30.5' width='7.2' height='22' rx='3.6'/%3E%3Crect x='61.9' y='38.5' width='7.2' height='14' rx='3.6'/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
@@ -5591,19 +5591,56 @@ const MOCK = {
   },
   save: os => `${MOCK.info(os)}<div class="ms-dim"></div><div class="ms-save"><div class="ms-save-top"><span>Cancel</span><b>Save</b></div>
     <div class="ms-group"><div class="ms-item ms-folder">On My iPhone</div><div class="ms-item ms-folder">iCloud Drive</div></div></div>`,
-  toast: (os, on, aim) => `<div class="ms-toast">${aim === 'mail' ? 'Sent' : 'Saved'}</div>`,
-  files: (os, on) => `<div class="ms-title">${os === 'android' ? 'Downloads' : 'Recents'}</div><div class="ms-search"></div><div class="ms-files">
-    <div class="ms-file${hit(on)}"><i class="zip"></i><div><b>WhatsApp Chat - Flat 12</b><small>Just now · 412 KB</small></div></div>
+  toast: (os, on, aim) => `<div class="ms-toast">${{ mail: 'Sent', export: 'Export started', request: 'Requested' }[aim] || 'Saved'}</div>`,
+  files: (os, on, aim) => `<div class="ms-title">${os === 'android' ? 'Downloads' : 'Recents'}</div><div class="ms-search"></div><div class="ms-files">
+    <div class="ms-file${hit(on)}"><i class="zip"></i><div><b>${{ instagram: 'Instagram export', tiktok: 'TikTok data' }[aim] || 'WhatsApp Chat - Flat 12'}</b><small>Just now · ${aim ? '2.1 MB' : '412 KB'}</small></div></div>
     <div class="ms-file"><i class="zip" style="background:#e9f3ff"></i><div><b>Boarding pass</b><small>Yesterday · 88 KB</small></div></div>
     <div class="ms-file"><i class="zip" style="background:#fff2c7"></i><div><b>Flat budget</b><small>Monday · 31 KB</small></div></div></div>`,
+  // Instagram and TikTok: settings screens, drawn as one list each. '*' marks the row to tap.
+  ...Object.fromEntries(Object.entries({
+    igMenu: ['Settings and activity', ['*Accounts Centre', 'Saved', 'Archive', 'Your activity', 'Notifications', 'Time management']],
+    igCentre: ['Accounts Centre', ['Profiles', 'Connected experiences', 'Personal details', 'Password and security', '*Your information and permissions', 'Ad preferences']],
+    igInfo: ['Your information and permissions', ['Access your information', '*Export your information', 'Search history', 'Transfer a copy of your information']],
+    igCreate: ['Export your information', ['*Create export', 'Current activity', 'Past exports']],
+    igWhere: ['Choose where to export', ['*Export to device', 'Export to external service']],
+    igCustom: ['Confirm your export', ['Customise information: Messages', 'Date range: All time', '*Format: JSON', 'Media quality: Lower', '*Start export']],
+    ttMenu: ['Settings and privacy', ['*Account', 'Privacy', 'Security and permissions', 'Notifications', 'Screen time']],
+    ttAccount: ['Account', ['Account information', 'Password', 'Switch to Business Account', '*Download your data', 'Deactivate or delete account']],
+    ttData: ['Download your data', ['Request data', 'Download data', 'Messages: included', '*File format: JSON', '*Request data']],
+  }).map(([key, [title, rows]]) => [key, (os, on) => {
+    const last = rows.filter(row => row[0] === '*').length > 1 ? rows.length - 1 : rows.findIndex(row => row[0] === '*'); // two marks: tap the last after setting the first
+    return `<div class="ms-head"><i class="chev"></i><div class="nm"><b>${title}</b></div></div><div class="ms-info"><div class="ms-scroll"><div class="ms-group">${
+      rows.map((row, i) => `<div class="ms-item go${i === last ? hit(on) : ''}"><span>${row.replace('*', '')}</span></div>`).join('')}</div></div></div>`;
+  }])),
   yap: () => `<div class="ms-yap">${YAP_ICON}<b>Flat 12</b><small>Your recap is ready</small><span><i style="--c:#ff7eb6;--r:-12deg"></i><i style="--c:#74c5ff;--r:2deg"></i><i style="--c:#ff9b4a;--r:14deg"></i></span></div>`,
 };
 // kind: 'ios', 'android' or 'desktop' (iPhone taps, then send the file over). Each step: the screen with the control
 // (`screen`), what the tap opens (`next`) and how it arrives (`go`: push, up, pop or toast).
-function guideSteps(kind = GUIDE_OS) {
+// Instagram and TikTok take a data download from their settings, so their steps walk those screens instead. TikTok is
+// read in the app only, so the website never offers it.
+const GUIDE_SOURCES = ['whatsapp', 'instagram', ...IN_APP ? ['tiktok'] : []];
+const SOURCE_NAME = { whatsapp: 'WhatsApp', instagram: 'Instagram', tiktok: 'TikTok' };
+function guideSteps(kind = GUIDE_OS, source = 'whatsapp') {
   const os = kind === 'android' ? 'android' : 'ios', phone = kind !== 'desktop', app = IN_APP && !ON_MAC;
+  const others = GUIDE_SOURCES.filter(other => other !== source);
+  const pick = { title: 'Pick <mark>the file</mark>', screen: 'files', aim: source === 'whatsapp' ? '' : source, next: 'yap', go: 'pop', finish: true };
+  if (source === 'instagram') return [
+    { title: 'Open <mark>Accounts Centre</mark>', screen: 'igMenu', next: 'igCentre', go: 'push', others, body: 'On your profile, tap the menu (top right), then Accounts Centre.' },
+    { title: 'Tap <mark>Your information</mark>', screen: 'igCentre', next: 'igInfo', go: 'push', body: 'It’s called Your information and permissions.' },
+    { title: 'Tap <mark>Export your information</mark>', screen: 'igInfo', next: 'igCreate', go: 'push', body: '' },
+    { title: 'Tap <mark>Create export</mark>', screen: 'igCreate', next: 'igWhere', go: 'push', body: 'Pick your Instagram profile if it asks.' },
+    { title: 'Tap <mark>Export to device</mark>', screen: 'igWhere', next: 'igCustom', go: 'push', body: '' },
+    { title: 'Messages, All time, <mark>JSON</mark>', screen: 'igCustom', aim: 'export', next: 'toast', go: 'toast', body: 'Set those three, then tap <b>Start export</b>.' },
+    { ...pick, body: 'Instagram tells you when it’s ready. Download the ZIP, then choose the whole ZIP here.' },
+  ].map(step => ({ ...step, os, open: phone && !step.finish && 'instagram' }));
+  if (source === 'tiktok') return [
+    { title: 'Open <mark>Settings and privacy</mark>', screen: 'ttMenu', next: 'ttAccount', go: 'push', others, body: 'In TikTok: Profile, then the menu (top right).' },
+    { title: 'Tap <mark>Download your data</mark>', screen: 'ttAccount', next: 'ttData', go: 'push', body: 'It’s under Account.' },
+    { title: 'JSON, then <mark>Request data</mark>', screen: 'ttData', aim: 'request', next: 'toast', go: 'toast', body: 'Keep messages included.' },
+    { ...pick, body: 'It can take a few days. Then tap Download data, Download, and choose the file here.' },
+  ].map(step => ({ ...step, os }));
   return [
-    { title: 'Open your <mark>group chat</mark>', screen: 'chats', next: 'chat', go: 'push', other: app ? 'Instagram or TikTok instead?' : 'Instagram instead?',
+    { title: 'Open your <mark>group chat</mark>', screen: 'chats', next: 'chat', go: 'push', others,
       body: phone ? 'In WhatsApp, tap the group you want to recap.' : 'On your phone, open WhatsApp and tap the group.' },
     ...os === 'android' ? [
       { title: 'Tap the <mark>three dots</mark>', screen: 'chat', next: 'menu', go: 'up', body: 'Top right of the chat.' },
@@ -5618,9 +5655,9 @@ function guideSteps(kind = GUIDE_OS) {
       : app ? { title: 'Tap <mark>Yapstats</mark>', screen: 'share', aim: 'yapstats', next: 'yap', go: 'pop', body: 'If it’s not in the row, tap <b>Save to Files</b> instead.' }
       : phone ? { title: 'Tap <mark>Save to Files</mark>', screen: 'share', aim: 'files', next: 'save', go: 'up', body: 'Then tap <b>Save</b>, top right.' }
       : { title: 'Send it to <mark>this computer</mark>', screen: 'share', aim: 'mail', next: 'toast', go: 'toast', body: 'Email it to yourself, or AirDrop it to a Mac.' },
-    { title: 'Pick <mark>the file</mark>', screen: 'files', next: 'yap', go: 'pop', finish: true,
+    { ...pick,
       body: app ? 'If you saved it to Files, pick it below.' : phone ? 'Tap below and choose the .zip you just saved.' : 'Click below and choose the .zip you sent here.' },
-  ].map(step => ({ ...step, os, whatsapp: phone && !step.finish }));
+  ].map(step => ({ ...step, os, open: phone && !step.finish && 'whatsapp' }));
 }
 // The drawn phone for one step: the screen with its control (A), the screen the tap opens (B), the spotlight and the finger.
 function mockView(step) {
@@ -5672,10 +5709,10 @@ function stepView(step, index) {
     body.innerHTML = step.body;
     copy.append(body);
   }
-  if (step.other) {
-    const other = tag('button', 'glink', step.other);
+  for (const source of step.others || []) {
+    const other = tag('button', 'glink', `${SOURCE_NAME[source]} instead?`);
     other.type = 'button';
-    other.addEventListener('click', otherGuide);
+    other.addEventListener('click', () => otherGuide(source));
     copy.append(other);
   }
   if (step.finish) {
@@ -5718,7 +5755,8 @@ function showStep(index, direction) {
   bar.setAttribute('aria-valuetext', `Step ${index + 1} of ${guide.steps.length}`);
   $('guideBack').setAttribute('aria-label', index ? 'Back' : 'Close');
   $('guideWhatsApp').hidden = GUIDE_OS === 'desktop'; // phones only: a computer is told to use the phone
-  $('guideWhatsApp').classList.toggle('gone', !step.whatsapp);
+  $('guideWhatsApp').classList.toggle('gone', !step.open);
+  if (step.open) { $('guideWhatsApp').href = `${step.open}://app`; $('guideWhatsApp').lastChild.textContent = `Open ${SOURCE_NAME[step.open]}`; }
   $('guideSkip').classList.toggle('gone', last);
   $('guideNext').textContent = last ? 'Choose my export' : 'Continue';
 }
@@ -5756,11 +5794,15 @@ function closeGuide() {
   dialog.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(40px)', opacity: 0 }], { duration: 220, easing: 'cubic-bezier(.4,0,.7,.2)', fill: 'forwards' })
     .finished.catch(() => {}).then(() => { dialog.close(); delete dialog.dataset.closing; dialog.getAnimations().forEach(a => a.cancel()); });
 }
-// Instagram and TikTok take a data download, not a share: those steps are in the full guide.
-function otherGuide() {
-  closeGuide();
-  if (IN_APP) { showGuide(true); scrollTo(0, 0); }
-  else $('export-guide').scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+// Another app's steps, in the same guide from its first step.
+function otherGuide(source) {
+  guide.steps = guideSteps(GUIDE_OS, source);
+  guide.backAt = -1;
+  track('guide');
+  feel('pop');
+  sfx.play('pop');
+  showStep(0, 1);
+  $('guideTitle')?.focus({ preventScroll: true });
 }
 $('guideNext').addEventListener('click', () => {
   if (guide.at < guide.steps.length - 1) return guideStep(1);
