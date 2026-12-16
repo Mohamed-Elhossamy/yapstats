@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="google-site-verification" content="FoYI_OkL-LZCcm1XIKG5K9ccwXiT-C5OTZuSLFCnlmQ">
 <meta name="apple-itunes-app" content="app-id=6839611903">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src data:; script-src 'sha256-j7gKclEkTtLQ7IbNHDklhmIGVnZOrLgJySak3EFfpmM='; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src data:; script-src 'sha256-jgEGJ0mUvKuU7uu4uy1xhScI5UhzR+edkir+3XAYtLw='; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Free WhatsApp chat analyser for groups: see who sends the most messages, busiest hour and top emojis as cards to share. Your chat stays on your device.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='y' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffe45c'/%3E%3Cstop offset='1' stop-color='%23ffc62a'/%3E%3C/linearGradient%3E%3Cg id='b'%3E%3Crect x='22.5' y='23.5' width='58' height='40' rx='10'/%3E%3Cpath d='M28.5 59.5V79.5L46.5 61.5z'/%3E%3C/g%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23y)'/%3E%3Cuse href='%23b' x='4' y='4' fill='%23c4961e'/%3E%3Cuse href='%23b' fill='%2317171c'/%3E%3Cg fill='%23ffd633'%3E%3Crect x='33.9' y='36.5' width='7.2' height='16' rx='3.6'/%3E%3Crect x='47.9' y='30.5' width='7.2' height='22' rx='3.6'/%3E%3Crect x='61.9' y='38.5' width='7.2' height='14' rx='3.6'/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
@@ -649,7 +649,7 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
   .is-app .fan { width: min(80%, 460px, calc((var(--app-h, 100svh) - 600px) * 1.1)); margin-inline: auto; }
 }
 /* ===== HOME & GUIDED EXPORT (worker: home) ===== */
-/* Home: one button. First time it says "Get my chat" and opens the guided export; after that "Choose a chat export",
+/* Home: one button. First time it says "Make my recap" and opens the guided export; after that "Choose export file",
    with "How do I export?" beside the sample link. */
 .pick .pick-again, .guide-done .pick .pick-new { display: none; }
 .guide-done .pick .pick-again { display: block; }
@@ -1086,7 +1086,7 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 .slide.hooked .card { animation-duration: 0s, 6s; } /* under its card back the card holds still, so nothing ever shows round the edges; same names, so it never replays later */
 @keyframes deck-land { 0%, 26%, 56%, 80% { animation-timing-function: cubic-bezier(.37,0,.63,1); } 26% { scale: 1.032; } 56% { scale: .995; } 80% { scale: 1.003; } }
 .cards.flipping .slide[aria-hidden] { visibility: hidden; } /* while a card is edge-on, the pile under it stays out of sight */
-/* Swipe up (like TikTok): the slides are stacked in one cell and moved by the script, nothing scrolls. */
+/* Vertical swipes: the slides are stacked in one cell and moved by the script, nothing scrolls. */
 .cards.vertical { display: grid; overflow: visible; scroll-snap-type: none; touch-action: none; }
 .cards.vertical > .slide { grid-area: 1 / 1; }
 .viewer:has(> .cards.vertical) .story-nav .arrow .icon { rotate: 90deg; }
@@ -1524,6 +1524,84 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
   .rw-sheet.opened .hook-chest .lid { transition: none; }
 }
 /* ===== end REWARDS: QUESTS, CHESTS, CARD LOOKS ===== */
+/* Recap invitation. The miniature stack echoes the actual cards. */
+#landing .actions #pick {
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto; width:min(100%,410px);
+  min-height:78px; padding:10px 14px; gap:12px; color:#18171b; background:#ffda36;
+  border:2px solid #18171b; border-radius:21px; box-shadow:0 5px 0 #18171b,inset 0 3px 0 #fff6;
+  font:850 clamp(1.05rem,4.8vw,1.32rem)/1.13 var(--sans); letter-spacing:-.035em;
+  white-space:normal; animation:none; transition:translate .16s ease,box-shadow .16s ease;
+}
+#landing .actions #pick:active {translate:0 4px;box-shadow:0 1px 0 #18171b}
+#pick .invite {width:51px;overflow:visible}
+#pick .pick-copy {display:grid;gap:4px;text-align:left}
+#pickHelp {font-size:.76rem;letter-spacing:0;font-weight:650;line-height:1.2;color:#4d390b}
+#landing .actions #pick .pick-go {width:38px;height:38px;background:#19181d;color:white;border-radius:50%}
+#landing .pick-go::before,#landing .pick-cards {display:none}
+#landing .start-help {margin-top:10px;gap:0 18px}
+@media(max-width:370px){
+ #landing .actions #pick {padding:9px;gap:7px;font-size:1rem}
+ #pick .invite{width:38px}
+ #pickHelp{font-size:.7rem}
+}
+@media(prefers-reduced-motion:no-preference){
+ .brand-icon .logo > g:last-child rect {transform-box:fill-box;transform-origin:bottom;animation:talk-bars 2.7s ease-in-out infinite}
+ .brand-icon .logo > g:last-child rect:nth-child(2){animation-delay:-.33s}
+ .brand-icon .logo > g:last-child rect:nth-child(3){animation-delay:-.57s}
+ @keyframes talk-bars {0%,48%,100%{transform:scaleY(1)}12%{transform:scaleY(.48)}25%{transform:scaleY(1.09)}35%{transform:scaleY(.73)}}
+ #pick:hover .invite {rotate:-7deg}
+ #pick .invite{transition:rotate .24s var(--ease)}
+ .loading .eq {animation:float-mark 2.2s ease-in-out infinite;will-change:transform}
+ @keyframes float-mark {0%,100%{transform:translate3d(0,3px,0) rotate(1deg)}50%{transform:translate3d(0,-7px,0) rotate(5deg)}}
+}
+.load-meta {order:2;display:flex;justify-content:space-between;font:750 .85rem/1.35 var(--sans);font-variant-numeric:tabular-nums;width:100%;margin-top:12px}
+.loading .load-track {margin:0;height:16px;border-width:2px;box-shadow:none;overflow:hidden}
+#loadingFill {transform-origin:left;transform:scaleX(var(--load,0));transition:transform 105ms linear;will-change:transform}
+#loadingFill::before {clip-path:none;transition:none;animation:none;background:linear-gradient(90deg,#ffb21d,#ffd93c 75%,#ffe895)}
+#threads {padding-block:clamp(12px,4svh,36px)}
+#threads .panel {gap:12px;padding:clamp(14px,4vw,26px);border-radius:24px;min-width:0}
+#threadTitle {letter-spacing:-.05em;line-height:1.07}
+#threadFilter {border-radius:14px;min-height:50px;font-size:16px;width:100%}
+#threadCount {font-size:.88rem;font-weight:750;color:var(--muted)}
+#threadRows {display:grid;gap:8px;overflow:auto;max-height:clamp(120px,32svh,350px);overscroll-behavior:contain;padding:2px}
+.thread-choice {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px;border-radius:15px;border:1.5px solid var(--line);text-align:left;font:700 .97rem/1.32 var(--sans);min-height:52px;color:inherit;background:var(--surface-raised);overflow-wrap:anywhere;cursor:pointer}
+.thread-choice::after {content:'';width:17px;height:17px;flex:none;border:2px solid currentColor;border-radius:50%;opacity:.48}
+.thread-choice[aria-pressed=true] {background:#fff0af;color:#16161b;border-color:#16161b}
+.thread-choice[aria-pressed=true]::after {opacity:1;background:#16161b;box-shadow:inset 0 0 0 4px #fff0af}
+#threads .actions {display:grid;grid-template-columns:1fr;gap:14px;margin-top:4px}
+#threads .actions .btn {width:100%;margin:0;min-height:46px}
+#threads #changeExport {border:0;box-shadow:none;background:transparent}
+#threads .field[hidden],#threads .thread-choice[hidden] {display:none}
+#result .viewer .story-nav {margin-top:18px;isolation:isolate;z-index:11}
+#storyCount {position:relative;z-index:11;line-height:1.3;overflow-wrap:anywhere;text-wrap:balance;padding:2px 0;font-weight:760}
+#result .cards.vertical {overflow:clip;overflow-clip-margin:10px}
+#result .cards.dragging .slide .card {animation:none;will-change:transform,translate,rotate}
+#result .cards.settling .slide .card {animation:none}
+#result .slide:not([aria-hidden]) .card {animation:none}
+#result #bulkActions,#result #storyTools {gap:12px;row-gap:14px;margin-block:12px 4px;flex-wrap:wrap}
+#result #bulkActions .btn,#result #storyTools .btn {white-space:normal;line-height:1.18;min-height:46px;padding-block:9px;text-align:center;overflow-wrap:anywhere}
+#result #bulkActions .btn {flex:1 1 122px}
+#result #bulkActions #send {flex:1.3 1 146px}
+#result #bulkActions:not([hidden]) ~ #storyTools {margin-top:16px}
+#result .hook {transform-origin:50% 46%;overflow:hidden}
+.rw-track .rw-bar {height:15px;border-radius:8px;background:var(--trough);box-shadow:inset 0 1px 3px #0003}
+.rw-track .rw-fill {background:linear-gradient(90deg,#30d6b9,#78dafa 45%,#be96ff 78%,#ffba49);animation:none;box-shadow:inset 0 3px 0 #fff4}
+.rw-track .rw-head {background:#fff5c5;rotate:45deg;border:2px solid #19171d;border-radius:5px;box-shadow:inset 3px 3px 0 #fff,inset -4px -4px 0 #ffbe23;animation:none;width:19px;height:19px}
+.rw-track .rw-marks li.next .rw-cp {animation:none}
+.rw-track .rw-marks li.next .rw-cp::after {animation:none;border-color:#ffd42a}
+.rw-gems li {padding:2px;border-radius:25%;background:#ffffff0d}
+.burst .prism {position:absolute;top:0;left:0;width:19px;height:20px;clip-path:polygon(20% 0,80% 0,100% 37%,50% 100%,0 37%);background-image:linear-gradient(115deg,#fff7 33%,transparent 34%),linear-gradient(45deg,transparent 50%,#fff6 51% 64%,transparent 65%)}
+@media(prefers-reduced-motion:no-preference){
+ .rw-sheet.opened .hook-chest .lid,.hook.open .hook-chest .lid {transform:translateY(-32%) rotate(-24deg)}
+ .hook-chest:has(.lid) .seam {filter:drop-shadow(0 0 6px #fff4b1)}
+}
+@media(prefers-reduced-motion:reduce){#loadingFill {transition:none}}
+#result #hook {scale:1;box-shadow:0 0 0 calc(var(--charge)*1px) #ffd92e,0 0 0 calc(var(--charge)*2px) #ff7eb6,0 0 18px #ffab6050}
+#result #hook.held {transition:none}
+#result #hook.open .hook-chest svg {scale:1.12;transition:scale .28s var(--ys-pop)}
+#result .story-count {background:var(--surface);border-radius:12px;padding:4px 8px;width:fit-content;max-width:100%;margin-inline:auto}
+@media(prefers-reduced-motion:reduce){#result #hook.open .hook-chest svg {transition:none;scale:1}}
+
 </style>
 </head>
 <body>
@@ -1551,8 +1629,10 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
         <div class="actions">
           <input class="vh" type="file" id="file" accept=".zip,.txt,.json" tabindex="-1" aria-label="Chat export file">
           <button class="btn primary pick" id="pick" type="button">
-            <span class="pick-shine" aria-hidden="true"></span>
-            <span id="pickText">Get my chat</span>
+            <svg class="invite" aria-hidden="true" viewBox="0 0 58 54" fill="none" stroke="#17171c" stroke-width="2.6" stroke-linejoin="round">
+              <g transform="rotate(-14 22 27)"><rect x="6" y="6" width="31" height="39" rx="6" fill="#ff86b8"/><path d="M13 14h13M13 20h8" stroke-linecap="round"/></g>
+              <g transform="rotate(9 34 30)"><rect x="19" y="12" width="31" height="38" rx="6" fill="#fffaf0"/><path d="M25 26q0-6 6-6h7q6 0 6 6v4q0 5-5 5h-4l-6 5v-5q-4-1-4-5Z" fill="#17171c"/><path d="M30 29v-3m5 3v-5m5 5v-2" stroke="#ffda37" stroke-linecap="round"/></g></svg>
+            <span class="pick-copy"><span id="pickText">Make my recap</span><small id="pickHelp">Start with the export guide</small></span>
             <span class="pick-go" aria-hidden="true">
               <span class="pick-cards"><i></i><i></i><i></i></span>
               <svg class="icon pick-new" viewBox="0 0 24 24"><path d="M5 12h13m-5-6 6 6-6 6"/></svg>
@@ -1586,12 +1666,12 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
         <article class="recap-option">
           <div class="option-head"><h3>Free recap</h3></div>
           <p>A quick quiz, then these cards. Save and share every one.</p>
-          <ul class="card-chips"><li>Messages sent</li><li>Your chat as books</li><li>The day the chat lost it</li><li>Top talkers</li><li>Busiest hour</li><li>Favourite emojis</li><li>Most-used words</li><li>Chat status</li><li>Your chat’s accent</li><li>Group awards</li><li>Top talker’s card</li><li>Group Chat Rewind</li><li class="chip-locked"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>Most laughed at teaser</li></ul>
+          <ul class="card-chips"><li>Messages sent</li><li>Your chat as books</li><li>The day the chat lost it</li><li>Top talkers</li><li>Busiest hour</li><li>Favourite emojis</li><li>Most-used words</li><li>Chat status</li><li>Group awards</li><li>Top talker’s card</li><li>Group Chat Rewind</li><li class="chip-locked"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>Most laughed at teaser</li></ul>
         </article>
         <article class="recap-option option-full" id="fullOption" hidden>
           <div class="option-head"><h3>Full recap</h3><span class="option-tag offer-price">£2.99</span></div>
           <p>Everything in the free recap, plus a personal card for each member (the 40 biggest talkers in very large groups) and these extra cards.</p>
-          <ul class="card-chips"><li>Most laughed at</li><li>Left on delivered</li><li>What you lot talk about</li><li>Fastest replier</li><li>Longest streak</li><li>“Most likely to…”</li><li>Power duo</li><li>The squad</li><li>Texting twins</li><li>Where your chat lives</li><li>Then vs now</li><li>First &amp; last word</li><li>The chat blew up</li><li>Chat starter</li><li>Double texter</li><li>Message eraser</li><li>Slowest replier</li><li>Night owl</li><li>Biggest laugher</li><li>Question asker</li><li>Longest monologue</li><li>The receipt</li></ul>
+          <ul class="card-chips"><li>Most laughed at</li><li>Left on delivered</li><li>Fastest replier</li><li>Longest streak</li><li>“Most likely to…”</li><li>Power duo</li><li>The squad</li><li>Texting twins</li><li>Where your chat lives</li><li>Then vs now</li><li>First &amp; last word</li><li>The chat blew up</li><li>Chat starter</li><li>Double texter</li><li>Message eraser</li><li>Slowest replier</li><li>Night owl</li><li>Biggest laugher</li><li>Question asker</li><li>Longest monologue</li><li>The receipt</li></ul>
           <a class="checkout-link btn primary">Get full recap</a>
         </article>
       </div>
@@ -1659,18 +1739,20 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
       <p class="loader-quip" id="loaderQuip" aria-hidden="true"></p>
       <p class="note vh" id="loadingStatus" role="status">Reading your export…</p>
       <progress class="vh" id="loadingProgress" max="100" value="0" aria-label="Recap progress"></progress>
-      <div class="load-track" aria-hidden="true"><span id="loadingFill"></span></div>
+      <div class="load-meta" aria-hidden="true"><span id="loadWork"></span><span id="loadStage"></span></div><div class="load-track" aria-hidden="true"><span id="loadingFill"></span></div>
     </div>
   </section>
   <section class="wrap thread-picker" id="threads" hidden>
     <div class="panel">
       <h2 id="threadTitle" tabindex="-1">Choose a chat</h2>
-      <p class="note">Your export contains multiple conversations. Pick the one you want to recap.</p>
+      <p class="note">Search by name or pick a chat below. Only that conversation goes into your recap.</p>
       <div class="field">
         <label for="threadFilter">Find a conversation</label>
-        <input id="threadFilter" type="search" autocomplete="off" placeholder="Search chats">
+        <input id="threadFilter" type="search" autocomplete="off" placeholder="Search by person or group" enterkeyhint="search">
       </div>
-      <div class="field">
+      <p id="threadCount" role="status"></p>
+      <div id="threadRows" role="group" aria-label="Conversations"></div>
+      <div class="field" hidden>
         <label for="threadSelect">Conversation</label>
         <select id="threadSelect"></select>
       </div>
@@ -1695,7 +1777,7 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
           </details>
           <button class="btn ghost sound-toggle sound-setting" type="button" aria-pressed="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="sound-on" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="sound-off" d="m16 9.5 5 5m0-5-5 5"/></svg><span>Sounds</span></button>
           <button class="btn ghost sound-setting deck-setting" id="hapticsToggle" type="button" aria-pressed="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3.5" width="8" height="17" rx="2.2"/><path d="M4.5 8.5v7M19.5 8.5v7M2 10.5v3M22 10.5v3"/></svg><span>Haptics on</span></button>
-          <button class="btn ghost sound-setting deck-setting" id="swipeToggle" type="button" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="9" width="11" height="12" rx="2.4"/><path d="M12 6.5V2.5m-3 3 3-3 3 3"/></svg><span>Swipe up (like TikTok)</span></button>
+          <button class="btn ghost sound-setting deck-setting" id="swipeToggle" type="button" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="9" width="11" height="12" rx="2.4"/><path d="M12 6.5V2.5m-3 3 3-3 3 3"/></svg><span>Vertical swipes</span></button>
           <button class="btn ghost" id="again" type="button">Use another chat</button>
         </div>
       </details>
@@ -1855,7 +1937,7 @@ const WORD = /\p{L}+(?:['’]\p{L}+)*/gu;
 const LAUGH = /\b(?:a?(?:ha){2,}h?|lo+l|lmf?a+o+|(?:ja){2,}j?|(?:je){2,}j?|k{4,}|(?:rs){2,}|mdr|ptdr)\b|[😂🤣]/iu;
 // Laugh styles for "Your chat texts like it's…". Counted per message; a message can show more than one style.
 const LAUGH_STYLES = [['lol', /\b(?:lo+l|lmf?a+o+)\b/i], ['haha', /\b(?:a?(?:ha){2,}h?|(?:he){2,}h?)\b/i], ['😂', /[😂🤣]/u], ['💀', /💀/u]];
-// "What you lot talk about": plain English keyword lists, matched on this device. A message counts once per list.
+// "Conversation topics": plain English keyword lists, matched on this device. A message counts once per list.
 const TOPICS = [
   ['Food', /\b(?:food|pizza|burgers?|chips|chicken|curry|kebabs?|pasta|rice|noodles|sushi|dinner|lunch|breakfast|brunch|snacks?|takeaway|hungry|starving|cook(?:ing)?|eat(?:ing)?|ate|sandwich(?:es)?|cake|chocolate|coffee)\b/i],
   ['Nights out', /\b(?:pub|club(?:bing)?|drinks|drinking|drunk|pres|pints?|beers?|wine|vodka|shots|party|hungover|hangover|rave|night out|going out)\b/i],
@@ -2510,7 +2592,7 @@ const EMOJI_LINES = {
   '😅': 'Nervous laughing, permanently.', '🤡': 'Calling yourselves clowns. Fair.', '💅': 'Unbothered. Moisturised.',
   '🥲': 'Smiling through it.', '😊': 'Polite. Suspiciously polite.', '🫠': 'Melting, as a lifestyle.', '😩': 'Dramatic. Every time.',
 };
-// One-liners for "What you lot talk about", by the top keyword list.
+// One-liners for "Conversation topics", by the top keyword list.
 const TOPIC_LINES = {
   'Food': 'This chat is one long food order.', 'Nights out': 'Basically a planning committee.',
   'Uni & work': 'Deadlines: the real main character.', 'Sport': 'Half group chat, half commentary.',
@@ -2968,7 +3050,7 @@ function lostItCard(c, busiest, busiestDay, typical, quote) {
 const STYLE_THEME = { background: '#d8edff', foreground: INK, muted: '#2f5675', divider: '#9cc6e6' };
 function textsLikeCard(c, t) {
   poster(c, 560, BLUE);
-  text(c, 'Going by how you lot type…', LEAD, 478, { max: LEAD_WIDTH, size: 50, weight: 760 });
+  text(c, 'Your typing style…', LEAD, 478, { max: LEAD_WIDTH, size: 50, weight: 760 });
   wrapped(c, t.label, LEAD, 610, { max: LEAD_WIDTH, size: 100, lines: 3 });
   text(c, 'The evidence', PAD, 1110, { size: 45, color: '#2f5675' });
   const laugh = t.laugh ? `${t.laugh} · ${fmt(t.laughs)}` : 'none yet';
@@ -3503,10 +3585,6 @@ function buildCards(stats, meta, show, pack = 'none') {
   const status = chatStatus(stats, show);
   if (status) add('Chat status', `Chat status: ${status.title}, ${status.line}. ${status.rule} Statuses are jokes; the number is real.`, c => statusCard(c, status), STATUS_THEME);
 
-  const style = textsLike(stats);
-  if (style) add('Your chat’s accent', `Your chat’s accent, going by how you lot type: ${style.label} A joke verdict; the numbers are real. Most used laugh: ${style.laugh ? `${style.laugh}, ${count(style.laughs, 'message')}` : 'none'}. ${style.emojiRate.toFixed(2)} emojis and ${style.wordRate.toFixed(1)} words per message.`,
-    c => textsLikeCard(c, style), STYLE_THEME);
-
   const given = assignAwards(stats);
   const awards = given.map(a => ({ name: show(a.a), title: a.title, line: a.line }));
   const pages = Math.ceil(awards.length / 6);
@@ -3521,7 +3599,7 @@ function buildCards(stats, meta, show, pack = 'none') {
   // Both cards need 3 or more; below that the export can't tell a pattern from chance, so the card is left out.
   const laughedAt = order(stats.members, p => p.laughedAt, 3);
   const hanging = order(stats.members, p => p.hanging, 3);
-  const topics = stats.topics.filter(([, n]) => n >= 3);
+
 
   // Full recap: three new cards, Fastest replier, Longest streak, "Most likely to…", Power duo and more rankings,
   // then a personal card each.
@@ -3530,10 +3608,6 @@ function buildCards(stats, meta, show, pack = 'none') {
       'Someone else replied haha, lol or 😂 within 10 minutes.', 'laughedAt', 'Also getting laughs', p => `${called(p.a)}: officially funny. Allegedly.`);
     personCard('Left on delivered 🫥', hanging, p => fmt(p.hanging), p => p.hanging === 1 ? 'message, then 6+ hours of silence' : 'messages, then 6+ hours of silence',
       'The chat went quiet for 6+ hours after their message.', 'delivered', 'Also ending conversations', p => `${called(p.a)} sends it. The chat goes quiet.`);
-    if (topics.length >= 2) {
-      const topicLine = TOPIC_LINES[topics[0][0]];
-      add('What you lot talk about', `Messages mentioning: ${topics.slice(0, 5).map(([label, n]) => `${label.toLowerCase()}, ${fmt(n)}`).join('; ')}. ${topicLine} Keyword matches counted on this device.`, c => topicsCard(c, topics.slice(0, 5), topicLine));
-    }
     personCard('Fastest replier', order(stats.members, p => p.med === null ? -1 : 1e12 - p.med, 0), p => dur(p.med),
       () => 'typical reply time', `Median time to answer. At least ${MIN_REPLIES} replies to rank.`, 'fast', 'Also quick off the mark', p => `${called(p.a)}, ${dur(p.med)}? Have some mystery.`);
     if (stats.streak.len > 1) {
@@ -3702,9 +3776,11 @@ const sfx = (() => {
   try { on = localStorage.getItem(SOUND_KEY) !== 'off'; } catch { /* storage blocked: sounds stay on for this visit */ }
   // Browsers only start audio from a tap or a key press, so this runs on every one (it is cheap after the first).
   function wake() {
-    if (!on || !Context) return;
+    if (!on || !Context || (IN_APP && document.documentElement.dataset.soundBank === '1')) return;
     try {
-      if (navigator.audioSession) navigator.audioSession.type = 'ambient';
+      if (ctx?.state === 'running') return;
+      if (ctx?.state === 'closed') ctx = null;
+      try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch { /* WebKit may reject session hints */ }
       if (!ctx) {
         ctx = new Context();
         const squash = ctx.createDynamicsCompressor();
@@ -3717,6 +3793,7 @@ const sfx = (() => {
         const data = noise.getChannelData(0);
         for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
         // A small, soft room: a short decaying noise tail, so notes ring a little instead of stopping dead.
+        try {
         const tail = ctx.createBuffer(2, ctx.sampleRate * .9, ctx.sampleRate);
         for (let ch = 0; ch < 2; ch++) {
           const d = tail.getChannelData(ch);
@@ -3729,6 +3806,7 @@ const sfx = (() => {
         warm.frequency.value = 4200;
         room = ctx.createGain();
         room.connect(warm).connect(verb).connect(verbGain).connect(out);
+        } catch { room = null; } // Dry cues still play without a convolver.
       }
       if (ctx.state !== 'running') ctx.resume().catch(() => {});
     } catch { ctx = null; }
@@ -3808,20 +3886,33 @@ const sfx = (() => {
     quest: step => { const f = [784, 988, 1175][Math.min(Math.max(step || 1, 1), 3) - 1]; bell(f, { length: .14, peak: .1 }); bell(f * 1.5, { at: .07, length: .3, peak: .09 }); }, // a quest ticked (REWARDS), higher for each one
   };
   function play(name, arg) {
-    if (!on || !ctx || ctx.state === 'closed' || document.hidden) return;
+    if (!on || document.hidden) return;
+    const native = IN_APP && document.documentElement.dataset.soundBank === '1';
+    if (!native && ctx?.state !== 'running') wake();
+    if (!native && !ctx) return;
     const now = performance.now();
-    if (now - (last[name] || 0) < 60) return; // a fast swipe is not a rattle
+    if (now - (last[name] ?? -Infinity) < 60) return; // a fast swipe is not a rattle
     last[name] = now;
+    if (native) { toApp({ type:'cue', name, level: Number(arg) || 1 }); return; }
+    if (ctx.state !== 'running') {
+      const pending = ctx;
+      pending.resume().then(() => {
+        if (on && pending === ctx && !document.hidden && performance.now() - now < 240) cues[name]?.(arg);
+      }).catch(() => {});
+      return;
+    }
     try { cues[name](arg); } catch { /* sound is never essential */ }
   }
   function set(value) {
     on = value;
     try { localStorage.setItem(SOUND_KEY, value ? 'on' : 'off'); } catch { /* storage blocked: this visit only */ }
+    if (!value && IN_APP) toApp({type:'stopCues'});
     if (value) wake();
     else ctx?.suspend().catch(() => {});
   }
   return { play, wake, set, get on() { return on; } };
 })();
+document.addEventListener('visibilitychange', () => { if (!document.hidden && sfx.on && navigator.userActivation?.hasBeenActive) sfx.wake(); });
 addEventListener('pointerdown', sfx.wake, { capture: true, passive: true });
 addEventListener('keydown', sfx.wake, { capture: true });
 // iPhone (Safari and the app) only lets audio start when a touch ends, not when it begins: wake again then.
@@ -4010,6 +4101,12 @@ function layoutDeck(left = deckScroll()) {
   const count = stripView.children.length;
   Array.from(stripView.children).forEach((slide, i) => {
     const item = slide.firstElementChild;
+    const offstage = i - position < -1.05 || i - position > 2.05;
+    if (offstage) {
+      if (!slide.inactiveDeck) { slide.style.visibility = 'hidden'; slide.inactiveDeck = true; }
+      return;
+    }
+    if (slide.inactiveDeck) { slide.style.visibility = ''; slide.inactiveDeck = false; }
     const d = clamp(i - position, -1, 2);
     let transform = '', opacity = '', origin = '';
     if (vertical) [transform, opacity, origin] = deckPlace(d, width, cardWidth, slide.classList.contains('slide--offer'));
@@ -4094,7 +4191,7 @@ function settleTo(index, smooth = true, velocity = 0) {
   stripView.classList.add('settling');
   const started = performance.now();
   const following = requestedIndex !== null && requestedIndex !== index;
-  const duration = following ? 125 : clamp(222 + 98 * Math.abs(distance) / width, 232, 400);
+  const duration = following ? 100 : clamp(152 + 106 * Math.abs(distance) / width - 40 * Math.abs(velocity), 128, 260);
   const slope = clamp(velocity * duration / distance, 0, 2.65);
   function step(now) {
     const t = clamp((now - started) / duration, 0, 1);
@@ -4131,10 +4228,10 @@ stripView.addEventListener('scroll', () => {
 // swipe starts after a pause, a change of direction, or a clear new push.
 const wheelSwipe = { sum: 0, at: 0, last: 0, level: 0, peak: 0, low: 0, fell: false, turned: 0 };
 stripView.addEventListener('wheel', event => {
+  if (event.ctrlKey || event.metaKey) return;
   const [along, across] = isVertical() ? [event.deltaY, event.deltaX] : [event.deltaX, event.deltaY];
   if (Math.abs(along) <= Math.abs(across)) return; // the other way still scrolls the page
   event.preventDefault();
-  if (ON_MAC) return;
   const swipe = wheelSwipe;
   const now = event.timeStamp; // when the fingers moved: a busy page handles events late, and that must not read as a pause
   const size = Math.abs(along) * (event.deltaMode === 1 ? 16 : 1);
@@ -4230,7 +4327,7 @@ stripView.addEventListener('pointerdown', event => {
     lastX: along, lastAt: now, velocity: 0, target: event.target, moved: false };
 });
 stripView.addEventListener('pointermove', event => {
-  if (!drag || event.pointerId !== drag.id || ON_MAC) return;
+  if (!drag || event.pointerId !== drag.id) return;
   if (event.pointerType === 'mouse' && !event.buttons) {
     finishDrag(event);
     return;
@@ -4238,7 +4335,7 @@ stripView.addEventListener('pointermove', event => {
   const [along, across] = deckAxis(event);
   const delta = along - drag.start;
   if (!drag.moved) {
-    if (Math.abs(delta) < 7 || Math.abs(delta) < Math.abs(across - drag.startY)) return;
+    if (isVertical() ? Math.hypot(delta, across - drag.startY) < 6 : Math.abs(delta) < 6 || Math.abs(delta) < Math.abs(across - drag.startY)) return;
     drag.moved = true;
     hideHook(); // a drag beside the card back takes the deck: the back lifts away
     drag.scroll = deckScroll();
@@ -4256,6 +4353,16 @@ stripView.addEventListener('pointermove', event => {
     drag.velocity = interval > 90 ? sample : drag.velocity * .32 + sample * .68;
     drag.lastAt = now;
     drag.lastX = along;
+  }
+  if (isVertical() && !reducedMotion.matches) {
+    const face = stripView.children[drag.index]?.querySelector('.card');
+    if (face) {
+      const dx = across - drag.startY;
+      const lean = 1.8 * Math.sin((drag.index + 1) * 2.4) * Math.min(1, Math.abs(delta) / 130);
+      drag.face = face;
+      face.style.translate = (104 * Math.tanh(dx / 120)) + 'px 0';
+      face.style.rotate = (lean + clamp(dx * .054, -7, 7)) + 'deg';
+    }
   }
   const position = drag.scroll - clamp(delta, -width, width); // the card stays under the finger
   // One card at a time: the strip never leaves the neighbours of the card in hand, even when a second swipe
@@ -4282,9 +4389,14 @@ function finishDrag(event) {
   const threshold = clamp(stripView.clientWidth * .11, 32, 48);
   const velocity = performance.now() - drag.lastAt < 95 ? drag.velocity : 0;
   const flick = Math.abs(delta) >= 19 && Math.sign(velocity) === Math.sign(delta) && Math.abs(velocity) >= .4;
-  const advance = event.type === 'pointerup' && (Math.abs(delta) >= threshold || flick);
+  const advance = event.type === 'pointerup' && Math.abs(delta) > .65 * Math.abs(across - drag.startY) && (Math.abs(delta) >= threshold || flick);
   const index = clamp(drag.index + (advance ? -Math.sign(delta) : 0), state.index - 1, state.index + 1); // never past the next card, however hard or often the swipe
-  const { moved, target, startY, startedAt } = drag;
+  const { moved, target, startY, startedAt, face } = drag;
+  if (face) {
+    const pose = {translate:face.style.translate, rotate:face.style.rotate};
+    face.style.translate = face.style.rotate = '';
+    if (!reducedMotion.matches) face.animate([pose,{translate:'0px 0px',rotate:'0deg'}], {duration:advance?220:160,easing:'ease-out'});
+  }
   drag = null;
   if (moved) {
     go(index, true, event.type === 'pointerup' ? -velocity : 0);
@@ -4293,7 +4405,7 @@ function finishDrag(event) {
     Math.hypot(delta, across - startY) < 8 && performance.now() - startedAt < 450) {
     // Story layout: the left third goes back, the rest goes on, because forward is the tap people make most.
     // On a Mac a click on the card's left half goes back and on its right half goes on. Swiping up: top half back, bottom half on.
-    const rect = ON_MAC ? target.closest('.slide').querySelector('.card').getBoundingClientRect() : stripView.getBoundingClientRect();
+    const rect = ON_MAC ? (target.closest('.slide')?.querySelector('.card') || stripView).getBoundingClientRect() : stripView.getBoundingClientRect();
     if (isVertical()) moveBy(event.clientY < rect.top + rect.height / 2 ? -1 : 1);
     else moveBy(event.clientX < rect.left + rect.width / (ON_MAC ? 2 : 3) ? -1 : 1);
   }
@@ -4726,6 +4838,7 @@ function disposeCards(cards) {
 
 function setLoadingProgress(progress) {
   $('loadingProgress').value = progress;
+  $('loadStage').textContent = progress === 100 ? 'Ready!' : Math.floor(progress) + '%';
   $('loadingFill').style.setProperty('--load', progress / 100);
 }
 
@@ -4740,8 +4853,9 @@ function loading(phase, message, progress) {
   }
   $('loading').setAttribute('data-phase', phase);
   $('loadingStatus').textContent = message;
+  $('loadWork').textContent = ({ reading: 'Reading export', counting: 'Finding highlights', building: 'Drawing cards', ready: 'Recap complete' })[phase];
   setLoadingProgress(progress);
-  if (changed) loadingBeat(phase);
+  if (changed || phase === 'reading') loadingBeat(phase);
 }
 
 // Loading screen: the count under the logo runs up to the number of messages read. Each phase is also a tap you can feel.
@@ -4808,13 +4922,17 @@ async function render(uploadStartedAt = null) {
       const filename = card === recap.highlights ? 'yapstats-group-chat-rewind.png' : `recap-${number}-${slug}.png`;
       const file = new File([blob], filename, { type: 'image/png' });
       cards.push({ ...card, file, url: URL.createObjectURL(file) });
-      if (fromUpload) setLoadingProgress(44 + 50 * cards.length / draft.length);
+      if (fromUpload) {
+        $('loadWork').textContent = 'Drawing card ' + cards.length + ' of ' + draft.length;
+        setLoadingProgress(44 + 52 * cards.length / draft.length);
+        if (cards.length % 3 === 0) await new Promise(resolve => requestAnimationFrame(resolve));
+      }
     }
     if (fromUpload && job === state.job) {
-      await waitForBeat(uploadStartedAt, 1760);
+      await afterPaint();
       if (job !== state.job) return;
       loading('ready', 'Your recap is ready.', 100);
-      await waitForBeat(uploadStartedAt, Math.max(2050, performance.now() - uploadStartedAt + 230));
+      await waitForBeat(uploadStartedAt, performance.now() - uploadStartedAt + 210);
     }
     if (job !== state.job) return;
     const oldCards = state.cards;
@@ -4998,6 +5116,7 @@ function goHome() {
   $('galleryGrid').replaceChildren();
   $('nameList').replaceChildren();
   $('threadSelect').replaceChildren();
+  $('threadRows').replaceChildren();
   $('settings').open = false;
   $('file').value = '';
   $('hero').classList.remove('is-drop');
@@ -5020,16 +5139,46 @@ function take(file) {
 
 function filterThreads() {
   if (!instagramArchive) return;
-  const query = $('threadFilter').value.trim().toLowerCase();
-  const select = $('threadSelect');
-  const previous = select.value;
-  const options = [];
-  instagramArchive.threads.forEach((thread, index) => {
-    if (thread.label.toLowerCase().includes(query)) options.push(new Option(thread.label, String(index)));
+  const normal = value => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  const query = normal($('threadFilter').value.trim()).split(/\s+/);
+  const select = $('threadSelect'), list = $('threadRows'), matches = [];
+  instagramArchive.threads.forEach((thread, i) => {
+    const name = thread.searchName ??= normal(thread.label);
+    if (query.every(term => name.includes(term))) matches.push(i);
   });
-  select.replaceChildren(new Option(options.length ? 'Select a conversation' : 'No matching conversations', ''), ...options);
-  select.value = options.some(option => option.value === previous) ? previous : '';
-  $('openThread').disabled = select.value === '';
+  const previous = select.value;
+  list.replaceChildren();
+  list.scrollTop = 0;
+  select.replaceChildren(new Option('Choose a conversation', ''));
+  $('openThread').disabled = true;
+  $('threadCount').textContent = matches.length ? count(matches.length, 'conversation') : 'No matches. Try a shorter name.';
+  function choose(i) {
+    select.replaceChildren(new Option(instagramArchive.threads[i].label, String(i), true, true));
+    $('openThread').disabled = false;
+    for (const b of list.querySelectorAll('[aria-pressed]')) b.setAttribute('aria-pressed', String(b.dataset.chat === String(i)));
+  }
+  let cursor = 0;
+  function more() {
+    const end = Math.min(cursor + 30, matches.length);
+    while (cursor < end) {
+      const i = matches[cursor++], label = instagramArchive.threads[i].label;
+      const row = tag('button','thread-choice',label);
+      row.type = 'button';
+      row.dataset.chat = String(i);
+      row.setAttribute('aria-pressed','false');
+      row.addEventListener('click', () => { choose(i); feel('select'); sfx.play('select'); });
+      list.append(row);
+      if (String(i) === previous && select.value === '') choose(i);
+    }
+    if (cursor < matches.length) {
+      const next = tag('button','btn ghost','Show more chats');
+      next.type = 'button';
+      next.onclick = () => { const first = cursor; next.remove(); more(); list.children[first]?.focus(); };
+      list.append(next);
+    }
+  }
+  more();
+  if (matches.length === 1) choose(matches[0]);
 }
 
 function chooseInstagramThread() {
@@ -5043,7 +5192,7 @@ function chooseInstagramThread() {
     $('threadError').textContent = error;
     $('threadError').hidden = false;
     screen('threads');
-    select.focus({ preventScroll: true });
+    $('threadFilter').focus({ preventScroll: true });
   });
 }
 
@@ -5076,6 +5225,7 @@ async function importChat(read, recover) {
     setupChat(result.chat, result.group);
     instagramArchive = null;
     $('threadSelect').replaceChildren();
+    $('threadRows').replaceChildren();
   } catch (error) {
     if (job !== state.job) return;
     const message = error instanceof ChatError ? error.message : 'Couldn’t read that file. Export the chat again and try the new file.';
@@ -5339,8 +5489,8 @@ function playIntro(again = false) {
     $('landing').offsetWidth;
     $('landing').hidden = false;
   }
-  toApp({ type: 'intro' }); // the native side plays the startup sound
-  introTimers = [setTimeout(() => toApp({ type: 'tick' }), 500), setTimeout(endIntro, 1750)]; // the tick is felt as the cards deal out
+  if (sfx.on) toApp({ type: 'intro' }); // the native side plays the startup sound
+  introTimers = [setTimeout(() => { if (hapticsOn) toApp({ type: 'tick' }); }, 500), setTimeout(endIntro, 1750)]; // the tick is felt as the cards deal out
 }
 globalThis.yapstatsIntro = () => playIntro(true);
 if (IN_APP) {
@@ -5775,14 +5925,15 @@ loadLicence().then(() => {
   }
 })().catch(() => {});
 /* ===== HOME & GUIDED EXPORT (worker: home) ===== */
-// Home: one button. The first time it says "Get my chat" and opens the guided export. Once someone has finished the guide
-// (or opened a chat of their own) it says "Choose a chat export" and opens the file picker, with "How do I export?" beside it.
+// Home: one button. The first time it says "Make my recap" and opens the guided export. Once someone has finished the guide
+// (or opened a chat of their own) it says "Choose export file" and opens the file picker, with "How do I export?" beside it.
 const GUIDE_KEY = 'yapstats-guide-done';
 let guideDone = false;
 try { guideDone = localStorage.getItem(GUIDE_KEY) === '1'; } catch { /* storage blocked: first time on every visit */ }
 function syncHome() {
   document.documentElement.classList.toggle('guide-done', guideDone);
-  $('pickText').textContent = guideDone ? 'Choose a chat export' : 'Get my chat';
+  $('pickText').textContent = guideDone ? 'Choose export file' : 'Make my recap';
+  $('pickHelp').textContent = guideDone ? 'ZIP, TXT or JSON' : 'Start with the export guide';
   $('howExport').hidden = !guideDone;
 }
 function markGuideDone() {
@@ -6596,7 +6747,7 @@ $('prediction').addEventListener('keydown', event => {
 // Card backs that flip over, the swipe-1-2-3 charge reveal on the biggest cards, the "Swipe up" deck and the Haptics switch.
 // Function declarations and `var`s: layoutDeck, activate and mountStory use these, and they are hoisted.
 
-// Which way the deck moves. Sideways by default; Settings > "Swipe up (like TikTok)" stacks the cards and moves them up
+// Which way the deck moves. Sideways by default; Settings > "Vertical swipes" stacks the cards and moves them up
 // and down with the same physics (the position lives on the strip as deckY, since nothing scrolls).
 const SWIPE_KEY = 'yapstats-swipe';
 function isVertical() { return stripView.classList.contains('vertical'); }
@@ -6629,7 +6780,7 @@ function setVertical(on, remember = true) {
   stripView.classList.toggle('vertical', on);
   stripView.setAttribute('aria-label', on ? 'Recap cards. Tap the top or bottom half, swipe up or down, or use the arrow keys.'
     : 'Recap cards. Tap either side, swipe, or use the arrow keys.');
-  if (hookState) $('hook').querySelector('.hook-how').textContent = chargeHow(hookState.charge);
+  if (hookState && $('hook').querySelector('.hook-how')) $('hook').querySelector('.hook-how').textContent = chargeHow(hookState.charge);
   if (state.index < 0) return;
   cancelSettle();
   requestedIndex = null;
@@ -6775,7 +6926,7 @@ function chargeHook() {
     if (n === 3) flipHook(true);
     return;
   }
-  const a = [4, 8, 12][n - 1], r = [1.2, 2.5, 4][n - 1], grow = n === 3 ? 1.09 : 1;
+  const a = [4, 8, 12][n - 1], r = [.6, 1, 1.4][n - 1], grow = 1;
   cover.shake?.cancel();
   if (n < 3) hook.querySelector('.hook-chest svg').animate([{ transform: 'none' }, { transform: `translateY(-${4 + n * 3}%) scale(${1.04 + n * .03}, ${.96 - n * .02})` }, { transform: 'none' }],
     { duration: 320, easing: SPRING });
@@ -6802,7 +6953,7 @@ function flipHook(burst = false) {
     return;
   }
   stripView.classList.add('flipping'); // the cards underneath stay out of sight while the card is edge-on
-  const half = burst ? 130 : 190, lift = burst ? 1.14 : 1.05, from = burst ? 1.09 : 1;
+  const half = burst ? 130 : 190, lift = 1.006, from = 1;
   const away = hook.animate([{ transform: `perspective(1600px) rotateY(0deg) scale(${from})` }, { transform: `perspective(1600px) rotateY(-90deg) scale(${lift})` }],
     { duration: half, easing: 'cubic-bezier(.55,0,.85,.35)', fill: 'forwards' });
   const land = image.animate([{ transform: `perspective(1600px) rotateY(90deg) scale(${lift})` }, { transform: 'perspective(1600px) rotateY(0deg) scale(1)' }],
@@ -6854,6 +7005,15 @@ function burstFrom(image) {
   const colours = ['#ffd92e', '#ff7eb6', '#74c5ff', '#ff9b4a', '#3fd6c0', '#fffbf1', '#17171c'];
   const ring = tag('b', '', '');
   layer.append(ring);
+  for (let n = 0; n < 7; n++) {
+    const shard = tag('span', 'prism', '');
+    const x = (n - 3) * 34, y = -140 + Math.abs(n - 3) * 24;
+    shard.style.backgroundColor = colours[n % colours.length];
+    layer.append(shard);
+    shard.animate([{transform:'scale(.1)'},{transform:'translate('+x+'px,'+y+'px) rotate('+x+'deg)',opacity:1,offset:.55},
+      {transform:'translate('+1.2*x+'px,30px) rotate('+2*x+'deg) scale(.4)',opacity:0}],
+      {duration:620 + (n%3)*60,fill:'forwards',easing:'ease-out'});
+  }
   ring.animate([{ transform: 'scale(.3)', opacity: 1 }, { transform: `scale(${(box.width / 70).toFixed(2)})`, opacity: 0 }], { duration: 560, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' });
   for (let i = 0; i < 56; i++) {
     const bit = tag('i', ['bar', 'dot', 'bubble'][i % 3], '');
@@ -6889,7 +7049,7 @@ function burstFrom(image) {
     hookPress = null;
     hook.classList.remove('held');
     hook.style.translate = '';
-    if (event.type !== 'pointerup' || ON_MAC || !hookState) return;
+    if (event.type !== 'pointerup' || !hookState) return;
     const [along, across] = isVertical() ? [dy, dx] : [dx, dy];
     if (Math.abs(along) > 36 && Math.abs(along) > Math.abs(across)) {
       hookSwiped = performance.now();
@@ -6919,6 +7079,8 @@ function syncDeckSettings() {
   haptics.setAttribute('aria-pressed', String(hapticsOn));
   haptics.querySelector('span').textContent = hapticsOn ? 'Haptics on' : 'Haptics off';
   swipe.setAttribute('aria-pressed', String(isVertical()));
+  swipe.querySelector('span').textContent = isVertical() ? 'Swipe up & down' : 'Swipe sideways';
+  swipe.querySelector('svg').style.rotate = isVertical() ? '0deg' : '90deg';
 }
 $('hapticsToggle').addEventListener('click', () => {
   setHaptics(!hapticsOn);
@@ -6932,7 +7094,9 @@ $('swipeToggle').addEventListener('click', () => {
   feel('select');
   sfx.play('select');
 });
-try { if (localStorage.getItem(SWIPE_KEY) === 'up') setVertical(true, false); } catch { /* storage blocked: sideways */ }
+let preferredAxis;
+try { preferredAxis = localStorage.getItem(SWIPE_KEY); } catch { /* use device default */ }
+setVertical(preferredAxis ? preferredAxis === 'up' : IN_APP && document.documentElement.dataset.device === 'iPhone', false);
 syncDeckSettings();
 /* ===== end DECK & REVEALS ===== */
 /* ===== CARD ART (worker: cards) ===== */
@@ -7734,7 +7898,7 @@ async function openChat(id) {
   }
   screen('loading');
   scrollTo(0, 0);
-  loading('counting', 'Opening your chat…', 46);
+  loading('reading', 'Opening your chat…', 10);
   $('loadingTitle').focus({ preventScroll: true });
   await afterPaint();
   await render();
@@ -8571,6 +8735,15 @@ function chestBurst(chest, blowLid) {
   const colours = ['#ffd92e', '#ff7eb6', '#74c5ff', '#ff9b4a', '#3fd6c0', '#fffbf1'];
   const ring = tag('b', '', '');
   layer.append(ring);
+  for (let n = 0; n < 7; n++) {
+    const shard = tag('span', 'prism', '');
+    const x = (n - 3) * 34, y = -140 + Math.abs(n - 3) * 24;
+    shard.style.backgroundColor = colours[n % colours.length];
+    layer.append(shard);
+    shard.animate([{transform:'scale(.1)'},{transform:'translate('+x+'px,'+y+'px) rotate('+x+'deg)',opacity:1,offset:.55},
+      {transform:'translate('+1.2*x+'px,30px) rotate('+2*x+'deg) scale(.4)',opacity:0}],
+      {duration:620 + (n%3)*60,fill:'forwards',easing:'ease-out'});
+  }
   ring.animate([{ transform: 'scale(.3)', opacity: 1 }, { transform: 'scale(4.4)', opacity: 0 }], { duration: 620, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' });
   for (let i = 0; i < 44; i++) { // evenly round the chest, never random: the same burst every time
     const bit = tag('i', ['bar', 'dot', 'bubble'][i % 3], '');
@@ -8614,7 +8787,7 @@ function fillProgress(body) {
   const total = GEMS.length, have = gemCount(), from = Math.max(0, Math.min(have, rw.before ?? have)), found = rw.found || 0;
   rw.before = rw.found = undefined;
   body.dataset.for = '';
-  const kicker = tag('p', 'gem-kicker', found ? `+${found} ${found === 1 ? 'gem' : 'gems'} from this chest` : 'Your gems');
+  const kicker = tag('p', 'gem-kicker', found ? `Nice work! +${found} ${found === 1 ? 'gem' : 'gems'} from this chest` : 'Your gems');
   const title = tag('h2', 'rw-title', `${have} of ${total} gems`);
   title.id = 'rwTitle';
   const row = tag('ul', 'rw-gems', '');
@@ -8631,7 +8804,7 @@ function fillProgress(body) {
   const next = nextLook(), line = tag('p', 'rw-line', '');
   if (next) line.innerHTML = `<b>${next.at - have} more ${next.at - have === 1 ? 'gem' : 'gems'}</b> to unlock <b>${next.name}</b> cards.`;
   else line.innerHTML = '<b>Every gem.</b> Gold cards and gold chests are yours.';
-  const parts = [kicker, title, row, track, line];
+  const parts = [kicker, title, line, track, row];
   const closest = CLOSEST.map(key => GEMS.find(gem => gem.key === key)).find(gem => gem && !gems.earned[gem.key]);
   if (closest) {
     const hint = tag('button', 'rw-closest', '');
