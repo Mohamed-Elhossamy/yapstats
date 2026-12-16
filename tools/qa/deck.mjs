@@ -88,8 +88,8 @@ const watchFrames = (page, index, ms) => page.evaluate(([index, ms]) => new Prom
   await next(page); await page.waitForTimeout(700);
   assert.match(await count(page), /^3 of \d+ — Top talkers/); assert.ok(await hookUp(page));
   assert.equal(await page.textContent('#hook p'), 'Who runs this chat?');
-  assert.equal(await page.locator('#hook .hook-pips i').count(), 3); assert.equal(await page.textContent('#hook .hook-how'), 'Swipe up 3 times');
-  ok('Top talkers: "Who runs this chat? Swipe up 3 times" with three pips');
+  assert.equal(await page.locator('#hook .hook-pips i').count(), 3); assert.equal(await page.textContent('#hook .hook-how'), 'Tap it 3 times');
+  ok('Top talkers: "Who runs this chat?" on a chest, "Tap it 3 times", three pips');
   await page.waitForTimeout(2400); assert.ok(await hookUp(page)); ok('the charge waits for you (no timer)');
   await haptics(page);
   // three swipes up: pips, shake, then the burst
@@ -143,7 +143,7 @@ const watchFrames = (page, index, ms) => page.evaluate(([index, ms]) => new Prom
   await page.focus('#cards');
   for (let i = 0; i < 2; i++) { await page.keyboard.press('ArrowRight'); await page.waitForTimeout(700); }
   assert.match(await count(page), /Top talkers/); assert.ok(await hookUp(page));
-  assert.equal(await page.evaluate(() => document.activeElement.className), 'hook-go'); ok('keyboard: the charge button takes focus');
+  assert.equal(await page.evaluate(() => document.activeElement.className), 'hook-go hook-chest'); ok('keyboard: the chest takes focus');
   await page.keyboard.press('ArrowUp'); await page.waitForTimeout(450); await page.keyboard.press('Space'); await page.waitForTimeout(450);
   assert.equal(await page.locator('#hook .hook-pips i.on').count(), 2); await page.keyboard.press('ArrowUp'); await page.waitForTimeout(1600);
   assert.equal(await hookUp(page), false); assert.match(await count(page), /Top talkers/); ok('↑ and Space charge three times, then it bursts open');
@@ -186,7 +186,7 @@ const watchFrames = (page, index, ms) => page.evaluate(([index, ms]) => new Prom
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true); ok('no sideways page overflow');
   // the charge in vertical mode: taps (a swipe up would move on)
   await page.waitForTimeout(2300); await page.keyboard.press('ArrowDown'); await page.waitForTimeout(800);
-  assert.match(await count(page), /Top talkers/); assert.equal(await page.textContent('#hook .hook-how'), 'Tap 3 times'); ok('vertical: the charge asks for 3 taps');
+  assert.match(await count(page), /Top talkers/); assert.equal(await page.textContent('#hook .hook-how'), 'Tap it 3 times'); ok('vertical: the chest asks for 3 taps');
   for (let i = 0; i < 3; i++) { await page.locator('#hook .hook-go').click(); await page.waitForTimeout(450); }
   await page.waitForTimeout(1300); assert.equal(await hookUp(page), false); assert.match(await count(page), /Top talkers/); ok('vertical: three taps burst it open');
   await page.reload(); await page.waitForTimeout(400);
