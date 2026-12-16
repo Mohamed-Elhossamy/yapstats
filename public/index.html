@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="google-site-verification" content="FoYI_OkL-LZCcm1XIKG5K9ccwXiT-C5OTZuSLFCnlmQ">
 <meta name="apple-itunes-app" content="app-id=6839611903">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SS95gWztg8AzcfDwE0YD/4zLxVzmg5PrxgWxvsf+x18='; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oGFJgsV4Qf9UfSzS5bba5y8cN/KPBe/d1veEIN3TNIU='; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Free WhatsApp chat analyser for groups: see who sends the most messages, busiest hour and top emojis as cards to share. Your chat stays on your device.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='y' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffe45c'/%3E%3Cstop offset='1' stop-color='%23ffc62a'/%3E%3C/linearGradient%3E%3Cg id='b'%3E%3Crect x='22.5' y='23.5' width='58' height='40' rx='10'/%3E%3Cpath d='M28.5 59.5V79.5L46.5 61.5z'/%3E%3C/g%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23y)'/%3E%3Cuse href='%23b' x='4' y='4' fill='%23c4961e'/%3E%3Cuse href='%23b' fill='%2317171c'/%3E%3Cg fill='%23ffd633'%3E%3Crect x='33.9' y='36.5' width='7.2' height='16' rx='3.6'/%3E%3Crect x='47.9' y='30.5' width='7.2' height='22' rx='3.6'/%3E%3Crect x='61.9' y='38.5' width='7.2' height='14' rx='3.6'/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
@@ -835,6 +835,138 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 /* ===== CARD ART (worker: cards) ===== */
 /* ===== end CARD ART ===== */
 /* ===== LIBRARY, FAVOURITES, BADGES, REFERRALS (worker: library) ===== */
+/* Home, under the hero: My chats, Favourites, Gems and Invite. Sticker cards (black edge, solid offset shadow) in the card
+   palette's light tints, so they read as small recap cards whatever the device theme. */
+.library { display: grid; grid-template-columns: minmax(0, 1fr); gap: 34px; padding-block: 34px 52px; border-top: 1px solid var(--line); --tile-edge: #17171c; --lock: #3f4049; }
+@media (prefers-color-scheme: dark) { .library { --tile-edge: #000; --lock: #3a3b45; } }
+.is-app .library { gap: 30px; padding-block: 26px 30px; border-top: 0; }
+.lib-block, .invite, .lib-teaser { grid-template-columns: minmax(0, 1fr); }
+.lib-block { display: grid; gap: 12px; min-width: 0; }
+.lib-head { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.lib-head h2 { font-size: clamp(1.5rem, 5.6vw, 2.1rem); font-weight: 900; letter-spacing: -.055em; }
+.lib-count { padding: 3px 10px; border-radius: 999px; background: var(--text); color: var(--ink); font-size: .8rem; font-weight: 850; font-variant-numeric: tabular-nums; }
+.lib-clear { margin-left: auto; min-height: 44px; padding: 0 2px 0 10px; border: 0; background: none; color: var(--muted); font-size: .86rem; font-weight: 750; cursor: pointer; }
+.lib-clear.armed { color: var(--danger); }
+.lib-note { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: .8rem; font-weight: 600; }
+.lib-note .icon { width: 14px; height: 14px; }
+.lib-sort { display: flex; gap: 6px; margin: -4px 0 0; overflow-x: auto; scrollbar-width: none; }
+.lib-sort::-webkit-scrollbar { display: none; }
+.lib-chip { flex: none; min-height: 44px; padding: 0; border: 0; background: none; color: var(--text); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.lib-chip span { display: grid; place-items: center; height: 36px; padding-inline: 14px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface); font-size: .84rem; font-weight: 760; transition: scale var(--ys-fast) var(--ys-pop), background-color var(--ys-fast); }
+.lib-chip:active span { scale: .93; }
+.lib-chip[aria-checked=true] span { border-color: transparent; background: var(--text); color: var(--ink); }
+.lib-chip:focus-visible { outline: none; }
+.lib-chip:focus-visible span { outline: 2px solid var(--text); outline-offset: 2px; }
+.lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 14px 12px; margin: 0; padding: 0 0 4px; list-style: none; }
+.lib-tile { position: relative; min-width: 0; }
+.lib-open { display: grid; align-content: start; width: 100%; min-height: 156px; padding: 13px 14px 14px; border: 2.5px solid var(--tile-edge); border-radius: var(--ys-r-md); background: var(--tone); color: #17171c; text-align: left; box-shadow: 0 var(--ys-edge) 0 var(--tile-edge); cursor: pointer; transition: translate 90ms var(--ease), box-shadow 90ms var(--ease); }
+.lib-open:active { translate: 0 3px; box-shadow: 0 1px 0 var(--tile-edge); }
+.lib-open:focus-visible { outline-offset: 3px; }
+.lib-name { padding-right: 30px; overflow: hidden; font-size: .95rem; font-weight: 850; letter-spacing: -.025em; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
+.lib-big { margin-top: 12px; font-size: 2rem; font-weight: 900; letter-spacing: -.065em; line-height: .95; font-variant-numeric: tabular-nums; }
+.lib-unit { font-size: .76rem; font-weight: 780; }
+.lib-meta { display: grid; margin-top: 10px; font-size: .74rem; font-weight: 700; line-height: 1.35; color: #17171cbf; }
+.lib-meta span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lib-remove { position: absolute; top: 3px; right: 3px; display: grid; place-items: center; min-width: 44px; height: 44px; padding: 0; border: 0; background: none; color: #17171c; cursor: pointer; }
+.lib-remove i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 999px; background: #17171c14; font-style: normal; font-size: .76rem; font-weight: 850; transition: background-color var(--ys-fast); }
+.lib-remove .icon { width: 15px; height: 15px; stroke-width: 2.4; }
+.lib-remove.armed i { width: auto; padding-inline: 11px; background: #17171c; color: #fffbf1; }
+.lib-empty { padding: 16px; border: 2px dashed var(--line); border-radius: var(--ys-r-md); color: var(--muted); font-size: .9rem; font-weight: 650; }
+.lib-notice { color: var(--danger); font-size: .84rem; font-weight: 650; }
+/* Favourites: a shelf of small cards. */
+.fave-shelf { display: flex; gap: 12px; margin: 0 -16px; padding: 4px 16px 10px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: 16px; scrollbar-width: none; list-style: none; }
+.fave-shelf::-webkit-scrollbar { display: none; }
+.fave-thumb { flex: none; display: block; width: 86px; aspect-ratio: 9 / 16; padding: 0; overflow: hidden; border: 2.5px solid var(--tile-edge); border-radius: 14px; background: var(--surface); box-shadow: 0 var(--ys-edge) 0 var(--tile-edge); cursor: pointer; scroll-snap-align: start; rotate: var(--tilt, 0deg); transition: translate 90ms var(--ease), box-shadow 90ms var(--ease), rotate var(--ys-mid) var(--ys-pop); }
+.fave-shelf li:nth-child(3n + 1) .fave-thumb { --tilt: -2deg; }
+.fave-shelf li:nth-child(3n + 2) .fave-thumb { --tilt: 1.5deg; }
+.fave-thumb:active { translate: 0 3px; box-shadow: 0 1px 0 var(--tile-edge); rotate: 0deg; }
+.fave-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* Gems: the collection. Earned gems sit in their colour and twinkle; locked ones are dark shapes with how to earn them. */
+.gem-meter { height: 10px; overflow: hidden; border-radius: 99px; background: var(--line); }
+.gem-meter span { display: block; width: calc(var(--n) * 100%); min-width: 10px; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ffd92e, #ff7eb6); }
+.gem-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.gem-cell { display: grid; grid-template-columns: 50px minmax(0, 1fr); align-items: center; gap: 9px; width: 100%; min-height: 70px; padding: 8px 10px 8px 8px; border: 2px dashed var(--line); border-radius: 18px; background: transparent; color: var(--text); text-align: left; cursor: pointer; transition: translate 90ms var(--ease), box-shadow 90ms var(--ease); }
+.gem-cell b { display: block; font-size: .87rem; font-weight: 850; letter-spacing: -.02em; line-height: 1.15; }
+.gem-cell small { display: block; margin-top: 2px; color: var(--muted); font-size: .72rem; font-weight: 600; line-height: 1.25; }
+.gem-cell.earned { border: 2px solid var(--tile-edge); background: color-mix(in srgb, var(--gem) 26%, #fffbf1); color: #17171c; box-shadow: 0 3px 0 var(--tile-edge); }
+.gem-cell.earned small { color: #17171ca6; }
+.gem-cell.earned:active { translate: 0 2px; box-shadow: 0 1px 0 var(--tile-edge); }
+.gem-art svg, .gem-row svg { display: block; width: 100%; height: auto; overflow: visible; }
+.gem-lock-fill { fill: var(--lock); }
+.gem-lock-line { fill: none; stroke: #fffbf1; stroke-opacity: .18; stroke-width: 1.6; stroke-linejoin: round; }
+.gem-twinkle { fill: #fff; transform-box: fill-box; transform-origin: center; animation: gem-twinkle 3.6s calc(var(--i, 0) * -.7s) ease-in-out infinite; }
+@keyframes gem-twinkle { 0%, 62%, 100% { scale: 0; } 74% { scale: 1.15; rotate: 45deg; } 86% { scale: 0; rotate: 90deg; } }
+/* First visit: one compact card, so the start button stays the only thing to do. */
+.lib-teaser { display: grid; gap: 12px; padding: 16px 16px 14px; border: 2px dashed color-mix(in srgb, var(--text) 26%, transparent); border-radius: var(--ys-r-lg); }
+.lib-teaser h2 { font-size: clamp(1.25rem, 4.8vw, 1.6rem); font-weight: 900; letter-spacing: -.05em; }
+.lib-teaser p { color: var(--muted); font-size: .88rem; line-height: 1.4; }
+.gem-row { display: grid; grid-template-columns: repeat(var(--count), minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.gem-row button { display: block; width: 100%; max-width: 44px; min-height: 44px; margin-inline: auto; padding: 4px 0; border: 0; background: none; cursor: pointer; }
+/* Invite your group: the yellow card. */
+.invite { display: grid; gap: 12px; max-width: 620px; padding: 18px 18px 16px; border: 2.5px solid var(--tile-edge); border-radius: var(--ys-r-lg); background: var(--ys-yellow); color: #17171c; box-shadow: 0 5px 0 var(--tile-edge); }
+.invite h2 { font-size: clamp(1.45rem, 5.4vw, 2rem); font-weight: 900; letter-spacing: -.055em; }
+.invite p { font-size: .9rem; font-weight: 600; line-height: 1.4; color: #17171cc7; }
+.invite-row { display: flex; gap: 8px; }
+.invite-link { flex: 1; width: 100%; min-width: 0; min-height: 52px; padding: 0 14px; border: 2px solid #17171c; border-radius: 16px; background: #fffbf1; color: #17171c; font: 750 .88rem var(--sans); text-overflow: ellipsis; -webkit-user-select: all; user-select: all; }
+.invite-share { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 52px; padding: 0 18px; border: 0; border-radius: 16px; background: #17171c; color: #fffbf1; font-weight: 850; box-shadow: 0 4px 0 #000; cursor: pointer; transition: translate 90ms var(--ease), box-shadow 90ms var(--ease); }
+.invite-share:active { translate: 0 3px; box-shadow: 0 1px 0 #000; }
+.invite-share .icon { width: 18px; height: 18px; stroke-width: 2.4; }
+.invite :focus-visible { outline-color: #17171c; }
+.invite-friends { display: flex; align-items: center; gap: 8px; font-size: .88rem; font-weight: 800; }
+.invite-friends b { display: grid; place-items: center; min-width: 30px; height: 30px; padding-inline: 8px; border-radius: 999px; background: #17171c; color: #ffd92e; font-variant-numeric: tabular-nums; }
+/* The heart on the card actions. */
+.story-tools .story-fave { position: relative; flex: 0 0 48px; padding: 0; overflow: visible; }
+.is-app .story-tools .story-fave { flex-basis: 54px; }
+.story-fave svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linejoin: round; overflow: visible; transition: fill var(--ys-fast); }
+.story-fave[aria-pressed=true] svg { fill: var(--ys-pink); stroke: #17171c; }
+.heart-burst { position: absolute; inset: 0; margin: auto; width: 34px; height: 34px; border: 3px solid var(--ys-pink); border-radius: 50%; pointer-events: none; opacity: 0; }
+/* Full-screen views: a gem being revealed (or looked at), and a favourite card. Always dark, whatever the theme. */
+.gem-reveal, .fave-view { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: max(20px, env(safe-area-inset-top)) 22px max(22px, env(safe-area-inset-bottom)); overflow: hidden; border: 0; background: #17171c; color: #fffbf1; color-scheme: dark; isolation: isolate; overscroll-behavior: contain; --lock: #3a3a45; --ink: #17171c; }
+.gem-reveal::backdrop, .fave-view::backdrop { background: #17171c; }
+.gem-reveal[open] { display: grid; place-content: center; justify-items: center; gap: 14px; text-align: center; }
+.gem-rays { position: absolute; z-index: -1; left: 50%; top: 40%; width: 170vmax; aspect-ratio: 1; translate: -50% -50%; pointer-events: none;
+  background: repeating-conic-gradient(color-mix(in srgb, var(--gem) 26%, transparent) 0 8deg, transparent 8deg 18deg);
+  -webkit-mask: radial-gradient(closest-side, #000 6%, transparent 62%); mask: radial-gradient(closest-side, #000 6%, transparent 62%); animation: gem-rays 40s linear infinite; }
+.gem-reveal.locked .gem-rays { display: none; }
+.gem-reveal.locked .gem-big { animation: none; }
+@keyframes gem-rays { to { rotate: 360deg; } }
+.gem-kicker { padding: 6px 14px; border-radius: 999px; background: var(--gem); color: #17171c; font-size: .86rem; font-weight: 850; }
+.gem-reveal.locked .gem-kicker { background: #fffbf126; color: #fffbf1; }
+.gem-stage { position: relative; width: min(52vw, 200px); aspect-ratio: 1; margin-block: 8px 6px; }
+.gem-stage > .gem-big { display: block; width: 100%; height: 100%; overflow: visible; animation: gem-bob 3.4s 1.3s ease-in-out infinite; }
+@keyframes gem-bob { 50% { translate: 0 -7px; } }
+.gem-spark { position: absolute; width: 22px; height: 22px; margin: -11px; fill: #fffbf1; pointer-events: none; opacity: 0; }
+.gem-reveal h2 { max-width: 12ch; font-size: clamp(2.5rem, 12vw, 3.6rem); font-weight: 900; letter-spacing: -.06em; line-height: .95; }
+.gem-how { max-width: 27ch; color: #fffbf1cc; font-size: 1.04rem; font-weight: 650; line-height: 1.4; }
+.gem-go, .fave-actions .btn { min-height: 56px; border: 0; border-radius: 20px; font-size: 1.04rem; font-weight: 850; cursor: pointer; transition: translate 90ms var(--ease), box-shadow 90ms var(--ease); }
+.gem-go { --edge: var(--ys-yellow-deep); width: min(100%, 320px); margin-top: 14px; background: var(--ys-yellow); color: #17171c; box-shadow: 0 4px 0 var(--edge); }
+.gem-go:active, .fave-actions .btn:active { translate: 0 3px; box-shadow: 0 1px 0 var(--edge, #000); }
+.gem-reveal :focus-visible, .fave-view :focus-visible { outline-color: #fffbf1; }
+.fave-view[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; justify-items: center; gap: 14px; }
+.fave-close { justify-self: end; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: #fffbf11f; color: #fffbf1; cursor: pointer; }
+.fave-close .icon { width: 20px; height: 20px; stroke-width: 2.4; }
+.fave-frame { display: grid; place-items: center; width: 100%; min-height: 0; height: 100%; }
+.fave-frame img { display: block; max-width: 100%; max-height: 100%; min-height: 0; border-radius: 22px; box-shadow: 0 0 0 2px #fffbf133, 0 18px 40px #000a; }
+.fave-caption { display: grid; justify-items: center; text-align: center; }
+.fave-caption b { font-size: 1.05rem; font-weight: 850; letter-spacing: -.02em; }
+.fave-caption span { color: #fffbf1a6; font-size: .84rem; font-weight: 650; }
+.fave-actions { display: flex; gap: 10px; width: min(100%, 440px); }
+.fave-actions .btn { flex: 1 1 0; min-width: 0; padding-inline: 10px; gap: 8px; --edge: #000; background: #2a2a33; color: #fffbf1; box-shadow: 0 4px 0 var(--edge); }
+.fave-actions .btn.primary { --edge: var(--ys-yellow-deep); flex-grow: 1.4; background: var(--ys-yellow); color: #17171c; }
+.fave-actions .btn .icon { width: 19px; height: 19px; stroke-width: 2.4; }
+.fave-actions .fave-unheart { flex: 0 0 56px; padding: 0; }
+.fave-unheart svg { width: 24px; height: 24px; fill: var(--ys-pink); stroke: #fffbf1; stroke-width: 1.6; stroke-linejoin: round; }
+.fave-unheart[aria-pressed=false] svg { fill: none; }
+@media (min-width: 761px) {
+  .lib-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  .gem-grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+  .fave-shelf { margin-inline: 0; padding-inline: 2px; }
+  .fave-thumb { width: 104px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gem-rays, .gem-stage > svg, .gem-twinkle { animation: none; }
+  .gem-twinkle { scale: 1; }
+}
 /* ===== end LIBRARY, FAVOURITES, BADGES, REFERRALS ===== */
 </style>
 </head>
@@ -3034,7 +3166,7 @@ addEventListener('pointerup', sfx.wake, { capture: true, passive: true });
 addEventListener('touchend', sfx.wake, { capture: true, passive: true });
 addEventListener('click', sfx.wake, { capture: true });
 
-const shared = () => { sfx.play('saved'); if (fromFile) track('share'); };
+const shared = () => { sfx.play('saved'); if (fromFile) track('share'); libraryShared(); };
 
 /* Full recap licence (website only). A licence is "<payload>.<signature>", both base64url. The payload names the Polar
    checkout and this browser's random device ID. The Worker signs it with Ed25519 after Polar confirms the payment;
@@ -4044,6 +4176,7 @@ async function render(uploadStartedAt = null) {
     disposeCards(oldCards);
     if (oldHighlights) disposeCards([oldHighlights]);
     $('send').disabled = $('save').disabled = false;
+    libraryRendered(fromUpload); // LIBRARY: keep the chat on this device, count gems
     if (fromUpload) {
       if (fromFile) track('recap');
       scrollTo(0, 0);
@@ -5976,6 +6109,757 @@ function personalHero(c, look, name) {
 }
 /* ===== end CARD ART ===== */
 /* ===== LIBRARY, FAVOURITES, BADGES, REFERRALS (worker: library) ===== */
+// My chats, favourite cards, gems and invites, on the home screen under the hero. Everything is kept on this device
+// (IndexedDB for chats and card images, localStorage for gems and the invite id) and the visitor can remove it here.
+// The one thing ever sent is the referral ping, website only: {"r":"<the friend's link id>"}, once per device.
+const LIB_STORES = ['chats', 'messages', 'faves'];
+let libOpen = null;
+function libTx(stores, mode = 'readonly') {
+  libOpen ??= new Promise((resolve, reject) => {
+    const request = globalThis.indexedDB ? indexedDB.open('yapstats-library', 1) : null;
+    if (!request) return reject(new Error('No IndexedDB'));
+    request.onupgradeneeded = () => { for (const name of LIB_STORES) request.result.createObjectStore(name, { keyPath: 'id' }); };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+  return libOpen.then(db => db.transaction(stores, mode));
+}
+const libAsk = request => new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
+const libDone = tx => new Promise((resolve, reject) => { tx.oncomplete = resolve; tx.onerror = tx.onabort = () => reject(tx.error); });
+async function libGet(store, id) { return libAsk((await libTx([store])).objectStore(store).get(id)); }
+async function libAll(store) { return libAsk((await libTx([store])).objectStore(store).getAll()); }
+async function libWrite(puts = [], deletes = [], clears = []) {
+  const stores = [...new Set([...puts, ...deletes].map(([store]) => store).concat(clears))];
+  const tx = await libTx(stores, 'readwrite');
+  for (const store of clears) tx.objectStore(store).clear();
+  for (const [store, value] of puts) tx.objectStore(store).put(value);
+  for (const [store, id] of deletes) tx.objectStore(store).delete(id);
+  return libDone(tx);
+}
+const keep = {
+  get(key) { try { return localStorage.getItem(key); } catch { return null; } },
+  set(key, value) { try { localStorage.setItem(key, value); } catch { /* storage blocked: this visit only */ } },
+};
+const libHash = text => { let h = 5381; for (let i = 0; i < text.length; i++) h = (h * 33 ^ text.charCodeAt(i)) >>> 0; return h.toString(36); };
+const lib = { ready: false, stored: true, chats: [], faves: [], urls: new Map(), sort: keep.get('yapstats-library-sort') || 'new', notice: '', friends: null };
+const faveIds = new Set();
+
+/* ---------- gems ---------- */
+// Earned for real milestones only. Never lost, no streaks, nothing to buy. The two invite gems are website only:
+// the app cannot read the count (its page may only talk to itself), so it never shows a gem it could not give.
+const GEMS = [
+  { key: 'first', name: 'First Yap', hint: 'Make your first recap', how: 'You made a recap from your own chat.', color: '#ffd92e', cut: 'round' },
+  { key: 'three', name: 'Hat-trick', hint: 'Recap 3 different chats', how: 'You recapped three different chats.', color: '#ff7eb6', cut: 'heart' },
+  { key: 'big', name: 'Ten Grand', hint: 'Recap a 10,000-message chat', how: 'You recapped a chat with 10,000+ messages.', color: '#74c5ff', cut: 'emerald' },
+  { key: 'crowd', name: 'Full House', hint: 'Recap a chat of 5+ people', how: 'You recapped a chat with five or more people in it.', color: '#ff9b4a', cut: 'hexagon' },
+  { key: 'shared', name: 'Town Crier', hint: 'Share or save a card', how: 'You shared or saved a card from your own chat.', color: '#3fd6c0', cut: 'trillion' },
+  { key: 'allcards', name: 'Completionist', hint: 'View every card in a recap', how: 'You looked at every single card in a recap.', color: '#3ccf6e', cut: 'princess' },
+  { key: 'quiz', name: 'Mind Reader', hint: 'Get every quiz answer right', how: 'You got every question in the chat quiz right.', color: '#ff5a5f', cut: 'marquise' },
+  { key: 'fave', name: 'Keeper', hint: 'Favourite a card', how: 'You kept your first favourite card.', color: '#dcefff', cut: 'diamond' },
+  { key: 'friend', name: 'Plus One', hint: 'A friend recaps from your link', how: 'A friend made a recap from your invite link.', color: '#4d7cff', cut: 'pear', web: true },
+  { key: 'friends', name: 'Ringleader', hint: '3 friends recap from your link', how: 'Three friends made recaps from your invite link.', color: '#ff7eb6', cut: 'oval', web: true, opal: true },
+].filter(gem => !(IN_APP && gem.web));
+const GEMS_KEY = 'yapstats-gems';
+const gems = (() => {
+  const blank = { earned: {}, shown: [], chats: [] };
+  try { return { ...blank, ...JSON.parse(keep.get(GEMS_KEY) || '{}') }; } catch { return blank; }
+})();
+const saveGems = () => keep.set(GEMS_KEY, JSON.stringify(gems));
+const gemQueue = GEMS.filter(gem => gems.earned[gem.key] && !gems.shown.includes(gem.key)).map(gem => gem.key); // earned last visit, never seen
+function earn(key) {
+  if (gems.earned[key] || !GEMS.some(gem => gem.key === key)) return;
+  gems.earned[key] = Date.now();
+  saveGems();
+  gemQueue.push(key);
+  drawLibrary();
+  waitForCalm();
+}
+
+// Gem art: an outline (points in a 100-unit box), a table in the middle and a ring of facets between them, each lit
+// from the top left. One function draws every cut; colour and outline make each gem its own.
+const GEM_NS = 'http://www.w3.org/2000/svg';
+const mixHex = (a, b, t) => {
+  const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  const [x, y] = [rgb(a), rgb(b)];
+  return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join('');
+};
+const gemRing = (n, rx, ry = rx, cy = 52, start = -90, radii = null) => Array.from({ length: n }, (_, i) => {
+  const a = (start + i * 360 / n) * Math.PI / 180, k = radii ? radii[i % radii.length] / rx : 1;
+  return [50 + rx * k * Math.cos(a), cy + ry * k * Math.sin(a)];
+});
+function gemLens(w, h) { // a pointed oval: two circle arcs meeting at the tips
+  const r = (h * h + w * w) / (2 * w), d = r - w, end = Math.asin(h / r), points = [];
+  for (let i = 0; i <= 6; i++) { const a = -end + i * end / 3; points.push([50 - d + r * Math.cos(a), 52 + r * Math.sin(a)]); }
+  for (let i = 1; i < 6; i++) { const a = Math.PI - end + i * end / 3; points.push([50 + d + r * Math.cos(a), 52 - r * Math.sin(a - Math.PI)]); }
+  return points;
+}
+const GEM_CUTS = {
+  round: () => gemRing(10, 40),
+  heart: () => Array.from({ length: 18 }, (_, i) => {
+    const t = i / 18 * 2 * Math.PI;
+    return [50 + 2.5 * 16 * Math.sin(t) ** 3, 46 - 2.5 * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))];
+  }),
+  emerald: () => [[37, 11], [63, 11], [76, 24], [76, 80], [63, 93], [37, 93], [24, 80], [24, 24]],
+  hexagon: () => gemRing(6, 42),
+  trillion: () => gemRing(6, 46, 46, 58, -90, [46, 27]),
+  princess: () => [[15, 17], [50, 17], [85, 17], [85, 52], [85, 87], [50, 87], [15, 87], [15, 52]],
+  marquise: () => gemLens(25, 46),
+  diamond: () => [[15, 38], [30, 17], [50, 17], [70, 17], [85, 38], [67, 64], [50, 91], [33, 64]],
+  pear: () => [...Array.from({ length: 11 }, (_, i) => { const a = (-28 + i * 23.6) * Math.PI / 180; return [50 + 32 * Math.cos(a), 62 + 32 * Math.sin(a)]; }), [50, 9]],
+  oval: () => gemRing(14, 34, 42),
+};
+const OPAL = ['#ffd92e', '#ff7eb6', '#74c5ff', '#3fd6c0', '#ff9b4a'];
+function gemSvg(gem, earned, i = 0) {
+  const svg = document.createElementNS(GEM_NS, 'svg');
+  svg.setAttribute('viewBox', '-4 -4 112 112');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.style.setProperty('--i', i);
+  const outline = GEM_CUTS[gem.cut]();
+  const cx = outline.reduce((s, p) => s + p[0], 0) / outline.length;
+  const cy = outline.reduce((s, p) => s + p[1], 0) / outline.length + (gem.cut === 'diamond' ? -16 : 0);
+  const table = outline.map(([x, y]) => [cx - 2 + (x - cx) * .5, cy - 3 + (y - cy) * (gem.cut === 'diamond' ? .3 : .5)]);
+  const pts = list => list.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ');
+  const shape = (name, attrs) => {
+    const node = document.createElementNS(GEM_NS, name);
+    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+    return svg.appendChild(node);
+  };
+  if (!earned) {
+    shape('polygon', { points: pts(outline), class: 'gem-lock-fill' });
+    shape('polygon', { points: pts(table), class: 'gem-lock-line' });
+    outline.forEach((p, k) => { if (k % 2 === 0) shape('line', { x1: p[0], y1: p[1], x2: table[k][0], y2: table[k][1], class: 'gem-lock-line' }); });
+    return svg;
+  }
+  const tone = (base, s) => s >= 0 ? mixHex(base, '#ffffff', Math.min(s, 1) * .62) : mixHex(base, '#17171c', Math.min(-s, 1) * .55);
+  let brightest = 0, best = -2;
+  shape('polygon', { points: pts(outline), fill: '#17171c', transform: 'translate(3 5)' }); // the sticker's solid shadow
+  outline.forEach((p, k) => {
+    const q = outline[(k + 1) % outline.length], tp = table[k], tq = table[(k + 1) % outline.length];
+    const mx = (p[0] + q[0]) / 2 - cx, my = (p[1] + q[1]) / 2 - cy, len = Math.hypot(mx, my) || 1;
+    const lit = (mx * -.5 + my * -.86) / len; // light from the top left
+    if (lit > best) { best = lit; brightest = k; }
+    const base = gem.opal ? OPAL[k % OPAL.length] : gem.color;
+    const edge = mixHex(base, '#17171c', .5);
+    shape('polygon', { points: pts([p, q, tq]), fill: tone(base, lit), stroke: edge, 'stroke-width': .7, 'stroke-opacity': .45, 'stroke-linejoin': 'round' });
+    shape('polygon', { points: pts([p, tq, tp]), fill: tone(base, lit * .6 + .32), stroke: edge, 'stroke-width': .7, 'stroke-opacity': .45, 'stroke-linejoin': 'round' });
+  });
+  const tableBase = gem.opal ? '#fff3d6' : gem.color;
+  shape('polygon', { points: pts(table), fill: tone(tableBase, .42), stroke: mixHex(tableBase, '#17171c', .45), 'stroke-width': .8, 'stroke-opacity': .5 });
+  // Shine: a white sliver on the facet that faces the light most, and a smaller one on the table.
+  const shrink = (list, k) => { const mx = list.reduce((t, p) => t + p[0], 0) / list.length, my = list.reduce((t, p) => t + p[1], 0) / list.length; return list.map(([x, y]) => [mx + (x - mx) * k, my + (y - my) * k]); };
+  shape('polygon', { points: pts(shrink([outline[brightest], outline[(brightest + 1) % outline.length], table[(brightest + 1) % outline.length]], .5)), fill: '#fff', 'fill-opacity': .9 });
+  shape('polygon', { points: pts(shrink([table[brightest], table[(brightest + 1) % table.length], [cx - 2, cy - 3]], .42)), fill: '#fff', 'fill-opacity': .55 });
+  shape('polygon', { points: pts(outline), fill: 'none', stroke: '#17171c', 'stroke-width': 3.4, 'stroke-linejoin': 'round' });
+  shape('path', { d: 'M86 6q1.6 6.4 8 8-6.4 1.6-8 8-1.6-6.4-8-8 6.4-1.6 8-8z', class: 'gem-twinkle' });
+  return svg;
+}
+
+/* ---------- reveal: one gem at a time, only at a calm moment ---------- */
+// Never during the intro, the quiz, a drag, a hook screen or any open sheet: it waits for the finale card or the home
+// screen, held for a moment, then shows the gems earned in a row one after another in the same screen.
+let calmTimer = 0, calmBeats = 0;
+function isCalm() {
+  if (document.hidden || document.querySelector('dialog[open]') || !$('rewind').hidden || !$('loading').hidden || !$('threads').hidden) return false;
+  if ((IN_APP && $('intro')) || !$('hook').hidden || stripView.classList.contains('dragging') || stripView.classList.contains('settling')) return false;
+  if (!$('landing').hidden) return !document.documentElement.classList.contains('guide-open');
+  return !$('result').hidden && $('gallery').hidden && state.index >= 0 && state.index === finaleSlide();
+}
+function waitForCalm() {
+  if (calmTimer || !gemQueue.length) return;
+  calmTimer = setInterval(() => {
+    calmBeats = isCalm() ? calmBeats + 1 : 0;
+    if (calmBeats < 3) return; // calm for over a second, so the finale lands first and a quick tap is never caught
+    clearInterval(calmTimer);
+    calmTimer = 0;
+    calmBeats = 0;
+    showGem(null);
+  }, 520);
+}
+let gemDialog = null;
+function gemView() {
+  if (gemDialog) return gemDialog;
+  gemDialog = document.createElement('dialog');
+  gemDialog.className = 'gem-reveal';
+  gemDialog.setAttribute('aria-labelledby', 'gemName');
+  gemDialog.setAttribute('aria-describedby', 'gemHow');
+  gemDialog.innerHTML = '<div class="gem-rays" aria-hidden="true"></div><p class="gem-kicker"></p><div class="gem-stage"></div>'
+    + '<h2 id="gemName"></h2><p class="gem-how" id="gemHow"></p><button class="gem-go" type="button"></button>';
+  gemDialog.querySelector('.gem-go').addEventListener('click', () => {
+    feel('tap');
+    if (gemDialog.dataset.mode === 'reveal' && gemQueue.length) return showGem(null);
+    gemDialog.close();
+  });
+  gemDialog.addEventListener('close', () => { drawLibrary(); waitForCalm(); });
+  document.body.append(gemDialog);
+  return gemDialog;
+}
+// key null: the next gem in the queue, as a reveal. A key: look at that gem from the cabinet, earned or not.
+function showGem(key) {
+  const reveal = key === null;
+  if (reveal) {
+    key = gemQueue.shift();
+    if (!key) return;
+    if (!gems.shown.includes(key)) gems.shown.push(key);
+    saveGems();
+  }
+  const gem = GEMS.find(item => item.key === key);
+  if (!gem) return;
+  const earned = Boolean(gems.earned[key]), dialog = gemView(), total = gemQueue.length;
+  dialog.dataset.mode = reveal ? 'reveal' : 'view';
+  dialog.classList.toggle('locked', !earned);
+  dialog.style.setProperty('--gem', gem.opal ? '#ff7eb6' : gem.color);
+  dialog.querySelector('.gem-kicker').textContent = reveal ? (total ? `New gem · ${total} more after this` : 'New gem') : earned ? 'Gem' : 'Locked gem';
+  dialog.querySelector('h2').textContent = gem.name;
+  const when = earned && new Date(gems.earned[key]).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  dialog.querySelector('.gem-how').textContent = earned ? (reveal ? gem.how : `${gem.how} Earned ${when}.`) : `How to earn it: ${gem.hint.toLowerCase()}.`;
+  dialog.querySelector('.gem-go').textContent = reveal ? (total ? 'Next gem' : 'Continue') : 'Close';
+  const stage = dialog.querySelector('.gem-stage');
+  const art = gemSvg(gem, earned);
+  art.classList.add('gem-big');
+  stage.replaceChildren(art);
+  if (!dialog.open) dialog.showModal();
+  dialog.querySelector('.gem-go').focus({ preventScroll: true });
+  if (!earned) { feel('soft'); return; }
+  if (reveal) { sfx.play('badge'); feel('success'); } else { sfx.play('pop'); feel('pop'); }
+  if (reducedMotion.matches) { enter(art); return; }
+  art.animate([{ transform: 'perspective(500px) rotateY(-540deg) scale(.15)', opacity: 0 }, { opacity: 1, offset: .25 }, { transform: 'perspective(500px) rotateY(0) scale(1)', opacity: 1 }],
+    { duration: reveal ? 1250 : 900, easing: SPRING, fill: 'backwards' });
+  for (const [index, element] of [dialog.querySelector('.gem-kicker'), dialog.querySelector('h2'), dialog.querySelector('.gem-how'), dialog.querySelector('.gem-go')].entries()) enter(element, 260 + index * 90);
+  for (let s = 0; s < 9; s++) { // sparkles burst out from behind the gem
+    const spark = document.createElementNS(GEM_NS, 'svg');
+    spark.setAttribute('viewBox', '0 0 20 20');
+    spark.setAttribute('class', 'gem-spark');
+    spark.innerHTML = '<path d="M10 0q1.5 8.5 10 10-8.5 1.5-10 10-1.5-8.5-10-10 8.5-1.5 10-10z"/>';
+    const angle = s / 9 * 2 * Math.PI + .3, reach = stage.offsetWidth * (.5 + (s % 3) * .08);
+    Object.assign(spark.style, { left: '50%', top: '50%' });
+    stage.append(spark);
+    spark.animate([{ opacity: 0, transform: 'translate(0, 0) scale(.2)' }, { opacity: 1, offset: .35 },
+      { opacity: 0, transform: `translate(${Math.cos(angle) * reach}px, ${Math.sin(angle) * reach}px) scale(${s % 2 ? .7 : 1.1}) rotate(90deg)` }],
+    { duration: 900, delay: 380 + (s % 4) * 60, easing: 'cubic-bezier(.2,.75,.25,1)' }).onfinish = () => spark.remove();
+  }
+}
+
+/* ---------- My chats ---------- */
+const TONES = ['#fff0a9', '#ffd6e6', '#d8edff', '#ffdfc2', '#c9f3ec'];
+const peopleCount = n => n === 1 ? '1 person' : `${fmt(n)} people`;
+const monthYear = day => new Date(day).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+function chatSummary(chat) {
+  const counts = new Map();
+  let first = Infinity, last = -Infinity;
+  for (const m of chat.messages) {
+    counts.set(m.a, (counts.get(m.a) || 0) + 1);
+    if (m.t < first) first = m.t;
+    if (m.t > last) last = m.t;
+  }
+  const [top] = [...counts].sort((a, b) => b[1] - a[1])[0] || [''];
+  return { messages: chat.messages.length, people: counts.size, top, from: chatClock(first, chat.localTime), to: chatClock(last, chat.localTime) };
+}
+// A recap from the visitor's own file has just been made: keep it (the parsed messages are enough to rebuild every card
+// without the file), and count the gems it earns. The same chat made again replaces its old copy.
+async function keepChat() {
+  const chat = state.chat;
+  if (!chat?.messages?.length) return;
+  const first = chat.messages[0];
+  const sig = libHash(`${state.group}\u0000${first.t}\u0000${first.a}`);
+  const summary = chatSummary(chat);
+  if (!gems.chats.includes(sig)) gems.chats.push(sig);
+  saveGems();
+  earn('first');
+  if (gems.chats.length >= 3) earn('three');
+  if (summary.messages >= 10000) earn('big');
+  if (summary.people >= 5) earn('crowd');
+  if (!lib.stored) return;
+  const old = lib.chats.find(item => item.sig === sig);
+  const id = old?.id || `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
+  const tone = old?.tone ?? (gems.chats.indexOf(sig) % TONES.length); // each new chat takes the next colour
+  const meta = { id, sig, tone, group: state.group, names: [...state.names], year: state.year, at: Date.now(), ...summary };
+  try {
+    await libWrite([['chats', meta], ['messages', { id, messages: chat.messages, order: chat.order, localTime: chat.localTime }]]);
+    chat.libraryId = id;
+    lib.chats = [...lib.chats.filter(item => item.id !== id), meta];
+    lib.notice = '';
+  } catch {
+    lib.notice = 'That chat was too big to keep on this device. Its gems still count.';
+  }
+  drawLibrary();
+}
+// Names, year or chat name changed on a kept chat: keep the change for next time.
+async function syncChat() {
+  const meta = lib.chats.find(item => item.id === state.chat?.libraryId);
+  if (!meta) return;
+  Object.assign(meta, { group: state.group, names: [...state.names], year: state.year });
+  await libWrite([['chats', meta]]).catch(() => {});
+  drawLibrary();
+}
+// Reopen a kept chat: straight to the cards, with its names and year, no intro or quiz the second time.
+async function openChat(id) {
+  if ($('landing').hidden) return;
+  const meta = lib.chats.find(item => item.id === id);
+  const saved = meta && await libGet('messages', id).catch(() => null);
+  if (!saved?.messages?.length) {
+    lib.notice = 'That chat couldn’t be opened. It has been removed.';
+    removeChats([id]);
+    return;
+  }
+  feel('tap');
+  sfx.play('flip');
+  fromFile = true;
+  setupChat({ messages: saved.messages, order: saved.order, localTime: saved.localTime }, meta.group);
+  state.chat.libraryId = id;
+  for (const [name, renamed] of meta.names || []) state.names.set(name, renamed);
+  for (const input of $('nameList').querySelectorAll('input:not(#name-group)')) {
+    const renamed = state.names.get(input.labels[0]?.textContent);
+    if (renamed) input.value = renamed;
+  }
+  const year = Number.isInteger(meta.year) && $('years').querySelector(`input[value="${meta.year}"]`);
+  if (year) {
+    state.year = meta.year;
+    year.checked = true;
+  }
+  screen('loading');
+  scrollTo(0, 0);
+  loading('counting', 'Opening your chat…', 46);
+  $('loadingTitle').focus({ preventScroll: true });
+  await afterPaint();
+  await render();
+  scrollTo(0, 0);
+  $('groupTitle').focus({ preventScroll: true });
+}
+async function removeChats(ids, all = false) {
+  try {
+    if (all) await libWrite([], [], ['chats', 'messages']);
+    else await libWrite([], ids.flatMap(id => [['chats', id], ['messages', id]]));
+  } catch { /* storage gone: the list below still drops them for this visit */ }
+  lib.chats = all ? [] : lib.chats.filter(item => !ids.includes(item.id));
+  drawLibrary();
+}
+// Remove and Clear all ask twice: the first tap turns the button into the question, the second does it.
+function twoStep(button, armedLabel, run) {
+  button.addEventListener('click', () => {
+    if (button.classList.contains('armed')) { feel('warning'); run(); return; }
+    feel('select');
+    sfx.play('tap');
+    const label = button.querySelector('i') || button, before = label.innerHTML;
+    button.classList.add('armed');
+    label.textContent = armedLabel;
+    button.dataset.label = button.getAttribute('aria-label') || '';
+    if (button.dataset.label) button.setAttribute('aria-label', `${armedLabel} ${button.dataset.label.replace(/^Remove /, '')}`);
+    setTimeout(() => {
+      if (!button.isConnected) return;
+      button.classList.remove('armed');
+      label.innerHTML = before;
+      if (button.dataset.label) button.setAttribute('aria-label', button.dataset.label);
+    }, 3200);
+  });
+}
+
+/* ---------- favourites ---------- */
+const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.6-4.5-9.5-9.2C1.2 7.9 3.2 4.4 6.8 4.4c2.2 0 3.7 1.3 5.2 3.1 1.5-1.8 3-3.1 5.2-3.1 3.6 0 5.6 3.5 4.3 6.7-1.9 4.7-9.5 9.2-9.5 9.2z"/></svg>';
+const ICON = path => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;
+const SHARE_ICON = ICON('<path d="M12 15V3m-4 4 4-4 4 4M5 12v8h14v-8"/>'), SAVE_ICON = ICON('<path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/>');
+const CLOSE_ICON = ICON('<path d="m6 6 12 12M18 6 6 18"/>'), LOCK_ICON = ICON('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>');
+const faveKey = card => card?.file && `f${libHash(`${state.group}\u0000${state.year}\u0000${card.title}\u0000${card.file.name}`)}`;
+const faveUrl = fave => {
+  if (!lib.urls.has(fave.id)) lib.urls.set(fave.id, URL.createObjectURL(new Blob([fave.png], { type: 'image/png' })));
+  return lib.urls.get(fave.id);
+};
+const heart = Object.assign(document.createElement('button'), { type: 'button', className: 'btn story-fave', innerHTML: HEART });
+heart.setAttribute('aria-pressed', 'false');
+heart.setAttribute('aria-label', 'Favourite this card');
+$('storyTools').insertBefore(heart, $('shareCard')?.nextSibling || null);
+function syncHeart() {
+  const card = state.index >= 0 && state.index !== offerSlide() ? currentCard() : null;
+  heart.hidden = !card?.file || !lib.stored;
+  const on = Boolean(card && faveIds.has(faveKey(card)));
+  heart.setAttribute('aria-pressed', String(on));
+  heart.setAttribute('aria-label', on ? 'Remove from favourites' : 'Favourite this card');
+}
+function popHeart(button) {
+  if (reducedMotion.matches) return;
+  button.querySelector('svg').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.5)', offset: .35 }, { transform: 'scale(1)' }], { duration: 620, easing: SPRING });
+  const burst = tag('span', 'heart-burst', '');
+  button.append(burst);
+  burst.animate([{ opacity: 1, transform: 'scale(.4)' }, { opacity: 0, transform: 'scale(1.9)' }], { duration: 520, easing: 'cubic-bezier(.2,.75,.25,1)' }).onfinish = () => burst.remove();
+}
+async function setFave(id, on, card) {
+  if (on) {
+    const fave = { id, title: card.title, group: state.group || 'Your group chat', alt: card.alt || card.title, name: card.file.name, at: Date.now(), png: await card.file.arrayBuffer() };
+    await libWrite([['faves', fave]]);
+    lib.faves = [...lib.faves.filter(item => item.id !== id), fave];
+    faveIds.add(id);
+    earn('fave');
+  } else {
+    await libWrite([], [['faves', id]]);
+    lib.faves = lib.faves.filter(item => item.id !== id);
+    faveIds.delete(id);
+    URL.revokeObjectURL(lib.urls.get(id));
+    lib.urls.delete(id);
+  }
+  drawLibrary();
+}
+heart.addEventListener('click', async () => {
+  const card = currentCard(), id = faveKey(card);
+  if (!id || heart.disabled) return;
+  const on = !faveIds.has(id);
+  feel('pop');
+  sfx.play(on ? 'pop' : 'tap');
+  heart.setAttribute('aria-pressed', String(on));
+  if (on) popHeart(heart);
+  heart.disabled = true;
+  try { await setFave(id, on, card); } catch { $('sendNote').textContent = 'Couldn’t keep that card on this device.'; } finally { heart.disabled = false; syncHeart(); }
+});
+// The heart follows the card in front: the deck rewrites the card count on every move.
+new MutationObserver(syncHeart).observe($('storyCount'), { childList: true, characterData: true, subtree: true });
+
+let faveDialog = null, faveOpen = null;
+function faveView() {
+  if (faveDialog) return faveDialog;
+  faveDialog = document.createElement('dialog');
+  faveDialog.className = 'fave-view';
+  faveDialog.setAttribute('aria-label', 'Favourite card');
+  faveDialog.innerHTML = `<button class="fave-close" type="button" aria-label="Close">${CLOSE_ICON}</button><div class="fave-frame"><img alt=""></div>`
+    + '<p class="fave-caption"><b></b><span></span></p><div class="fave-actions">'
+    + `<button class="btn primary fave-share" type="button">${SHARE_ICON}<span>Share</span></button>`
+    + `<button class="btn fave-save" type="button">${SAVE_ICON}<span>Save</span></button>`
+    + `<button class="btn fave-unheart" type="button" aria-pressed="true" aria-label="Remove from favourites">${HEART}</button></div>`;
+  const q = selector => faveDialog.querySelector(selector);
+  q('.fave-close').addEventListener('click', () => { feel('tap'); faveDialog.close(); });
+  q('.fave-share').addEventListener('click', async () => {
+    const card = faveCard(), button = q('.fave-share');
+    if (!card || button.disabled) return;
+    feel('tap');
+    if (canShareCard(card)) {
+      button.disabled = true;
+      try { await navigator.share(cardShareData(card)); faveShared(); return; } catch (error) { if (error.name === 'AbortError') return; } finally { button.disabled = false; }
+    }
+    saveFave(button);
+  });
+  q('.fave-save').addEventListener('click', () => { feel('tap'); saveFave(q('.fave-save')); });
+  q('.fave-unheart').addEventListener('click', async () => {
+    const button = q('.fave-unheart'), on = button.getAttribute('aria-pressed') !== 'true';
+    feel('pop');
+    sfx.play(on ? 'pop' : 'tap');
+    button.setAttribute('aria-pressed', String(on));
+    button.setAttribute('aria-label', on ? 'Remove from favourites' : 'Favourite this card again');
+    if (on) popHeart(button);
+    if (on && faveOpen) { await libWrite([['faves', faveOpen]]).catch(() => {}); lib.faves = [...lib.faves.filter(item => item.id !== faveOpen.id), faveOpen]; faveIds.add(faveOpen.id); drawLibrary(); }
+    else if (faveOpen) { await libWrite([], [['faves', faveOpen.id]]).catch(() => {}); lib.faves = lib.faves.filter(item => item.id !== faveOpen.id); faveIds.delete(faveOpen.id); drawLibrary(); }
+  });
+  faveDialog.addEventListener('close', () => { syncHeart(); waitForCalm(); });
+  document.body.append(faveDialog);
+  return faveDialog;
+}
+const faveCard = () => faveOpen && { file: new File([faveOpen.png], faveOpen.name || 'yapstats-card.png', { type: 'image/png' }) };
+function faveShared() { sfx.play('saved'); earn('shared'); }
+function saveFave(button) {
+  const card = faveCard();
+  if (!card) return;
+  if (IN_APP) return savePhoto(card, button); // the app's own save to Photos (yapstatsSaved answers, then libraryShared)
+  Object.assign(document.createElement('a'), { href: faveUrl(faveOpen), download: card.file.name }).click();
+  faveShared();
+  const label = button.querySelector('span');
+  label.textContent = 'Saved';
+  setTimeout(() => { label.textContent = 'Save'; }, 1800);
+}
+function openFave(id) {
+  const fave = lib.faves.find(item => item.id === id);
+  if (!fave) return;
+  faveOpen = fave;
+  const dialog = faveView();
+  const image = dialog.querySelector('img');
+  image.src = faveUrl(fave);
+  image.alt = fave.alt;
+  dialog.querySelector('.fave-caption b').textContent = fave.title;
+  dialog.querySelector('.fave-caption span').textContent = fave.group;
+  const unheart = dialog.querySelector('.fave-unheart');
+  unheart.setAttribute('aria-pressed', 'true');
+  unheart.setAttribute('aria-label', 'Remove from favourites');
+  feel('tap');
+  sfx.play('flip');
+  dialog.showModal();
+  dialog.querySelector('.fave-close').focus({ preventScroll: true });
+  if (!reducedMotion.matches) image.animate([{ opacity: 0, transform: 'translateY(30px) scale(.9) rotate(-2deg)' }, { opacity: 1, transform: 'none' }], { duration: 620, easing: SPRING });
+}
+
+/* ---------- invites (referrals) ---------- */
+const REF_KEY = 'yapstats-ref', REF_FROM_KEY = 'yapstats-ref-from', REF_SENT_KEY = 'yapstats-ref-sent', REF_INVITED_KEY = 'yapstats-ref-invited';
+const REF_ID = /^[a-z0-9]{12}$/;
+let memoryRef = null;
+function referralId() {
+  let id = keep.get(REF_KEY);
+  if (REF_ID.test(id || '')) return id;
+  id = memoryRef ?? Array.from(crypto.getRandomValues(new Uint8Array(12)), byte => '0123456789abcdefghijklmnopqrstuvwxyz'[byte % 36]).join('');
+  memoryRef = id;
+  keep.set(REF_KEY, id);
+  return id;
+}
+const inviteUrl = () => `https://yapstats.tech/?r=${referralId()}`;
+// Arrived on a friend's link: remember whose (the first link wins, never this device's own), and tidy the address bar.
+if (!IN_APP && location.protocol !== 'file:') {
+  const params = new URLSearchParams(location.search), from = params.get('r');
+  if (from !== null) {
+    if (REF_ID.test(from) && from !== referralId() && !keep.get(REF_FROM_KEY)) keep.set(REF_FROM_KEY, from);
+    params.delete('r');
+    const rest = params.toString();
+    history.replaceState(history.state, '', location.pathname + (rest ? `?${rest}` : '') + location.hash);
+  }
+}
+// After this visitor's first recap from their own chat: tell the friend's link it worked. Only {"r"}, once per device.
+function sendReferral() {
+  if (IN_APP || location.protocol === 'file:') return;
+  const from = keep.get(REF_FROM_KEY);
+  if (!from || !REF_ID.test(from) || from === referralId() || keep.get(REF_SENT_KEY)) return;
+  keep.set(REF_SENT_KEY, '1');
+  fetch('/e/ref', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ r: from }), keepalive: true }).catch(() => {});
+}
+async function countFriends() {
+  if (IN_APP || location.protocol === 'file:' || !keep.get(REF_INVITED_KEY)) return; // nothing to ask until the link has gone out
+  try {
+    const response = await fetch(`/e/ref?r=${referralId()}`);
+    const { count } = response.ok ? await response.json() : {};
+    if (!Number.isInteger(count)) return;
+    lib.friends = count;
+    if (count >= 1) earn('friend');
+    if (count >= 3) earn('friends');
+    drawLibrary();
+  } catch { /* offline: try again next visit */ }
+}
+async function shareInvite(button) {
+  const url = inviteUrl();
+  keep.set(REF_INVITED_KEY, '1');
+  feel('tap');
+  sfx.play('tap');
+  const data = { title: 'Yapstats', text: 'Who really runs our group chat? Make a recap of ours:', url };
+  if (navigator.share && navigator.canShare?.(data) !== false) {
+    try { await navigator.share(data); sfx.play('saved'); return; } catch (error) { if (error.name === 'AbortError') return; }
+  }
+  const label = button.querySelector('span');
+  try {
+    await navigator.clipboard.writeText(url);
+    label.textContent = 'Copied';
+    feel('success');
+    sfx.play('pop');
+  } catch {
+    button.previousElementSibling.select();
+    label.textContent = 'Copy it';
+  }
+  setTimeout(() => { label.textContent = 'Share'; }, 1800);
+}
+
+/* ---------- the home section ---------- */
+let libDrawn = false;
+function drawLibrary() {
+  const section = $('library');
+  if (!lib.ready) return;
+  const list = GEMS.map((gem, i) => ({ gem, i, earned: Boolean(gems.earned[gem.key]) }));
+  const earnedCount = list.filter(item => item.earned).length;
+  const gemButton = (item, className, withText) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = className;
+    button.style.setProperty('--gem', item.gem.opal ? '#ff7eb6' : item.gem.color);
+    button.setAttribute('aria-label', item.earned ? `${item.gem.name}, earned. ${item.gem.how}` : `${item.gem.name}, locked. How to earn it: ${item.gem.hint.toLowerCase()}.`);
+    const art = tag('span', 'gem-art', '');
+    art.append(gemSvg(item.gem, item.earned, item.i));
+    button.append(art);
+    if (withText) {
+      const text = document.createElement('span');
+      text.append(tag('b', '', item.gem.name), tag('small', '', item.earned ? `Earned ${new Date(gems.earned[item.gem.key]).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : item.gem.hint));
+      button.append(text);
+      button.classList.add(item.earned ? 'earned' : 'locked');
+    }
+    button.addEventListener('click', () => showGem(item.gem.key));
+    return button;
+  };
+  const blocks = [];
+  if (!lib.chats.length && !lib.faves.length && !earnedCount) {
+    // First visit: one compact card. The start button above stays the only thing to do.
+    const teaser = tag('div', 'lib-teaser', '');
+    const copy = document.createElement('div');
+    copy.append(tag('h2', '', 'Your chats will live here'), tag('p', '', `Every recap you make waits here, ready to reopen. Collect ${GEMS.length} gems along the way.`));
+    const row = tag('ul', 'gem-row', '');
+    row.style.setProperty('--count', GEMS.length);
+    row.setAttribute('aria-label', `Gems: 0 of ${GEMS.length}`);
+    for (const item of list) { const li = document.createElement('li'); li.append(gemButton(item, '', false)); row.append(li); }
+    const note = tag('p', 'lib-note', '');
+    note.innerHTML = `${LOCK_ICON}<span>Saved only on this device.</span>`;
+    teaser.append(copy, row, note);
+    blocks.push(teaser);
+  } else {
+    // My chats
+    const chats = tag('div', 'lib-block', '');
+    const head = tag('div', 'lib-head', '');
+    head.append(tag('h2', '', 'My chats'));
+    if (lib.chats.length) head.append(tag('span', 'lib-count', String(lib.chats.length)));
+    if (lib.chats.length) {
+      const clear = tag('button', 'lib-clear', 'Clear all');
+      clear.type = 'button';
+      twoStep(clear, 'Tap again to clear', () => removeChats([], true));
+      head.append(clear);
+    }
+    chats.append(head);
+    if (lib.chats.length > 1) {
+      const sort = tag('div', 'lib-sort', '');
+      sort.setAttribute('role', 'radiogroup');
+      sort.setAttribute('aria-label', 'Sort chats');
+      for (const [key, label] of [['new', 'Newest'], ['messages', 'Most messages'], ['people', 'Most people']]) {
+        const chip = tag('button', 'lib-chip', '');
+        chip.type = 'button';
+        chip.setAttribute('role', 'radio');
+        chip.setAttribute('aria-checked', String(lib.sort === key));
+        chip.append(tag('span', '', label));
+        chip.addEventListener('click', () => {
+          if (lib.sort === key) return;
+          lib.sort = key;
+          keep.set('yapstats-library-sort', key);
+          feel('select');
+          sfx.play('select');
+          drawLibrary();
+          const grid = $('library').querySelector('.lib-grid');
+          if (grid && !reducedMotion.matches) [...grid.children].forEach((tile, i) => enter(tile, i * 35));
+          $('library').querySelector(`.lib-chip[aria-checked=true]`)?.focus({ preventScroll: true });
+        });
+        sort.append(chip);
+      }
+      chats.append(sort);
+    }
+    if (lib.chats.length) {
+      const by = { new: (a, b) => b.at - a.at, messages: (a, b) => b.messages - a.messages || b.at - a.at, people: (a, b) => b.people - a.people || b.messages - a.messages };
+      const grid = tag('ul', 'lib-grid', '');
+      for (const chat of [...lib.chats].sort(by[lib.sort] || by.new)) {
+        const names = new Map(chat.names || []), group = chat.group || 'Your group chat';
+        const range = monthYear(chat.from) === monthYear(chat.to) ? monthYear(chat.to) : `${monthYear(chat.from)} – ${monthYear(chat.to)}`;
+        const tile = tag('li', 'lib-tile', '');
+        tile.style.setProperty('--tone', TONES[(chat.tone ?? parseInt(chat.sig, 36)) % TONES.length]);
+        const open = tag('button', 'lib-open', '');
+        open.type = 'button';
+        open.dataset.id = chat.id;
+        open.setAttribute('aria-label', `Open ${group}: ${peopleCount(chat.people)}, ${count(chat.messages, 'message')}, ${range}`);
+        const big = tag('span', 'lib-big', fmt(chat.messages));
+        const meta = tag('span', 'lib-meta', '');
+        meta.append(tag('span', '', `${peopleCount(chat.people)} · ${names.get(chat.top) || chat.top} leads`), tag('span', '', range));
+        open.append(tag('span', 'lib-name', group), big, tag('span', 'lib-unit', chat.messages === 1 ? 'message' : 'messages'), meta);
+        open.addEventListener('click', () => openChat(chat.id));
+        const remove = tag('button', 'lib-remove', '');
+        remove.type = 'button';
+        remove.setAttribute('aria-label', `Remove ${group}`);
+        remove.innerHTML = `<i>${CLOSE_ICON}</i>`;
+        twoStep(remove, 'Remove', () => removeChats([chat.id]));
+        tile.append(open, remove);
+        grid.append(tile);
+      }
+      chats.append(grid);
+    } else {
+      chats.append(tag('p', 'lib-empty', 'Your chats will live here. Recap one and it waits here, ready to reopen.'));
+    }
+    if (lib.notice) chats.append(tag('p', 'lib-notice', lib.notice));
+    const note = tag('p', 'lib-note', '');
+    note.innerHTML = `${LOCK_ICON}<span>${lib.stored ? 'Saved only on this device.' : 'This browser can’t keep chats. Your gems still count.'}</span>`;
+    chats.append(note);
+    blocks.push(chats);
+    // Favourites
+    if (lib.faves.length) {
+      const faves = tag('div', 'lib-block', '');
+      const fhead = tag('div', 'lib-head', '');
+      fhead.append(tag('h2', '', 'Favourites'), tag('span', 'lib-count', String(lib.faves.length)));
+      const shelf = tag('ul', 'fave-shelf', '');
+      shelf.setAttribute('aria-label', 'Favourite cards');
+      for (const fave of [...lib.faves].sort((a, b) => b.at - a.at)) {
+        const li = document.createElement('li');
+        const thumb = tag('button', 'fave-thumb', '');
+        thumb.type = 'button';
+        thumb.dataset.id = fave.id;
+        thumb.setAttribute('aria-label', `Open favourite: ${fave.title}, ${fave.group}`);
+        thumb.append(Object.assign(document.createElement('img'), { src: faveUrl(fave), alt: '' }));
+        thumb.addEventListener('click', () => openFave(fave.id));
+        li.append(thumb);
+        shelf.append(li);
+      }
+      faves.append(fhead, shelf);
+      blocks.push(faves);
+    }
+    // Gems
+    const cabinet = tag('div', 'lib-block', '');
+    const ghead = tag('div', 'lib-head', '');
+    ghead.append(tag('h2', '', 'Gems'), tag('span', 'lib-count', `${earnedCount} of ${GEMS.length}`));
+    const meter = tag('div', 'gem-meter', '');
+    meter.setAttribute('aria-hidden', 'true');
+    meter.append(tag('span', '', ''));
+    meter.style.setProperty('--n', earnedCount / GEMS.length);
+    const grid = tag('ul', 'gem-grid', '');
+    for (const item of list) { const li = document.createElement('li'); li.append(gemButton(item, 'gem-cell', true)); grid.append(li); }
+    cabinet.append(ghead, meter, grid);
+    blocks.push(cabinet);
+    // Invite your group
+    const invite = tag('div', 'invite', '');
+    invite.append(tag('h2', '', 'Invite your group'),
+      tag('p', '', IN_APP ? 'Send them Yapstats and see who really runs the chat.' : 'When a friend makes a recap from your link, you earn a gem. Their chat stays on their phone, like yours.'));
+    const row = tag('div', 'invite-row', '');
+    const field = Object.assign(document.createElement('input'), { className: 'invite-link', type: 'text', readOnly: true, value: inviteUrl().replace('https://', '') });
+    field.setAttribute('aria-label', 'Your invite link');
+    field.addEventListener('focus', () => { keep.set(REF_INVITED_KEY, '1'); field.select(); });
+    const share = tag('button', 'invite-share', '');
+    share.type = 'button';
+    share.innerHTML = `${SHARE_ICON}<span>Share</span>`;
+    share.addEventListener('click', () => shareInvite(share));
+    row.append(field, share);
+    invite.append(row);
+    if (!IN_APP && lib.friends !== null) {
+      const friends = tag('p', 'invite-friends', '');
+      friends.append(tag('b', '', String(lib.friends)), tag('span', '', lib.friends === 1 ? 'friend made a recap from your link' : 'friends made a recap from your link'));
+      invite.append(friends);
+    }
+    blocks.push(invite);
+  }
+  const focused = section.contains(document.activeElement) && document.activeElement.dataset.id;
+  section.replaceChildren(...blocks);
+  section.hidden = false;
+  if (focused) section.querySelector(`[data-id="${focused}"]`)?.focus({ preventScroll: true });
+  if (!libDrawn) {
+    libDrawn = true;
+    if (!reducedMotion.matches && !$('landing').hidden) blocks.forEach((block, i) => enter(block, 420 + i * 80));
+  }
+  syncHeart();
+}
+
+// Hooks called from the rest of the page.
+// render(): a recap was drawn. From an upload: keep the chat and count its gems; otherwise keep name and year changes.
+function libraryRendered(fromUpload) {
+  if (!fromFile || !state.chat) return;
+  if (fromUpload) {
+    keepChat();
+    sendReferral();
+  } else {
+    syncChat();
+  }
+}
+// shared(): a card was shared or saved (from the deck, or from a favourite in the app).
+function libraryShared() {
+  if (fromFile || faveDialog?.open) earn('shared');
+}
+// The quiz worker calls this when the quiz ends; the deck worker each time a card comes to the front.
+globalThis.yapstatsQuizDone = ({ score, total } = {}) => {
+  if (fromFile && total >= 3 && score === total) earn('quiz');
+};
+const deckSeen = { cards: null, seen: new Set() };
+globalThis.yapstatsCardShown = index => {
+  syncHeart();
+  if (deckSeen.cards !== state.cards) Object.assign(deckSeen, { cards: state.cards, seen: new Set() });
+  if (Number.isInteger(index) && index >= 0 && index < state.cards.length) deckSeen.seen.add(index);
+  if (fromFile && state.cards.length && deckSeen.seen.size === state.cards.length) earn('allcards');
+  waitForCalm();
+};
+
+Promise.all([libAll('chats'), libAll('faves')]).then(([chats, faves]) => {
+  lib.chats = chats;
+  lib.faves = faves;
+  for (const fave of faves) faveIds.add(fave.id);
+}).catch(() => { lib.stored = false; }).finally(() => {
+  lib.ready = true;
+  drawLibrary();
+  waitForCalm();
+  countFriends();
+});
 /* ===== end LIBRARY, FAVOURITES, BADGES, REFERRALS ===== */
 })();</script>
 </body>

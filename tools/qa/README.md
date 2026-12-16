@@ -20,6 +20,8 @@ node rewind.mjs      # 27 checks: Group Chat Rewind intro (steps, 8 s cap, tap, 
                      # Send it to the chat + the share count, yapstats.tech on every image, a two-person chat, 375px/390px/desktop,
                      # and no card painted in any frame before the quiz closes
 node sound.mjs       # 9 checks: sounds only after a tap, intro/quiz/swipe sounds, the off switch is remembered, no audio files
+node library.mjs     # 28 checks: My chats kept/listed/sorted/reopened/removed, the sample keeps nothing, favourites, gems revealed once at a
+                     # calm moment, invite ?r= capture and the one {r} ping, the app sends nothing (SHOTS=<folder> saves screenshots)
 ```
 
 The other scripts skip the intro and hide hook screens (`enterRecap`), so they test what they tested before. `interact.mjs`, `checks2.mjs`
