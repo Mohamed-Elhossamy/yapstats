@@ -76,7 +76,8 @@ const cardPixels = page => page.evaluate(async () => { // the first card's drawn
   await page.waitForTimeout(2400);
   assert.equal(await page.locator('.rw-q').count(), 3);
   assert.equal(await page.locator('.rw-q.done').count(), 2); // every card seen, and the share
-  assert.match(await page.textContent('.rw-q:not(.done)'), /Tap Chat quiz/); ok('the last card opens "Recap complete": done quests lit, the missing one says how; the gems wait inside');
+  assert.match(await page.textContent('.rw-q:not(.done)'), /Prove it/); assert.equal(await page.locator('.rw-q:not(.done) .rw-qgo').count(), 1);
+  assert.equal(await page.locator('.rw-qmeter i.on').count(), 2); ok('the last card opens "Recap complete": done quests lit, the missing one says how; the gems wait inside');
   await shot(page, 'finish-before');
   await openChest(page);
   const found = await takeGems(page);
@@ -132,7 +133,7 @@ const cardPixels = page => page.evaluate(async () => { // the first card's drawn
   await upload(page);
   await page.click('#backHome'); await page.waitForTimeout(800);
   assert.equal(await page.locator('.lib-open .rw-tile-chest').count(), 1); ok('library: a recap whose chest is still shut shows a chest on its tile');
-  assert.match(await page.textContent('.rw-home-line'), /Gems unlock card looks/); ok('home: the gem cabinet says what gems unlock');
+  assert.match(await page.textContent('.rw-home-line'), /Every gem moves the bar/); ok('home: the gem cabinet says what gems unlock');
   // The gems were held for the chest, so they reveal at home; then the Holo unlock is celebrated.
   await takeGems(page);
   await page.waitForSelector('.rw-sheet[data-mode="look"][open]', { timeout: 8000 });
@@ -155,6 +156,11 @@ const cardPixels = page => page.evaluate(async () => { // the first card's drawn
   await page.waitForSelector('html:not(.deck-waiting)', { state: 'attached' });
   await page.click('#shareCard'); await page.waitForTimeout(400);
   assert.equal(await page.locator('.rw-strip .rw-pip.done').count(), 1);
+  // The quest list from the strip: each quest still to do has a Go button that takes you there.
+  await page.click('.rw-strip'); await page.waitForSelector('.rw-sheet[open] .rw-q', { timeout: 4000 }); await page.waitForTimeout(1800);
+  assert.equal(await page.locator('.rw-sheet .rw-qgo').count(), 2); assert.equal(await page.locator('.rw-sheet .rw-demo .gem-go').count(), 1);
+  await page.click('.rw-q:has-text("See every card") .rw-qgo'); await page.waitForTimeout(900);
+  assert.equal(await sheetMode(page), null); assert.match(await page.textContent('#storyCount'), /^2 of /); ok('sample quest list: Go buttons, and "See every card" takes you to the first card not seen yet');
   await toEnd(page); await page.waitForTimeout(2600);
   assert.equal(await sheetMode(page), null);
   assert.deepEqual(await quests(page), {}); assert.equal(await page.evaluate(() => localStorage.getItem('yapstats-gems')), null);
