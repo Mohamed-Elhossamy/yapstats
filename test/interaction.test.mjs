@@ -65,3 +65,22 @@ test('release, cancellation, sideways peek and reversal do not skip cards',()=>{
     assert.equal(result,want);
   }
 });
+test('gem previews use the device total and handle single gems and unlocks',()=>{
+  for (const total of [8,10]) {
+    const goal=vm.runInNewContext(block('var LOOKS =','const RW_ICONS')+block('function styleGoal','function lookTrack')+'styleGoal',{GEMS:{length:total}});
+    assert.equal(goal(0).label,'Rainbow foil cards');
+    assert.equal(goal(2).hint,'1 more gem to unlock');
+    assert.equal(goal(3,2).label,'Rainbow foil unlocked');
+    assert.equal(goal(3).label,'Midnight cards');
+    assert.equal(goal(6).left,total-6);
+    assert.equal(goal(total).label,'Gold unlocked');
+    assert.doesNotMatch(html,/Town Crier|Earn it to move the bar/);
+  }
+});
+test('repeated close requests schedule a single dismissal',()=>{
+  let closes=0,animations=0;
+  const sheet={open:true,animate(){animations++;return this.motion={}},close(){closes++}};
+  vm.runInNewContext(block('function closeRewards()', '// The gem reveal closed')+'closeRewards();closeRewards();',{rw:{sheet},reducedMotion:{matches:false}});
+  sheet.motion.onfinish();
+  assert.equal(animations,1);assert.equal(closes,1);
+});
