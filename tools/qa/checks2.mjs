@@ -32,9 +32,9 @@ const total = await page.evaluate(() => document.getElementById('cards').childre
 for (let i = 0; i < total - 4; i++) { await page.click('#next'); await page.waitForTimeout(430); }
 assert.match(await page.textContent('#storyCount'), new RegExp(`^${total - 3} of ${total - 2}`)); assert.equal(await page.isVisible('#packCue'), true);
 assert.equal((await page.textContent('#packCueText')).trim(), 'Get this card for 5 others too · £2.99'); ok('price cue appears on the free sample personal card');
-// The locked teaser ("Who? It's in the Full recap.") comes last, right before the offer it points to.
+// The locked teaser ("Who? That's in the Full recap.") comes last, right before the offer it points to.
 await page.click('#next'); await page.waitForTimeout(430);
-assert.match(await page.textContent('#storyCount'), new RegExp(`^${total - 2} of ${total - 2} — Someone got laughed at`));
+assert.match(await page.textContent('#storyCount'), new RegExp(`^${total - 2} of ${total - 2} — Someone’s actually funny`));
 assert.equal((await page.textContent('#packCueText')).trim(), 'See who it is · £2.99'); ok('the teaser is the last card before the offer');
 await page.click('#packCue'); await page.waitForTimeout(900);
 assert.equal(await page.textContent('#storyCount'), 'Full recap'); assert.equal(await page.isVisible('#packCue'), false); ok('cue opens the offer slide');

@@ -77,5 +77,5 @@ test('the app shares the image alone on every device, the Mac included', () => {
 test('the app shows no Android steps: not in the full guide, and the guided export always shows iPhone taps', () => {
   assert.match(page, /\.is-app \.howto \.panel:nth-child\(2\)[^{]*\{ display: none; \}/);
   assert.match(page, /const GUIDE_OS = ON_MAC \? 'desktop' : IN_APP \? 'ios' : \/Android\//);
-  assert.match(page, /os === 'android'\s*\? \{ kicker: 'Step 2', title: 'Tap the dots, then More'/);
+  assert.match(page, /os === 'android' \? \[\s*\{ title: 'Tap the <mark>three dots<\/mark>'/);
 });

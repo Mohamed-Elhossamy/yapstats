@@ -13,12 +13,12 @@ const site = `http://127.0.0.1:${process.env.QA_PORT || 8788}`;
 
 // The deck for flat7-chat.txt, in order. Card art may change; which cards exist, their order and their words may not.
 const TITLES = ['Messages sent', 'The day the chat lost it', 'Top talkers', 'Busiest hour', 'Favourite emojis', 'Most-used words',
-  'Chat status', 'Your chat texts like it’s…', 'Group awards', 'Most laughed at 💀', 'Left on delivered 🫥', 'What you lot talk about',
+  'Chat status', 'Your chat’s accent', 'Group awards', 'Most laughed at 💀', 'Left on delivered 🫥', 'What you lot talk about',
   'Fastest replier', 'Longest streak', 'Power duo', 'The squad', 'Texting twins', 'Where your chat lives', 'Then vs now',
   'First & last word', 'Chat starter', 'Double texter', 'Message eraser', 'Slowest replier', 'Night owl', 'Biggest laugher',
   'Question asker', 'Longest monologue', 'The receipt', 'Amara', 'Bilal K', 'Chloe', 'Dev', 'Finn', 'Ellie-Mae'];
-// sha256 of every card's alt text joined with newlines, recorded before the card art redesign (Dec 2026).
-const ALT_HASH = 'ce137be2e9f45ca7b198427a9857f3df3a807ed23d21e6a5218d3175ebd3dae7';
+// sha256 of every card's alt text joined with newlines, re-recorded after the card copy rewrite (16 Dec 2026).
+const ALT_HASH = 'b4532db500ced3078186d163c44776487522d837d79928acd873742b8a3c85e5';
 // Cards whose biggest drawn text must be their headline number (the brag stays the largest thing on the card).
 const NUMBER_LEADS = ['Messages sent', 'The day the chat lost it', 'Top talkers', 'Favourite emojis', 'Longest streak',
   'Most laughed at 💀', 'Left on delivered 🫥', 'Fastest replier', 'Power duo', 'Chat starter', 'Double texter', 'Message eraser',

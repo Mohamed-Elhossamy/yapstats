@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="google-site-verification" content="FoYI_OkL-LZCcm1XIKG5K9ccwXiT-C5OTZuSLFCnlmQ">
 <meta name="apple-itunes-app" content="app-id=6839611903">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-smt83TqN80EF/zTRuEt35aBf3e4YweYc11sQrRRkeD0='; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4nec2VrfdzVmkZnlM0DiydCz+RP3ezjfqARUkGS5+Ro='; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Free WhatsApp chat analyser for groups: see who sends the most messages, busiest hour and top emojis as cards to share. Your chat stays on your device.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='y' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffe45c'/%3E%3Cstop offset='1' stop-color='%23ffc62a'/%3E%3C/linearGradient%3E%3Cg id='b'%3E%3Crect x='22.5' y='23.5' width='58' height='40' rx='10'/%3E%3Cpath d='M28.5 59.5V79.5L46.5 61.5z'/%3E%3C/g%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23y)'/%3E%3Cuse href='%23b' x='4' y='4' fill='%23c4961e'/%3E%3Cuse href='%23b' fill='%2317171c'/%3E%3Cg fill='%23ffd633'%3E%3Crect x='33.9' y='36.5' width='7.2' height='16' rx='3.6'/%3E%3Crect x='47.9' y='30.5' width='7.2' height='22' rx='3.6'/%3E%3Crect x='61.9' y='38.5' width='7.2' height='14' rx='3.6'/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
@@ -713,8 +713,8 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 .sheet-legal { margin-top: 2px; color: var(--muted); font-size: .74rem; line-height: 1.35; text-align: center; }
 .sheet-done { margin-top: 14px; }
 
-/* Guided export: a full-screen lesson. A progress bar on top, one step per screen, a phone showing the exact tap,
-   and one big button at the bottom. */
+/* Guided export: a full-screen lesson. Segmented progress on top, then one step per screen: the action as the title
+   ("Tap Export chat"), a phone that plays the tap like a tiny looping video, and one big button at the thumb. */
 .guide { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: max(10px, env(safe-area-inset-top)) 0 max(14px, env(safe-area-inset-bottom)); border: 0; background: var(--ink); color: var(--text); overflow: hidden; }
 .guide[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
 .guide::backdrop { background: var(--ink); }
@@ -723,57 +723,70 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 .guide-icon { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; }
 .guide-icon .icon { width: 26px; height: 26px; stroke-width: 2.4; }
 .guide-icon:active { scale: .9; }
-.guide-bar { position: relative; flex: 1; height: 16px; border-radius: 99px; background: var(--surface-raised); }
-.guide-bar span { position: absolute; inset: 0; border-radius: inherit; background: var(--ys-yellow); clip-path: inset(0 calc((1 - var(--p, 0)) * 100%) 0 0 round 99px); transition: clip-path 620ms var(--ease); }
-.guide-bar span::after { content: ""; position: absolute; left: 10px; right: 10px; top: 4px; height: 4px; border-radius: 9px; background: #fff8; } /* the light on top, like a sweet */
-.guide-stage { display: grid; min-height: 0; padding-top: 8px; overflow: hidden; }
-.gstep { grid-area: 1 / 1; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 16px; min-height: 0; }
-.gcopy { display: grid; align-content: start; gap: 6px; min-height: 11.4rem; text-align: center; } /* room for the longest step's words, so the phone keeps its size from step to step */
-.gcopy .kicker { color: var(--ys-yellow-deep); font-size: .88rem; font-weight: 850; }
-@media (prefers-color-scheme: dark) { .gcopy .kicker { color: var(--ys-yellow); } }
-.gcopy h2 { font-size: clamp(1.55rem, 6.9vw, 2rem); font-weight: 900; letter-spacing: -.05em; }
-.gcopy p { color: var(--muted); font-size: 1rem; line-height: 1.4; text-wrap: pretty; }
+/* One pill per step: done ones fill yellow, the current one pops as it fills. */
+.guide-bar { flex: 1; display: flex; gap: 5px; height: 14px; }
+.guide-bar i { position: relative; flex: 1; border-radius: 99px; background: var(--surface-raised); overflow: hidden; }
+.guide-bar i::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--ys-yellow); transform: scaleX(0); transform-origin: 0 50%; transition: transform 420ms var(--ease); }
+.guide-bar i.on::before { transform: none; }
+.guide-bar i.on::after { content: ""; position: absolute; left: 5px; right: 5px; top: 3px; height: 3px; border-radius: 9px; background: #fff9; } /* the light on top, like a sweet */
+.guide-bar i.now { animation: seg-pop 520ms var(--ys-pop); }
+@keyframes seg-pop { 40% { transform: scaleY(1.45); } }
+.guide-stage { display: grid; min-height: 0; padding-top: 10px; overflow: hidden; touch-action: pan-y; }
+.gstep { grid-area: 1 / 1; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 14px; min-height: 0; }
+.gcopy { display: grid; align-content: start; justify-items: center; gap: 4px; min-height: 8.2rem; text-align: center; } /* the same height on every step, so the phone keeps its size */
+.gcopy .kicker { color: var(--muted); font-size: .86rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.gcopy .kicker.back { color: var(--ys-yellow-deep); }
+@media (prefers-color-scheme: dark) { .gcopy .kicker.back { color: var(--ys-yellow); } }
+.gcopy h2 { font-size: clamp(1.7rem, 7.6vw, 2.25rem); font-weight: 900; letter-spacing: -.05em; line-height: 1.08; text-wrap: balance; }
+.gcopy h2 mark { padding: 0 .16em; margin: 0 -.04em; border-radius: .22em; background: var(--ys-yellow); color: var(--ys-black); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.gcopy p:not(.kicker) { max-width: 24em; color: var(--muted); font-size: 1rem; font-weight: 600; line-height: 1.35; text-wrap: balance; }
 .gcopy p b { color: var(--text); }
-.gcopy .gnote { display: flex; justify-content: center; align-items: center; gap: 6px; font-size: .86rem; font-weight: 650; }
+.gcopy p.gnote { display: flex; justify-content: center; align-items: center; gap: 6px; max-width: none; font-size: .86rem; font-weight: 650; white-space: nowrap; }
 .gcopy .gnote .icon { width: 16px; height: 16px; }
-.gcopy .glink { justify-self: center; min-height: 40px; padding: 0 4px; border: 0; background: none; color: var(--text); font: inherit; font-size: .92rem; font-weight: 750; text-decoration: underline; text-underline-offset: .22em; cursor: pointer; }
-.guide-foot { display: grid; align-content: end; gap: 10px; min-height: 140px; padding-top: 14px; } /* as tall on every step, for the same reason */
+.gcopy .glink { min-height: 40px; padding: 0 4px; border: 0; background: none; color: var(--text); font: inherit; font-size: .92rem; font-weight: 750; text-decoration: underline; text-underline-offset: .22em; cursor: pointer; }
+.guide-foot { display: grid; align-content: end; gap: 10px; padding-top: 14px; }
+.guide-foot .gone { visibility: hidden; } /* the last step keeps the room, so the phone and the button stay put */
 .guide-go, .guide-alt { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 58px; padding: 10px 20px; border: 0; border-radius: var(--ys-r-md); background: var(--ys-yellow); color: var(--ys-black); font: inherit; font-size: 1.1rem; font-weight: 880; letter-spacing: -.01em; text-decoration: none; cursor: pointer;
   box-shadow: 0 var(--ys-edge) 0 var(--ys-yellow-deep); transition: translate 90ms var(--ease), box-shadow 90ms var(--ease); }
 .guide-go:active, .guide-alt:active { translate: 0 3px; box-shadow: 0 1px 0 var(--ys-yellow-deep); }
-.guide-alt { --edge: color-mix(in srgb, var(--text) 30%, var(--ink)); background: var(--surface); color: var(--text); border: 2px solid var(--edge); box-shadow: 0 var(--ys-edge) 0 var(--edge); }
+.guide-more { display: flex; align-items: center; gap: 8px; }
+.guide-alt { --edge: color-mix(in srgb, var(--text) 30%, var(--ink)); flex: 1.3; min-height: 50px; padding-inline: 12px; font-size: 1rem; background: var(--surface); color: var(--text); border: 2px solid var(--edge); box-shadow: 0 var(--ys-edge) 0 var(--edge); }
 .guide-alt:active { box-shadow: 0 1px 0 var(--edge); }
 .guide-alt .icon { width: 22px; height: 22px; stroke-width: 2.2; }
-.guide-skip { min-height: 44px; margin-top: -4px; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: .94rem; font-weight: 750; cursor: pointer; }
-.guide-skip[hidden] { display: none; }
+.guide-alt[hidden] { display: none; }
+.guide-skip { flex: 1; min-height: 50px; padding: 0 8px; border: 0; background: none; color: var(--muted); font: inherit; font-size: .94rem; font-weight: 750; cursor: pointer; }
 
 /* The phone. Everything inside is sized in em, and 1em is 1/44 of the phone's height, so it scales as one drawing.
    A generic chat app: no logos, no brand green. */
-.mock { position: relative; justify-self: center; align-self: center; height: 100%; max-height: 480px; aspect-ratio: 1 / 2.02; container-type: size; }
+.mock { position: relative; justify-self: center; align-self: center; height: 100%; max-height: 560px; aspect-ratio: 1 / 2.02; container-type: size; }
 .mock-body { position: absolute; inset: 0; font-size: calc(100cqh / 44); border: .55em solid #17171c; border-radius: 3.6em; background: #17171c; box-shadow: 0 0 0 .18em #3a3a44, .8em 1.1em 0 color-mix(in srgb, var(--text) 14%, transparent); }
-.ms { position: absolute; inset: 0; overflow: hidden; border-radius: 3em; background: #fff; color: #17171c; font: 1em/1.25 var(--sans); letter-spacing: -.01em; text-align: left; }
+.ms { --loop: 5600ms; position: absolute; inset: 0; overflow: hidden; border-radius: 3em; background: #fff; color: #17171c; font: 1em/1.25 var(--sans); letter-spacing: -.01em; text-align: left; isolation: isolate; }
 .ms * { box-sizing: border-box; }
-.ms-status { display: flex; align-items: center; justify-content: space-between; height: 3.4em; padding: 0 2.2em; font-size: 1em; font-weight: 750; }
+.ms-cam { position: absolute; inset: 0; transform-origin: var(--ox, 50%) var(--oy, 50%); }
+.ms-a, .ms-b { position: absolute; z-index: 0; inset: 0; padding-top: 3.4em; overflow: hidden; background: #fff; } /* each its own layer, so the lit control stays under the next screen */
+.ms-b { opacity: 0; }
+.ms-b.toast { background: none; }
+.ms-status { position: absolute; z-index: 4; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; height: 3.4em; padding: 0 2.2em; font-size: 1em; font-weight: 750; }
 .ms-status::after { content: ""; width: 2.4em; height: 1.1em; border-radius: .35em; border: .16em solid #17171c; box-shadow: inset 1.2em 0 0 #17171c; }
 .ms-status i { position: absolute; top: .9em; left: 50%; width: 8em; height: 2.1em; margin-left: -4em; border-radius: 99px; background: #17171c; }
 .ms.android .ms-status i { width: 1.4em; height: 1.4em; margin-left: -.7em; top: 1.1em; }
 .ms-title { padding: .3em 1.4em .5em; font-size: 2.6em; font-weight: 850; letter-spacing: -.04em; line-height: 1; }
 .ms-search { height: 2.8em; margin: .2em 1.4em 1em; border-radius: 1em; background: #eeeef1; }
 .ms-row { position: relative; display: flex; align-items: center; gap: 1em; height: 5.6em; padding: 0 1.4em; }
-.ms-row + .ms-row::before { content: ""; position: absolute; left: 6.8em; right: 0; top: 0; border-top: .1em solid #ececf0; }
+.ms-row + .ms-row::after { content: ""; position: absolute; left: 6.8em; right: 0; top: 0; border-top: .1em solid #ececf0; }
 .av { flex: none; width: 4em; height: 4em; border-radius: 50%; background: var(--c, #74c5ff); }
 .av.sm { width: 2.8em; height: 2.8em; }
 .ms-row div { flex: 1; min-width: 0; display: grid; gap: .45em; }
 .ms-row b { font-size: 1.3em; font-weight: 750; }
 .ms-row s, .ms-line { display: block; height: .8em; width: var(--w, 80%); border-radius: 99px; background: #e2e2e8; text-decoration: none; }
 .ms-row time { align-self: flex-start; margin-top: 1.1em; color: #8a8a94; font-size: .95em; }
-.ms-head { display: flex; align-items: center; gap: .9em; height: 5em; padding: 0 1.2em; border-bottom: .1em solid #ececf0; background: #f7f7f9; }
+.ms-head { position: relative; display: flex; align-items: center; gap: .9em; height: 5em; padding: 0 1.2em; border-bottom: .1em solid #ececf0; background: #f7f7f9; }
 .ms-head .chev { width: 1.3em; height: 1.3em; border-left: .3em solid #17171c; border-bottom: .3em solid #17171c; rotate: 45deg; margin: 0 .2em 0 .4em; border-radius: .1em; }
 .ms-head .nm { position: relative; flex: 1; display: grid; gap: .1em; padding: .35em .5em; margin-left: -.5em; border-radius: .8em; }
 .ms-head .nm b { font-size: 1.35em; font-weight: 800; }
 .ms-head .nm small { color: #8a8a94; font-size: .95em; }
 .ms-head .dots { position: relative; display: grid; gap: .3em; padding: .7em 1em; border-radius: 99px; }
-.ms-head .dots::before, .ms-head .dots::after, .ms-head .dots i { content: ""; width: .5em; height: .5em; border-radius: 50%; background: #17171c; }
+.ms-head .dots i { position: relative; z-index: 1; width: .5em; height: .5em; border-radius: 50%; background: #17171c; }
 .ms-head .ic { width: 1.9em; height: 1.3em; border: .22em solid #17171c; border-radius: .35em; }
 .ms-chat { display: grid; align-content: start; gap: .7em; padding: 1.4em 1.2em; background: #f2f1ec; height: 100%; }
 .bub { width: 66%; padding: .8em 1em; border-radius: 1.3em 1.3em 1.3em .4em; background: #fff; box-shadow: 0 .12em 0 #0000000f; }
@@ -790,55 +803,120 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 .ms-group { overflow: hidden; margin-bottom: 1.1em; border-radius: 1.2em; background: #fff; }
 .ms-item { position: relative; display: flex; align-items: center; height: 3.6em; padding: 0 1.3em; font-size: 1.15em; font-weight: 650; }
 .ms-item + .ms-item { border-top: .09em solid #ececf0; }
-.ms-item::after { content: ""; margin-left: auto; width: .7em; height: .7em; border-right: .2em solid #b4b4bd; border-top: .2em solid #b4b4bd; rotate: 45deg; }
+.ms-item.go::after { content: ""; position: relative; margin-left: auto; width: .7em; height: .7em; border-right: .2em solid #b4b4bd; border-top: .2em solid #b4b4bd; rotate: 45deg; }
 .ms-item.red { color: #d8343a; }
-.ms-item.red::after, .ms-item.plain::after { content: none; }
-.ms-scroll { animation: ms-scroll 1100ms 250ms var(--ease) both; }
-@keyframes ms-scroll { from { translate: 0 14em; } }
-.ms-dim { position: absolute; inset: 0; background: #17171c66; animation: ms-fade 400ms var(--ease) both; }
-@keyframes ms-fade { from { opacity: 0; } }
-.ms-sheet { position: absolute; left: .8em; right: .8em; bottom: 1.6em; display: grid; gap: .8em; animation: ms-up 600ms 150ms var(--ys-pop) both; }
-@keyframes ms-up { from { translate: 0 120%; } }
+.ms-b.push .ms-scroll { translate: 0 12em; } /* a screen arriving starts at its top; the next step scrolls it */
+.ms-dim { position: absolute; inset: 0; background: #17171c80; }
+.ms-sheet { position: absolute; left: .8em; right: .8em; bottom: 1.6em; display: grid; gap: .8em; }
 .ms-sheet .ms-group { margin: 0; }
 .ms-sheet .ms-item { justify-content: center; color: #2f6fd6; font-weight: 650; }
-.ms-sheet .ms-item::after { content: none; }
 .ms-sheet .ms-item.bold { font-weight: 800; }
 .ms-sheet small { display: block; padding: 1.1em 1.4em .9em; color: #8a8a94; font-size: .95em; text-align: center; border-bottom: .09em solid #ececf0; }
-.ms-dialog { position: absolute; left: 2em; right: 2em; top: 34%; padding: 1.8em 1.8em 1em; border-radius: 1.6em; background: #fff; box-shadow: 0 1em 3em #0004; animation: ms-pop 500ms 150ms var(--ys-pop) both; }
-@keyframes ms-pop { from { scale: .7; opacity: 0; } }
+.ms-dialog { position: absolute; left: 2em; right: 2em; top: 34%; padding: 1.8em 1.8em 1em; border-radius: 1.6em; background: #fff; box-shadow: 0 1em 3em #0004; }
 .ms-dialog b { display: block; font-size: 1.5em; font-weight: 800; }
 .ms-dialog p { margin: .7em 0 1em; color: #6a6a74; font-size: 1.05em; line-height: 1.35; }
 .ms-dialog .ms-item { justify-content: flex-end; height: 3.2em; padding: 0 .8em; color: #2f6fd6; font-size: 1.05em; font-weight: 800; border: 0; }
-.ms-dialog .ms-item::after { content: none; }
-.ms-menu { position: absolute; right: .9em; top: 3.8em; width: 60%; padding: .5em 0; border-radius: .9em; background: #fff; box-shadow: 0 .6em 2.4em #0003; transform-origin: 100% 0; animation: ms-pop 480ms 200ms var(--ys-pop) both; }
+.ms-menu { position: absolute; right: .9em; top: 3.8em; width: 60%; padding: .5em 0; border-radius: .9em; background: #fff; box-shadow: 0 .6em 2.4em #0003; transform-origin: 100% 0; }
 .ms-menu .ms-item { height: 3.5em; font-size: 1.12em; font-weight: 600; border: 0; }
-.ms-menu .ms-item::after { content: none; }
-.ms-menu .ms-item.more::after { content: ""; border-color: #17171c; }
-.ms-share { position: absolute; left: 0; right: 0; bottom: 0; padding: 1.3em 1.2em 2em; border-radius: 1.8em 1.8em 0 0; background: #f2f2f6; animation: ms-up 600ms 150ms var(--ys-pop) both; }
-.ms-file { display: flex; align-items: center; gap: .9em; padding-bottom: 1.2em; border-bottom: .09em solid #dcdce2; }
+.ms-menu .ms-item.go::after { border-color: #17171c; }
+.ms-share { position: absolute; left: 0; right: 0; bottom: 0; padding: 1.3em 1.2em 2em; border-radius: 1.8em 1.8em 0 0; background: #f2f2f6; }
+.ms-file { position: relative; display: flex; align-items: center; gap: .9em; padding-bottom: 1.2em; border-bottom: .09em solid #dcdce2; }
 .ms-file b { font-size: 1.05em; font-weight: 750; }
 .ms-file small { display: block; color: #8a8a94; font-size: .9em; }
 .zip { flex: none; position: relative; width: 3em; height: 3.7em; border-radius: .5em; background: #e3e3ea; }
 .zip::before { content: ""; position: absolute; left: 1.2em; top: .4em; width: .6em; height: 2em; background: repeating-linear-gradient(#9a9aa6 0 .3em, transparent .3em .6em); }
 .ms-apps { display: flex; gap: .5em; padding: 1.3em 0 1.1em; }
-.ms-app { position: relative; flex: 1; display: grid; justify-items: center; gap: .45em; font-size: .9em; font-weight: 600; color: #3b3b45; }
-.ms-app > i:not(.touch), .ms-app > svg { position: relative; z-index: 1; width: 4.8em; height: 4.8em; border-radius: 1.15em; background: var(--c); }
-.ms-app .touch { top: 38%; }
+.ms-app { position: relative; flex: 1; display: grid; justify-items: center; gap: .45em; padding: .5em 0 .4em; font-size: .9em; font-weight: 600; color: #3b3b45; border-radius: 1.3em; }
+.ms-app > i, .ms-app > svg { position: relative; z-index: 1; width: 4.8em; height: 4.8em; border-radius: 1.15em; background: var(--c); }
 .ms-list { overflow: hidden; border-radius: 1.2em; background: #fff; }
 .ms-files { padding: .6em 1.4em; }
-.ms-files .ms-file { position: relative; padding: .8em .6em; margin-inline: -.6em; border-bottom: .09em solid #ececf0; border-radius: .8em; }
-/* The tap: a finger-sized dot lands on the control, presses, and a ring of light goes out. The control lights up yellow. */
+.ms-files .ms-file { padding: .8em .6em; margin-inline: -.6em; border-bottom: .09em solid #ececf0; border-radius: .8em; }
+.ms-save { position: absolute; left: 0; right: 0; bottom: 0; top: 5em; padding: 1.2em 1.4em; border-radius: 1.8em 1.8em 0 0; background: #f2f2f6; }
+.ms-save-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.4em; color: #2f6fd6; font-size: 1.15em; font-weight: 650; }
+.ms-save-top b { position: relative; padding: .3em .7em; margin-right: -.7em; border-radius: 99px; font-weight: 800; box-shadow: 0 0 0 .22em var(--ys-yellow); }
+.ms-folder { display: flex; align-items: center; gap: .8em; }
+.ms-folder::before { content: ""; width: 2em; height: 1.5em; border-radius: .3em; background: #74c5ff; }
+.ms-toast { position: absolute; left: 50%; bottom: 3em; display: flex; align-items: center; gap: .6em; padding: .9em 1.6em .9em 1.2em; border-radius: 99px; background: #17171c; color: #fff; font-size: 1.2em; font-weight: 800; white-space: nowrap; translate: -50% 0; }
+.ms-toast::before { content: ""; width: 1.4em; height: .75em; margin-top: -.35em; border-left: .26em solid var(--ys-yellow); border-bottom: .26em solid var(--ys-yellow); rotate: -45deg; }
+.ms-yap { display: grid; justify-items: center; align-content: center; gap: 1em; height: 100%; margin-top: -3.4em; padding-top: 3.4em; background: var(--ys-yellow); text-align: center; }
+.ms-yap svg { width: 7em; height: 7em; }
+.ms-yap b { font-size: 2.3em; font-weight: 900; letter-spacing: -.05em; line-height: 1; }
+.ms-yap small { margin-top: -.6em; font-size: 1.1em; font-weight: 750; opacity: .7; }
+.ms-yap span { display: flex; margin-top: 1em; }
+.ms-yap span i { width: 6em; height: 8.4em; margin-inline: -.9em; border: .25em solid #17171c; border-radius: 1em; background: var(--c); rotate: var(--r); box-shadow: .3em .4em 0 #17171c; }
+
+/* The tap, as a tiny looping video (5.6s): the camera pushes in on the control, the rest dims, a finger glides in and
+   presses, a ring goes out and the control lights up yellow; then the next screen slides in and it all starts again.
+   The script measures the control, in em: --fx/--fy the fingertip (--px/--py once zoomed), --sl/--st/--sw/--sh the
+   spotlight, --ox/--oy the point the camera zooms about, --z the zoom. */
 .t { position: relative; }
-.touch { position: absolute; z-index: 3; left: var(--tx, 50%); top: 50%; width: 3.6em; height: 3.6em; margin: -1.8em 0 0 -1.8em; border-radius: 50%; background: #17171c4d; border: .25em solid #17171cb0; pointer-events: none; animation: touch 2400ms 700ms ease-in-out infinite both; }
-.touch::after { content: ""; position: absolute; inset: -.6em; border-radius: 50%; border: .35em solid var(--ys-yellow); opacity: 0; animation: touch-ring 2400ms 700ms ease-out infinite; }
-.t::before { content: ""; position: absolute; z-index: 0; inset: 0; border-radius: inherit; background: var(--ys-yellow); opacity: 0; animation: t-lit 2400ms 700ms ease-in-out infinite; }
-.t > :not(.touch) { position: relative; z-index: 1; }
-.ms-row.t::before { inset: .3em .5em; border-radius: 1.2em; }
-.ms-app.t::before { inset: -.5em -.2em; border-radius: 1.4em; }
+.t::before { content: ""; position: absolute; z-index: 0; inset: 0; border-radius: inherit; background: var(--ys-yellow); opacity: 0; }
+.t > * { position: relative; z-index: 1; }
 .ms-head .nm.t::before, .ms-files .ms-file.t::before { border-radius: .8em; }
-@keyframes touch { 0% { opacity: 0; scale: 1.7; } 22% { opacity: 1; scale: 1; } 34% { scale: .78; } 46% { scale: 1; } 78% { opacity: 1; scale: 1; } 92%, 100% { opacity: 0; scale: 1.15; } }
-@keyframes touch-ring { 0%, 32% { opacity: 0; scale: .5; } 36% { opacity: 1; } 70%, 100% { opacity: 0; scale: 2; } }
-@keyframes t-lit { 0%, 30% { opacity: 0; } 38%, 74% { opacity: .85; } 92%, 100% { opacity: 0; } }
+.ms-head .dots.t::before { border-radius: 99px; }
+.ms-spot { position: absolute; z-index: 5; left: var(--sl); top: var(--st); width: var(--sw); height: var(--sh); border-radius: 1.1em; box-shadow: 0 0 0 200em #17171c80; opacity: 0; pointer-events: none;
+  transform-origin: calc(var(--ox) - var(--sl)) calc(var(--oy) - var(--st)); }
+.ms-spot::after { content: ""; position: absolute; inset: -.3em; border: .32em solid var(--ys-yellow); border-radius: 1.3em; }
+.ms-tap { position: absolute; z-index: 6; left: var(--fx); top: var(--fy); width: 4.4em; height: 4.4em; margin: -2.2em 0 0 -2.2em; border-radius: 50%; border: .35em solid #fff; box-shadow: 0 0 0 .3em var(--ys-yellow), inset 0 0 0 .3em var(--ys-yellow); opacity: 0; pointer-events: none; }
+.ms-finger { position: absolute; z-index: 7; left: var(--fx); top: var(--fy); width: 6em; height: 6em; margin: -.5em 0 0 -2em; transform-origin: 33.3% 8.3%; opacity: 0; pointer-events: none; filter: drop-shadow(.2em .35em 0 #17171c55); }
+.ms-finger svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.ms.play .ms-cam { animation: cam var(--loop) infinite; }
+.ms.play :is(.ms-tap, .ms-finger) { left: var(--px); top: var(--py); } /* where the control sits once the camera is in */
+.ms.play .ms-spot { animation: spot var(--loop) infinite; }
+.ms.play .ms-spot::after { animation: spot-ring var(--loop) infinite; }
+.ms.play .ms-tap { animation: tap var(--loop) infinite; }
+.ms.play .ms-finger { animation: finger var(--loop) infinite; }
+.ms.play .ms-a .t::before { animation: lit var(--loop) infinite; }
+.ms.play[data-scroll] .ms-a .ms-scroll { animation: scroll-up var(--loop) infinite; }
+.ms.play[data-go="push"] .ms-a { animation: a-push var(--loop) infinite; }
+.ms.play .ms-b.push { animation: b-push var(--loop) infinite; }
+.ms.play .ms-b.up, .ms.play .ms-b.toast { animation: b-show var(--loop) infinite; }
+.ms.play .ms-b.pop { animation: b-pop var(--loop) infinite; }
+.ms.play:not([data-dim]) .ms-b .ms-dim { animation: b-dim var(--loop) infinite; }
+.ms.play .ms-b :is(.ms-sheet, .ms-share, .ms-save, .ms-toast) { animation: b-rise var(--loop) infinite; }
+.ms.play .ms-b :is(.ms-menu, .ms-dialog) { animation: b-menu var(--loop) infinite; }
+@keyframes cam { 0% { opacity: 0; transform: none; } 4%, 9% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(.45, 0, .2, 1); } 24%, 56% { transform: scale(var(--z, 1.4)); animation-timing-function: cubic-bezier(.45, 0, .2, 1); } 70%, 95% { opacity: 1; transform: none; } 100% { opacity: 0; transform: none; } } /* fades out and back in at the seam, like a replay */
+@keyframes spot { 0%, 12% { opacity: 0; transform: none; animation-timing-function: cubic-bezier(.45, 0, .2, 1); } 24%, 56% { opacity: 1; transform: scale(var(--z, 1.4)); } 63%, 100% { opacity: 0; transform: scale(var(--z, 1.4)); } }
+@keyframes spot-ring { 0%, 28% { scale: 1; opacity: .9; } 31% { scale: .94; opacity: 1; } 38% { scale: 1.06; } 44%, 100% { scale: 1; opacity: 1; } }
+@keyframes tap { 0%, 28.5% { opacity: 0; transform: scale(.3); } 30% { opacity: 1; } 42%, 100% { opacity: 0; transform: scale(2.1); } }
+@keyframes finger {
+  0%, 8% { opacity: 0; transform: translate(6em, 11em) rotate(-4deg); }
+  12% { opacity: 1; animation-timing-function: cubic-bezier(.25, .8, .3, 1); }
+  25% { transform: translate(0, 0) rotate(-12deg); animation-timing-function: ease-in; }
+  28.5% { transform: translate(0, .2em) rotate(-12deg) scale(.86); animation-timing-function: cubic-bezier(.3, 1.6, .5, 1); }
+  34% { transform: translate(0, 0) rotate(-12deg); }
+  56% { opacity: 1; transform: translate(0, 0) rotate(-12deg); animation-timing-function: ease-in; }
+  64%, 100% { opacity: 0; transform: translate(5em, 9em) rotate(-4deg); } }
+@keyframes lit { 0%, 28% { opacity: 0; } 31%, 58% { opacity: .9; } 64%, 100% { opacity: 0; } }
+@keyframes scroll-up { 0%, 2% { translate: 0 12em; animation-timing-function: cubic-bezier(.5, 0, .2, 1); } 13%, 100% { translate: 0 0; } }
+@keyframes a-push { 0%, 60% { transform: none; filter: none; animation-timing-function: cubic-bezier(.2, .8, .3, 1); } 71%, 100% { transform: translateX(-28%); filter: brightness(.8); } }
+@keyframes b-push { 0%, 60% { opacity: 1; transform: translateX(102%); animation-timing-function: cubic-bezier(.2, .8, .3, 1); } 71%, 100% { opacity: 1; transform: none; } }
+@keyframes b-show { 0%, 59.9% { opacity: 0; } 60%, 100% { opacity: 1; } }
+@keyframes b-pop { 0%, 60% { opacity: 0; transform: scale(.9); animation-timing-function: cubic-bezier(.2, 1.3, .4, 1); } 70%, 100% { opacity: 1; transform: none; } }
+@keyframes b-dim { 0%, 60% { opacity: 0; } 66%, 100% { opacity: 1; } }
+@keyframes b-rise { 0%, 60% { translate: 0 130%; animation-timing-function: cubic-bezier(.2, 1.15, .4, 1); } 71%, 100% { translate: 0 0; } }
+.ms.play .ms-b .ms-toast { animation-name: b-toast; }
+@keyframes b-toast { 0%, 60% { translate: -50% 300%; animation-timing-function: cubic-bezier(.2, 1.3, .4, 1); } 70%, 100% { translate: -50% 0; } }
+@keyframes b-menu { 0%, 60% { opacity: 0; scale: .6; animation-timing-function: cubic-bezier(.2, 1.3, .4, 1); } 69%, 100% { opacity: 1; scale: 1; } }
+/* Reduced motion, or the film paused: the same picture, still. The control lit, the rest dimmed, the finger on it. */
+.ms.still .ms-spot, .ms.still .ms-finger { opacity: 1; }
+.ms.still .ms-finger { transform: rotate(-12deg); }
+.ms.still .ms-a .t::before { opacity: .9; }
+/* The app's full guide screen: the home hero's own layout rule outranks the older .is-app.guide-open .hero, so hide it (and the library under it) here. */
+.is-app.guide-open #landing :is(.hero, #library) { display: none; }
+/* The full guide: the same films beside each phone's list. The step playing is lit; tap any step to play it. */
+.howto-play { display: grid; grid-template-columns: minmax(0, 132px) minmax(0, 1fr); align-items: center; gap: 4px 18px; }
+.howto-film { padding: 2px 10px 12px 0; }
+.howto-film .mock { width: 100%; height: auto; max-height: none; }
+.howto-play ol { margin: 0; padding-left: 1.5em; }
+.howto-play li { margin-block: 2px; padding-left: 0; }
+.howto-step { display: block; width: 100%; min-height: 40px; padding: 8px 10px; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; line-height: 1.3; text-align: left; cursor: pointer; transition: background-color var(--ys-mid) var(--ease), color var(--ys-mid) var(--ease); }
+.howto-step:hover { color: var(--text); }
+.howto-play li.on { color: var(--text); }
+.howto-play li.on .howto-step { background: color-mix(in srgb, var(--ys-yellow) 34%, transparent); color: var(--text); font-weight: 650; }
+.is-app .howto-step .app-only { display: inline; }
+@media (min-width: 900px) { .howto-play { grid-template-columns: minmax(0, 168px) minmax(0, 1fr); } }
+@media (max-width: 520px) { .howto-play { grid-template-columns: minmax(0, 104px) minmax(0, 1fr); gap: 4px 8px; } .howto-film { padding-right: 6px; } .howto-play ol { padding-left: 1.35em; } .howto-step { padding: 7px 8px; } }
 
 /* Loading: the logo's three bars as a live equaliser, the count of messages read ticking up, a line that says what's
    being counted, and a chunky bar. */
@@ -868,10 +946,12 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 @keyframes load-stripes { to { background-position: 28.28px 0, 0 0; } }
 .loader-quip { order: 3; min-height: 1.5em; margin-top: 10px; font-size: 1.02rem; font-weight: 800; letter-spacing: -.01em; }
 @media (prefers-reduced-motion: reduce) {
-  .touch, .touch::after, .t::before, .ms-scroll, .ms-sheet, .ms-share, .ms-menu, .ms-dialog, .ms-dim, .eq, .load-track span::before { animation: none !important; }
-  .touch { opacity: 1; scale: 1; }
-  .t::before { opacity: .85; }
+  .eq, .load-track span::before, .guide-bar i.now { animation: none !important; }
 }
+/* The main button breathes: a soft yellow ring pulses out of it, in the app and on the website. Its edge follows the button colour. */
+.is-app #landing #pick { --edge: var(--ys-yellow-deep); }
+#landing #pick { --edge: color-mix(in srgb, var(--action) 60%, #000); animation: cta-glow 1900ms 900ms ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { #landing #pick { animation: none; box-shadow: 0 4px 0 var(--edge), 0 0 22px #ffd92e55; } }
 /* ===== end HOME & GUIDED EXPORT ===== */
 /* ===== QUIZ (worker: quiz) ===== */
 /* The chat quiz: a full-screen lesson on cream, always light. Chunky tiles sink into their edge; a bottom sheet gives the verdict. */
@@ -1018,8 +1098,8 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 /* ===== LIBRARY, FAVOURITES, BADGES, REFERRALS (worker: library) ===== */
 /* Home, under the hero: My chats, Favourites, Gems and Invite. Sticker cards (black edge, solid offset shadow) in the card
    palette's light tints, so they read as small recap cards whatever the device theme. */
-.library { display: grid; grid-template-columns: minmax(0, 1fr); gap: 34px; padding-block: 34px 52px; border-top: 1px solid var(--line); --tile-edge: #17171c; --lock: #3f4049; }
-@media (prefers-color-scheme: dark) { .library { --tile-edge: #000; --lock: #3a3b45; } }
+.library { display: grid; grid-template-columns: minmax(0, 1fr); gap: 34px; padding-block: 34px 52px; border-top: 1px solid var(--line); --tile-edge: #17171c; --lock: #d5d4cc; --lock-edge: #a9a79d; }
+@media (prefers-color-scheme: dark) { .library { --tile-edge: #000; --lock: #383944; --lock-edge: #0b0b0f; } }
 .is-app .library { gap: 30px; padding-block: 26px 30px; border-top: 0; }
 .lib-block, .invite, .lib-teaser { grid-template-columns: minmax(0, 1fr); }
 .lib-block { display: grid; gap: 12px; min-width: 0; }
@@ -1062,27 +1142,39 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 .fave-shelf li:nth-child(3n + 2) .fave-thumb { --tilt: 1.5deg; }
 .fave-thumb:active { translate: 0 3px; box-shadow: 0 1px 0 var(--tile-edge); rotate: 0deg; }
 .fave-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
-/* Gems: the collection. Earned gems sit in their colour and twinkle; locked ones are dark shapes with how to earn them. */
+/* Gems: the collection. Earned gems are the hero of a cream tile with their own glow; locked ones are frosted glass
+   with a hint of their colour, on a dashed tile that says how to earn them. */
 .gem-meter { height: 10px; overflow: hidden; border-radius: 99px; background: var(--line); }
 .gem-meter span { display: block; width: calc(var(--n) * 100%); min-width: 10px; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ffd92e, #ff7eb6); }
-.gem-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
-.gem-cell { display: grid; grid-template-columns: 50px minmax(0, 1fr); align-items: center; gap: 9px; width: 100%; min-height: 70px; padding: 8px 10px 8px 8px; border: 2px dashed var(--line); border-radius: 18px; background: transparent; color: var(--text); text-align: left; cursor: pointer; transition: translate 90ms var(--ease), box-shadow 90ms var(--ease); }
-.gem-cell b { display: block; font-size: .87rem; font-weight: 850; letter-spacing: -.02em; line-height: 1.15; }
-.gem-cell small { display: block; margin-top: 2px; color: var(--muted); font-size: .72rem; font-weight: 600; line-height: 1.25; }
-.gem-cell.earned { border: 2px solid var(--tile-edge); background: color-mix(in srgb, var(--gem) 26%, #fffbf1); color: #17171c; box-shadow: 0 3px 0 var(--tile-edge); }
-.gem-cell.earned small { color: #17171ca6; }
+.gem-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.gem-grid li { display: grid; }
+.gem-cell { display: grid; grid-template-rows: auto 1fr; justify-items: center; align-content: start; gap: 6px; width: 100%; min-height: 148px; padding: 12px 6px 12px; border: 2px dashed var(--line); border-radius: var(--ys-r-md); background: transparent; color: var(--text); text-align: center; cursor: pointer; transition: translate 90ms var(--ease), box-shadow 90ms var(--ease); }
+.gem-cell .gem-art { width: 68px; }
+.gem-cell b { display: block; font-size: .84rem; font-weight: 850; letter-spacing: -.025em; line-height: 1.15; }
+.gem-cell small { display: block; margin-top: 3px; color: var(--muted); font-size: .7rem; font-weight: 650; line-height: 1.25; }
+.gem-cell.earned { border: 2px solid var(--tile-edge); background: radial-gradient(70px 56px at 50% 44px, color-mix(in srgb, var(--gem) 42%, #fffbf1), #fffbf1); color: #17171c; box-shadow: 0 3px 0 var(--tile-edge); }
+.gem-cell.earned small { color: #17171c99; }
 .gem-cell.earned:active { translate: 0 2px; box-shadow: 0 1px 0 var(--tile-edge); }
+.gem-cell.locked .gem-art { opacity: .9; }
+.gem-art { display: block; }
 .gem-art svg, .gem-row svg { display: block; width: 100%; height: auto; overflow: visible; }
-.gem-lock-fill { fill: var(--lock); }
-.gem-lock-line { fill: none; stroke: #fffbf1; stroke-opacity: .18; stroke-width: 1.6; stroke-linejoin: round; }
+.gem-edge { stroke-width: 3.8; }
+.gem-lines { stroke-width: .45; }
+.gem-table-edge { stroke-width: .9; }
+.gem-rim { stroke-width: 1.2; }
+.gem-off .gem-edge { stroke-width: 3.4; }
 .gem-twinkle { fill: #fff; transform-box: fill-box; transform-origin: center; animation: gem-twinkle 3.6s calc(var(--i, 0) * -.7s) ease-in-out infinite; }
 @keyframes gem-twinkle { 0%, 62%, 100% { scale: 0; } 74% { scale: 1.15; rotate: 45deg; } 86% { scale: 0; rotate: 90deg; } }
+/* The glint: a band of light that crosses the stone now and then, never two neighbours at once. */
+.gem-glint { animation: gem-glint 6.4s calc(var(--i, 0) * -1.9s - 2s) cubic-bezier(.45, 0, .2, 1) infinite; }
+@keyframes gem-glint { 0%, 78% { transform: translateX(0); } 94%, 100% { transform: translateX(180px); } }
 /* First visit: one compact card, so the start button stays the only thing to do. */
 .lib-teaser { display: grid; gap: 12px; padding: 16px 16px 14px; border: 2px dashed color-mix(in srgb, var(--text) 26%, transparent); border-radius: var(--ys-r-lg); }
 .lib-teaser h2 { font-size: clamp(1.25rem, 4.8vw, 1.6rem); font-weight: 900; letter-spacing: -.05em; }
 .lib-teaser p { color: var(--muted); font-size: .88rem; line-height: 1.4; }
 .gem-row { display: grid; grid-template-columns: repeat(var(--count), minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
-.gem-row button { display: block; width: 100%; max-width: 44px; min-height: 44px; margin-inline: auto; padding: 4px 0; border: 0; background: none; cursor: pointer; }
+.gem-row button { display: block; width: 100%; max-width: 44px; min-height: 44px; margin-inline: auto; padding: 4px 0; border: 0; background: none; cursor: pointer; transition: scale var(--ys-fast) var(--ys-pop); }
+.gem-row button:active { scale: .9; }
 /* Invite your group: the yellow card. */
 .invite { display: grid; gap: 12px; max-width: 620px; padding: 18px 18px 16px; border: 2.5px solid var(--tile-edge); border-radius: var(--ys-r-lg); background: var(--ys-yellow); color: #17171c; box-shadow: 0 5px 0 var(--tile-edge); }
 .invite h2 { font-size: clamp(1.45rem, 5.4vw, 2rem); font-weight: 900; letter-spacing: -.055em; }
@@ -1102,21 +1194,35 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 .story-fave[aria-pressed=true] svg { fill: var(--ys-pink); stroke: #17171c; }
 .heart-burst { position: absolute; inset: 0; margin: auto; width: 34px; height: 34px; border: 3px solid var(--ys-pink); border-radius: 50%; pointer-events: none; opacity: 0; }
 /* Full-screen views: a gem being revealed (or looked at), and a favourite card. Always dark, whatever the theme. */
-.gem-reveal, .fave-view { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: max(20px, env(safe-area-inset-top)) 22px max(22px, env(safe-area-inset-bottom)); overflow: hidden; border: 0; background: #17171c; color: #fffbf1; color-scheme: dark; isolation: isolate; overscroll-behavior: contain; --lock: #3a3a45; --ink: #17171c; }
+.gem-reveal, .fave-view { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: max(20px, env(safe-area-inset-top)) 22px max(22px, env(safe-area-inset-bottom)); overflow: hidden; border: 0; background: #17171c; color: #fffbf1; color-scheme: dark; isolation: isolate; overscroll-behavior: contain; --lock: #3a3b46; --lock-edge: #0b0b0f; --ink: #17171c; }
 .gem-reveal::backdrop, .fave-view::backdrop { background: #17171c; }
 .gem-reveal[open] { display: grid; place-content: center; justify-items: center; gap: 14px; text-align: center; }
-.gem-rays { position: absolute; z-index: -1; left: 50%; top: 40%; width: 170vmax; aspect-ratio: 1; translate: -50% -50%; pointer-events: none;
-  background: repeating-conic-gradient(color-mix(in srgb, var(--gem) 26%, transparent) 0 8deg, transparent 8deg 18deg);
-  -webkit-mask: radial-gradient(closest-side, #000 6%, transparent 62%); mask: radial-gradient(closest-side, #000 6%, transparent 62%); animation: gem-rays 40s linear infinite; }
-.gem-reveal.locked .gem-rays { display: none; }
+/* Behind the gem: a soft pool of its colour and fine, slow rays. Nothing loud. */
+.gem-rays { position: absolute; z-index: -1; left: 50%; top: 41%; width: 150vmax; aspect-ratio: 1; translate: -50% -50%; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--gem) 34%, transparent), color-mix(in srgb, var(--gem) 10%, transparent) 30%, transparent 52%),
+    repeating-conic-gradient(color-mix(in srgb, var(--gem) 8%, transparent) 0 2.5deg, transparent 2.5deg 15deg);
+  -webkit-mask: radial-gradient(closest-side, #000 10%, transparent 58%); mask: radial-gradient(closest-side, #000 10%, transparent 58%); animation: gem-rays 70s linear infinite; }
+.gem-reveal.locked .gem-rays { background: radial-gradient(closest-side, #fffbf114, transparent 40%); animation: none; }
 .gem-reveal.locked .gem-big { animation: none; }
 @keyframes gem-rays { to { rotate: 360deg; } }
 .gem-kicker { padding: 6px 14px; border-radius: 999px; background: var(--gem); color: #17171c; font-size: .86rem; font-weight: 850; }
 .gem-reveal.locked .gem-kicker { background: #fffbf126; color: #fffbf1; }
-.gem-stage { position: relative; width: min(52vw, 200px); aspect-ratio: 1; margin-block: 8px 6px; }
+.gem-stage { position: relative; width: min(60vw, 232px); aspect-ratio: 1; margin-block: 6px 10px; }
+/* The floor: a coloured shadow that tightens as the gem bobs up. */
+.gem-stage::after { content: ""; position: absolute; z-index: -1; left: 18%; right: 18%; bottom: -2%; height: 12%; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--gem) 62%, transparent), transparent); animation: gem-floor 3.4s 1.3s ease-in-out infinite; }
+.gem-reveal.locked .gem-stage::after { background: radial-gradient(closest-side, #0008, transparent); animation: none; }
 .gem-stage > .gem-big { display: block; width: 100%; height: 100%; overflow: visible; animation: gem-bob 3.4s 1.3s ease-in-out infinite; }
-@keyframes gem-bob { 50% { translate: 0 -7px; } }
+.gem-big .gem-glow { display: none; }
+.gem-big .gem-edge { stroke-width: 2.6; }
+.gem-big .gem-lines { stroke-width: .35; }
+.gem-big .gem-rim { stroke-width: .9; }
+.gem-big .gem-glint { animation: gem-glint-big 4.2s .45s cubic-bezier(.45, 0, .2, 1) infinite; }
+@keyframes gem-glint-big { 0% { transform: translateX(0); } 24%, 100% { transform: translateX(180px); } }
+@keyframes gem-bob { 50% { translate: 0 -8px; } }
+@keyframes gem-floor { 50% { scale: .82; opacity: .7; } }
 .gem-spark { position: absolute; width: 22px; height: 22px; margin: -11px; fill: #fffbf1; pointer-events: none; opacity: 0; }
+.gem-spark.tint { fill: var(--gem); }
+.gem-ring { position: absolute; inset: 6%; border: 3px solid var(--gem); border-radius: 50%; pointer-events: none; opacity: 0; }
 .gem-reveal h2 { max-width: 12ch; font-size: clamp(2.5rem, 12vw, 3.6rem); font-weight: 900; letter-spacing: -.06em; line-height: .95; }
 .gem-how { max-width: 27ch; color: #fffbf1cc; font-size: 1.04rem; font-weight: 650; line-height: 1.4; }
 .gem-go, .fave-actions .btn { min-height: 56px; border: 0; border-radius: 20px; font-size: 1.04rem; font-weight: 850; cursor: pointer; transition: translate 90ms var(--ease), box-shadow 90ms var(--ease); }
@@ -1140,12 +1246,12 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 .fave-unheart[aria-pressed=false] svg { fill: none; }
 @media (min-width: 761px) {
   .lib-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
-  .gem-grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+  .gem-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
   .fave-shelf { margin-inline: 0; padding-inline: 2px; }
   .fave-thumb { width: 104px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .gem-rays, .gem-stage > svg, .gem-twinkle { animation: none; }
+  .gem-rays, .gem-stage > svg, .gem-stage::after, .gem-twinkle, .gem-glint, .gem-big .gem-glint { animation: none; }
   .gem-twinkle { scale: 1; }
 }
 /* ===== end LIBRARY, FAVOURITES, BADGES, REFERRALS ===== */
@@ -1214,7 +1320,7 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
         <article class="recap-option">
           <div class="option-head"><h3>Free recap</h3></div>
           <p>A quick quiz, then these cards. Save and share every one.</p>
-          <ul class="card-chips"><li>Messages sent</li><li>Your chat as books</li><li>The day the chat lost it</li><li>Top talkers</li><li>Busiest hour</li><li>Favourite emojis</li><li>Most-used words</li><li>Chat status</li><li>How your chat texts</li><li>Group awards</li><li>Top talker’s card</li><li>Group Chat Rewind</li><li class="chip-locked"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>Most laughed at teaser</li></ul>
+          <ul class="card-chips"><li>Messages sent</li><li>Your chat as books</li><li>The day the chat lost it</li><li>Top talkers</li><li>Busiest hour</li><li>Favourite emojis</li><li>Most-used words</li><li>Chat status</li><li>Your chat’s accent</li><li>Group awards</li><li>Top talker’s card</li><li>Group Chat Rewind</li><li class="chip-locked"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>Most laughed at teaser</li></ul>
         </article>
         <article class="recap-option option-full" id="fullOption" hidden>
           <div class="option-head"><h3>Full recap</h3><span class="option-tag offer-price">£2.99</span></div>
@@ -1227,22 +1333,29 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
     </section>
     <section class="wrap band" id="export-guide">
       <h2>How to get your chat export</h2>
-      <p class="lede app-only">Quickest way: in WhatsApp, open the chat, tap its name, then Export chat, then Without media, and pick Yapstats.</p>
+      <p class="lede app-only">Quickest way: open the chat, tap its name, Export chat, Without media, then Yapstats.</p>
       <div class="howto">
-        <div class="panel">
+        <div class="panel" data-os="ios">
           <h3>WhatsApp on iPhone</h3>
           <ol>
-            <li>Open the group chat and tap the group name.</li>
-            <li>Tap <b>Export chat</b>. If asked about media, tap <b>Without media</b>.</li>
-            <li>Tap <b>Save to Files</b>, then choose the saved file here.</li>
+            <li>Open your <b>group chat</b> in WhatsApp.</li>
+            <li>Tap the <b>group name</b> at the top.</li>
+            <li>Scroll down and tap <b>Export chat</b>.</li>
+            <li>Tap <b>Without media</b> (only asked if the chat has photos).</li>
+            <li><span class="web-only">Tap <b>Save to Files</b>, then <b>Save</b>.</span><span class="app-only">Tap <b>Yapstats</b> in the row of apps, or <b>Save to Files</b>.</span></li>
+            <li>Choose the saved file here.</li>
           </ol>
         </div>
-        <div class="panel">
+        <div class="panel" data-os="android">
           <h3>WhatsApp on Android</h3>
           <ol>
-            <li>Open the group chat and tap the three dots, then <b>More</b>.</li>
-            <li>Tap <b>Export chat</b>, then <b>Without media</b>.</li>
-            <li>Save the file to your phone, then choose it here.</li>
+            <li>Open your <b>group chat</b> in WhatsApp.</li>
+            <li>Tap the <b>three dots</b> at the top right.</li>
+            <li>Tap <b>More</b>.</li>
+            <li>Tap <b>Export chat</b>.</li>
+            <li>Tap <b>Without media</b>.</li>
+            <li>Tap <b>Files</b> (or Drive) to save it.</li>
+            <li>Choose the saved file here.</li>
           </ol>
         </div>
         <div class="panel instagram-guide">
@@ -1407,14 +1520,16 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 <dialog class="guide" id="guide" aria-labelledby="guideTitle">
   <div class="guide-top">
     <button class="guide-icon" id="guideBack" type="button" aria-label="Back"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
-    <div class="guide-bar" id="guideBar" role="progressbar" aria-label="Steps" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1"><span></span></div>
+    <div class="guide-bar" id="guideBar" role="progressbar" aria-label="Steps" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1"></div>
     <button class="guide-icon" id="guideClose" type="button" aria-label="Close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
   </div>
   <div class="guide-stage" id="guideStage" aria-live="polite"></div>
   <div class="guide-foot">
-    <a class="guide-alt" id="guideWhatsApp" href="whatsapp://app" hidden>Open WhatsApp</a>
+    <div class="guide-more">
+      <a class="guide-alt" id="guideWhatsApp" href="whatsapp://app" hidden>Open WhatsApp</a>
+      <button class="guide-skip" id="guideSkip" type="button">I have the file</button>
+    </div>
     <button class="guide-go" id="guideNext" type="button">Continue</button>
-    <button class="guide-skip" id="guideSkip" type="button">I already have my export</button>
   </div>
 </dialog>
 <dialog class="info-sheet" id="infoSheet" aria-labelledby="infoTitle">
@@ -2077,8 +2192,19 @@ const chatBooks = words => (Math.round(words / NOVEL_WORDS * 10) / 10).toFixed(1
 
 // Messages per calendar day across the period, from the first day with a message to the last.
 const perDay = S => S.total / Math.max(1, S.last - S.first + 1);
-const PACE = [[300, 'Uhhh how?'], [100, 'Do you lot sleep?'], [25, 'Busy chat'], [0, 'Nice']];
-const paceTier = daily => PACE.find(([min]) => daily >= min)[1];
+// Each tier is a joke; the quietest one has three, picked by `seed` (the same chat always gets the same one).
+const PACE = [[300, ['Respectfully, go outside']], [100, ['Is this a full-time job?']], [25, ['Lowkey never shuts up']],
+  [0, ['Calm. Suspiciously calm.', 'Healthy. Weirdly healthy.', 'Chill. Almost too chill.']]];
+const paceTier = (daily, seed = '') => vary(PACE.find(([min]) => daily >= min)[1], seed);
+
+// Copy helpers. vary: one of a few lines, fixed for a given chat (a hash of its names), so a recap never reshuffles.
+// first: the name people actually use in the chat ("Bilal K" → "Bilal"); phone numbers stay whole.
+function vary(options, seed = '') {
+  let h = 2166136261;
+  for (const ch of String(seed)) h = Math.imul(h ^ ch.codePointAt(0), 16777619);
+  return options[(h >>> 0) % options.length];
+}
+const first = name => /^[+\d~(]/.test(name.trim()) ? name.trim() : name.trim().split(/\s+/)[0];
 
 // The intro's facts: how many messages were read, and who sent the first one of the latest year, and when.
 // Never the text of any message.
@@ -2091,60 +2217,79 @@ function rewindFacts(messages, localTime = false) {
   return { total: messages.length, year, first: { a: first.a, day: dayLabel(Math.floor(clock / 864e5)), time: clockLabel(clock) } };
 }
 
-// "Your chat texts like it's…": a joke label from three measured signals, all shown on the card:
+// "Your chat’s accent": a joke label from three measured signals, all shown on the card:
 // the most used laugh, emojis per message and words per message.
 function textsLike(S) {
   if (S.textCount < 30) return null;
   const emojiRate = S.emojiCount / S.textCount, wordRate = S.wordCount / S.textCount;
   const [laugh, laughs] = Object.entries(S.laughStyle).sort((a, b) => b[1] - a[1])[0];
   let label;
-  if (emojiRate >= .6) label = 'an emoji keyboard exploded';
-  else if (wordRate >= 12) label = 'a novel, one chapter at a time';
-  else if (laughs >= 10 && laugh === '💀') label = 'everyone’s dead 💀';
-  else if (laughs >= 10 && laugh === '😂') label = '2014 and 😂 just came out';
-  else if (laughs >= 10 && laugh === 'lol') label = '2009 and lol is still new';
-  else if (laughs >= 10 && laugh === 'haha') label = 'HAHAHA o’clock';
-  else if (wordRate <= 4 && emojiRate < .1) label = 'every word costs 10p';
-  else label = 'a perfectly normal group chat';
+  if (emojiRate >= .6) label = 'Fluent in emoji. Words optional.';
+  else if (wordRate >= 12) label = 'Every text is an essay';
+  else if (laughs >= 10 && laugh === '💀') label = 'Too dead to type haha 💀';
+  else if (laughs >= 10 && laugh === '😂') label = 'Still on 😂. Bold choice.';
+  else if (laughs >= 10 && laugh === 'lol') label = 'lol, typed with a straight face';
+  else if (laughs >= 10 && laugh === 'haha') label = 'HAHAHA with your whole chest';
+  else if (wordRate <= 4 && emojiRate < .1) label = 'Bone dry. All of you.';
+  else label = 'Suspiciously normal';
   return { label, laugh: laughs ? laugh : null, laughs, emojiRate, wordRate, styles: S.laughStyle };
 }
+
+// One-liners for the Favourite emojis card, by the top emoji (variation selectors stripped). Others get a general line.
+const EMOJI_LINES = {
+  '😂': 'Crying laughing. Constantly.', '🤣': 'Rolling on the floor. Allegedly.', '💀': 'Everyone’s dead. Again.',
+  '😭': 'Sobbing, but make it casual.', '❤': 'Soft lot, aren’t you.', '🥰': 'Soft lot, aren’t you.', '😍': 'Heart eyes at everything.',
+  '🔥': 'Everything’s fire, apparently.', '👍': 'Sincere, or passive aggressive?', '🥺': 'Just ask normally, mate.',
+  '👀': 'Nosy lot, aren’t you.', '🙄': 'The eye roll is a personality now.', '✨': 'Sparkles on everything.',
+  '😅': 'Nervous laughing, permanently.', '🤡': 'Calling yourselves clowns. Fair.', '💅': 'Unbothered. Moisturised.',
+  '🥲': 'Smiling through it.', '😊': 'Polite. Suspiciously polite.', '🫠': 'Melting, as a lifestyle.', '😩': 'Dramatic. Every time.',
+};
+// One-liners for "What you lot talk about", by the top keyword list.
+const TOPIC_LINES = {
+  'Food': 'This chat is one long food order.', 'Nights out': 'Basically a planning committee.',
+  'Uni & work': 'Deadlines: the real main character.', 'Sport': 'Half group chat, half commentary.',
+  'Money': 'Who owes who? Still unresolved.', 'Holidays & travel': 'Group holiday when, though?',
+  'Dating': 'Love lives, discussed at length.', 'TV, films & music': 'Spoilers ahead, probably.',
+  'Family': 'Mum comes up a lot. Fair enough.',
+};
 
 /* ---------- awards ---------- */
 
 // [title, score, line, minimum score]. A title only ever goes to the person who really is top for it.
+// The title is the joke; the line is the receipt (with a jab where it fits), short enough for the awards and personal cards.
 const AWARDS = [
-  ['Chief Yapper', p => p.n, p => `${count(p.n, 'message')}, the most in the chat`, 1],
-  ['Night Owl', p => p.night, p => `${count(p.night, 'message')} between midnight and 5am`],
-  ['Chat Starter', p => p.starts, p => `woke the chat up ${count(p.starts, 'time')}`],
-  ['Speed Replier', p => p.med === null ? 0 : 1e12 - p.med, p => `typical reply: ${dur(p.med)}`, 1],
-  ['The Comeback', p => p.quietGap, p => `revived the chat after ${p.quietGap % 864e5 ? 'over ' : ''}${count(Math.floor(p.quietGap / 864e5), 'day')} of silence`, 864e5],
-  ['The Monologue', p => p.maxRun, p => `${count(p.maxRun, 'message')} in one uninterrupted run`, 5],
-  ['Double Texter', p => p.runs, p => `sent 2 or more in a row ${count(p.runs, 'time')}`],
-  ['Emoji Dealer', p => p.emojis, p => `${count(p.emojis, 'emoji')} sent`],
-  ['The Eraser', p => p.deleted, p => `${count(p.deleted, 'deleted message')}`],
-  ['Media Mogul', p => p.media, p => `${count(p.media, 'media message')}`],
-  ['The Essayist', p => p.text >= 20 ? p.words / p.text : 0, p => `${(p.words / p.text).toFixed(1)} words per message`, 8],
-  ['Question Asker', p => p.q, p => `${count(p.q, 'message')} with a question mark`],
-  ['CAPS LOCK', p => p.caps, p => `${fmt(p.caps)} MESSAGES IN ALL CAPS`],
-  ['Link Dropper', p => p.links, p => `${count(p.links, 'link')} shared`],
-  ['Laugh Track', p => p.laughs, p => `${count(p.laughs, 'message')} with haha, lol or 😂`],
-  ['Early Bird', p => p.early, p => `${count(p.early, 'message')} between 5am and 8am`],
-  ['Weekend Texter', p => p.n >= 20 ? p.weekend / p.n : 0, p => `${Math.round(p.weekend / p.n * 100)}% of their messages at the weekend`, 0.4],
+  ['Chief Yapper', p => p.n, p => `${count(p.n, 'message')}. Nobody sent more`, 1],
+  ['Night Owl', p => p.night, p => `${count(p.night, 'message')}, midnight to 5am. Go to bed`],
+  ['Chat Starter', p => p.starts, p => `woke the dead chat up ${count(p.starts, 'time')}`],
+  ['Zero Chill', p => p.med === null ? 0 : 1e12 - p.med, p => `typical reply: ${dur(p.med)}. Keen`, 1],
+  ['Back From the Dead', p => p.quietGap, p => `revived the chat after ${p.quietGap % 864e5 ? 'over ' : ''}${count(Math.floor(p.quietGap / 864e5), 'day')} of silence`, 864e5],
+  ['One-Person Show', p => p.maxRun, p => `${fmt(p.maxRun)} in a row. Nobody got a word in`, 5],
+  ['Double Texter', p => p.runs, p => `${count(p.runs, 'double text')}. Patience: zero`],
+  ['Emoji Spammer', p => p.emojis, p => `${count(p.emojis, 'emoji')}. Words were available`],
+  ['Evidence Destroyer', p => p.deleted, p => `${count(p.deleted, 'deleted message')}. Nothing to see here`],
+  ['Media Mogul', p => p.media, p => `${fmt(p.media)} pics, vids and whatever else`],
+  ['Sends Essays', p => p.text >= 20 ? p.words / p.text : 0, p => `${(p.words / p.text).toFixed(1)} words a message. Wrap it up`, 8],
+  ['Chief Interrogator', p => p.q, p => `${count(p.q, 'question')} asked. Google’s free`],
+  ['Caps Lock Menace', p => p.caps, p => `${fmt(p.caps)} MESSAGES IN ALL CAPS. INSIDE VOICE`],
+  ['The Algorithm', p => p.links, p => `${count(p.links, 'link')}. Basically a For You page`],
+  ['Laugh Track', p => p.laughs, p => `${count(p.laughs, 'laughing message')}. Easy crowd`],
+  ['Annoyingly Awake', p => p.early, p => `${count(p.early, 'message')} between 5am and 8am`],
+  ['Weekend Special', p => p.n >= 20 ? p.weekend / p.n : 0, p => `${Math.round(p.weekend / p.n * 100)}% of their messages at the weekend`, 0.4],
 ];
 
 // "Most likely to…": a joke prediction for each row, always shown with the real number it comes from.
 // Rows go to different people where possible; a row needs its winner to really be top for that number.
 const LIKELY = [
-  ['Reply to this in 2027', p => p.med ?? -1, p => `typical reply: ${dur(p.med)}`, 18e5, S => S.members.filter(p => p.med !== null).length > 1],
-  ['Text through their own wedding', p => p.n, p => `${count(p.n, 'message')}, the most in the chat`, 1],
-  ['Start a debate at 3am', p => p.night, p => `${count(p.night, 'message')} between midnight and 5am`],
-  ['Make the chat laugh', p => p.laughedAt, p => `got a haha, lol or 😂 ${count(p.laughedAt, 'time')}`],
-  ['Plan the whole holiday', p => p.plans, p => `${count(p.plans, 'message')} about plans, days or times`],
-  ['Say “nah”', p => p.nah, p => `${count(p.nah, 'message')} with nah, nope, hate or worst`],
-  ['Leave you hanging', p => p.hanging, p => `${count(p.hanging, 'message')} followed by 6+ hours of quiet`],
-  ['Never leave the chat', p => p.activeDays, p => `in the chat on ${count(p.activeDays, 'day')}`],
-  ['Unsend it', p => p.deleted, p => `${count(p.deleted, 'deleted message')}`, 2],
-  ['Vanish, then act normal', p => p.quietGap, p => `came back after ${p.quietGap % 864e5 ? 'over ' : ''}${count(Math.floor(p.quietGap / 864e5), 'day')} of quiet`, 2 * 864e5],
+  ['Reply to this card next week', p => p.med ?? -1, p => `typical reply: ${dur(p.med)}`, 18e5, S => S.members.filter(p => p.med !== null).length > 1],
+  ['Get their phone taken off them', p => p.n, p => `${count(p.n, 'message')}, the most in the chat`, 1],
+  ['Text you at 3am like it’s normal', p => p.night, p => `${count(p.night, 'message')} between midnight and 5am`],
+  ['Get a laugh out of a dry text', p => p.laughedAt, p => `got a haha, lol or 😂 ${count(p.laughedAt, 'time')}`],
+  ['Make a spreadsheet for the holiday', p => p.plans, p => `${count(p.plans, 'message')} about plans, days or times`],
+  ['Say “nah” before you finish asking', p => p.nah, p => `${count(p.nah, 'message')} with nah, nope, hate or worst`],
+  ['Kill the chat with one message', p => p.hanging, p => `${count(p.hanging, 'message')} followed by 6+ hours of quiet`],
+  ['Still be in here when we’re 80', p => p.activeDays, p => `in the chat on ${count(p.activeDays, 'day')}`],
+  ['Type it, send it, delete it', p => p.deleted, p => `${count(p.deleted, 'deleted message')}`, 2],
+  ['Revive a dead chat like nothing happened', p => p.quietGap, p => `came back after ${p.quietGap % 864e5 ? 'over ' : ''}${count(Math.floor(p.quietGap / 864e5), 'day')} of quiet`, 2 * 864e5],
   ['Ask “wait, what time?”', p => p.q, p => `${count(p.q, 'message')} with a question mark`],
 ];
 
@@ -2165,13 +2310,13 @@ function mostLikely(S, limit = 5) {
 
 // For people who are not top of anything: something true about them alone, with no ranking claimed.
 function personalAward(p, i) {
-  if (p.n < 5) return { title: 'Rare Sighting', line: `only ${count(p.n, 'message')}` };
+  if (p.n < 5) return { title: 'Rare Sighting', line: `only ${count(p.n, 'message')}. Blink and you’d miss it` };
   const fav = top(p.emoji, 1)[0], hour = p.hours.indexOf(Math.max(...p.hours)), wd = p.wd.indexOf(Math.max(...p.wd));
   const options = [
     { title: `The ${hourLabel(hour)} Regular`, line: `most active between ${hourLabel(hour)} and ${hourLabel(hour + 1)}` },
-    { title: `${DAYS[wd]} Texter`, line: `${Math.round(p.wd[wd] / p.n * 100)}% of their messages on a ${DAYS[wd]}` },
+    { title: `${DAYS[wd]}’s Finest`, line: `${Math.round(p.wd[wd] / p.n * 100)}% of their messages on a ${DAYS[wd]}` },
   ];
-  if (fav && fav[1] > 2) options.unshift({ title: `Team ${fav[0]}`, line: `their most used emoji, ${count(fav[1], 'time')}` });
+  if (fav && fav[1] > 2) options.unshift({ title: `Team ${fav[0]}`, line: `their most used emoji, ${count(fav[1], 'time')} over` });
   return options[i % options.length];
 }
 
@@ -2183,7 +2328,7 @@ function assignAwards(S) {
     if (winner && !got.has(winner.a)) got.set(winner.a, { title, line: line(winner) });
   }
   const quiet = S.members[S.members.length - 1];
-  if (S.members.length > 2 && !got.has(quiet.a)) got.set(quiet.a, { title: 'Quiet One', line: `${count(quiet.n, 'message')}, the fewest in the chat` });
+  if (S.members.length > 2 && !got.has(quiet.a)) got.set(quiet.a, { title: 'Here in Spirit', line: `${count(quiet.n, 'message')}, the fewest in the chat` });
   S.members.filter(p => !got.has(p.a)).forEach((p, i) => got.set(p.a, personalAward(p, i)));
   return S.members.map(p => ({ a: p.a, ...got.get(p.a) }));
 }
@@ -2192,7 +2337,7 @@ function assignAwards(S) {
 
 // "Chat status": one of six joke relationship statuses for the whole chat. Each comes from one real number,
 // checked in this order, and the card shows that number.
-const STATUSES = ['One-sided', 'Married', 'Long distance', 'It’s complicated', 'Situationship', 'Going steady'];
+const STATUSES = ['One-sided', 'Married', 'Long distance', 'Red flags', 'Situationship', 'Hard launched'];
 function chatStatus(S, show = a => a) {
   if (S.total < 50 || S.activeDays < 7 || S.members.length < 2) return null;
   const span = S.last - S.first + 1, daily = S.activeDays / span;
@@ -2203,16 +2348,16 @@ function chatStatus(S, show = a => a) {
     return { title: 'One-sided', line: `${show(leader.a)} sent ${Math.round(share * 100)}% of the messages`, rule: 'One person sent half or more of all messages.' };
   if (span >= 14 && daily >= .8) return { title: 'Married', line: `messages on ${days}`, rule: 'Messages on 80% or more of days.' };
   if (S.replyMed !== null && S.replyMed >= 36e5) return { title: 'Long distance', line: `typical reply: ${dur(S.replyMed)}`, rule: 'The typical reply across the chat takes an hour or more.' };
-  if (deleted >= 5 && deleted / S.total >= .01) return { title: 'It’s complicated', line: count(deleted, 'deleted message'), rule: '1% or more of messages were deleted.' };
+  if (deleted >= 5 && deleted / S.total >= .01) return { title: 'Red flags', line: `${count(deleted, 'deleted message')}. Suspicious`, rule: '1% or more of messages were deleted.' };
   if (span >= 30 && daily <= .35) return { title: 'Situationship', line: `messages on only ${days}`, rule: 'Messages on 35% or fewer of days.' };
-  return { title: 'Going steady', line: `messages on ${days}`, rule: 'None of the others fit: a steady chat.' };
+  return { title: 'Hard launched', line: `messages on ${days}`, rule: 'None of the others fit: steady, and out in the open.' };
 }
 
 // "Where your chat lives": a joke place picked from the busiest hour and the weekend share. Both numbers are shown.
 const HABITATS = [ // [first hour, weekday place, weekend place]
-  [0, 'A kebab shop at 3am'], [5, 'The bus stop at 7am'], [9, 'The back row of a 9am lecture', 'The brunch queue'],
-  [12, 'The lunch queue'], [14, 'A meeting that could’ve been an email', 'A beer garden'],
-  [17, 'The bus home', 'The pre-drinks kitchen'], [20, 'The sofa, two episodes in'], [22, 'Under the duvet, brightness on low'],
+  [0, 'A chicken shop at 3am'], [5, 'The 7am bus, zero seats'], [9, 'The back row of a 9am lecture', 'The brunch queue'],
+  [12, 'The meal deal aisle'], [14, 'The library, not revising', 'The big shop with your mum'],
+  [17, 'The bus home, headphones in', 'The function, fashionably late'], [20, 'The sofa, two episodes in'], [22, 'Under the duvet, brightness on low'],
 ];
 function chatHabitat(S) {
   if (S.total < 30) return null;
@@ -2474,6 +2619,11 @@ function text(c, value, x, y, { max = INNER, size = 48, min = size, weight = 700
   c.textAlign = 'left';
 }
 
+// The card's one-liner: bold, one line, shrinks for long names (so keep the copy short).
+function quip(c, value, y, color = INK) {
+  text(c, value, PAD, y, { size: 50, min: 30, weight: 860, color });
+}
+
 function frame(c, card, meta, index, total) {
   const theme = (typeof card.theme === 'function' ? card.theme() : card.theme) || {}; // card art themes are looked up when drawn
   const { background = PAPER, foreground = INK, muted = MUTED, divider = LINE } = theme;
@@ -2512,7 +2662,7 @@ function poster(c, height, color, radius = 35) {
   box(c, PAD, 373, INNER - 2, height, radius, color);
 }
 
-function totalCard(c, stats, when, books, daily) {
+function totalCard(c, stats, when, books, daily, verdict) {
   poster(c, 618, YELLOW);
   chatMark(c, 786, 412, 1.35, '#967611');
   text(c, fmt(stats.total), LEAD, 776, { max: LEAD_WIDTH, size: 315, min: 118, weight: 900 });
@@ -2530,33 +2680,34 @@ function totalCard(c, stats, when, books, daily) {
   });
   line(c, PAD, 1462, INNER);
   text(c, 'The verdict', PAD, 1540, { size: 45, color: MUTED });
-  text(c, paceTier(daily), PAD, 1636, { size: 84, min: 50, weight: 900 });
+  text(c, verdict, PAD, 1636, { size: 84, min: 50, weight: 900 });
 }
 
-function lostItCard(c, busiest, busiestDay, typical) {
+function lostItCard(c, busiest, busiestDay, typical, quote) {
   poster(c, 640, PINK);
   for (let i = 0; i < 3; i++) box(c, W - PAD - 190 + i * 46, 420 + (2 - i) * 26, 30, 108 - (2 - i) * 26, 10, i === 2 ? INK : '#8d2755');
   text(c, fmt(busiest.n), LEAD, 790, { max: LEAD_WIDTH, size: 300, min: 110, weight: 900 });
   text(c, `${busiest.n === 1 ? 'message' : 'messages'} in one day`, LEAD, 900, { max: LEAD_WIDTH, size: 56, min: 43 });
-  text(c, 'The day', PAD, 1160, { size: 45, color: MUTED });
+  text(c, 'Date of the incident', PAD, 1160, { size: 45, color: MUTED });
   text(c, busiestDay, PAD, 1252, { size: 72, min: 46, weight: 900 });
   if (typical >= 1.5) {
     line(c, PAD, 1350, INNER);
-    text(c, 'Compared with a normal day', PAD, 1440, { size: 45, color: MUTED });
+    text(c, 'Versus a normal day', PAD, 1440, { size: 45, color: MUTED });
     text(c, `${typical.toFixed(1)}× the usual`, PAD, 1532, { size: 72, min: 46, weight: 900 });
-    text(c, 'Against the average day with messages.', PAD, 1610, { size: 40, min: 32, weight: 590, color: MUTED });
+    text(c, 'Against the average day with messages.', PAD, 1600, { size: 40, min: 32, weight: 590, color: MUTED });
   }
+  quip(c, quote, typical >= 1.5 ? 1690 : 1440);
 }
 
 const STYLE_THEME = { background: '#d8edff', foreground: INK, muted: '#2f5675', divider: '#9cc6e6' };
 function textsLikeCard(c, t) {
   poster(c, 560, BLUE);
-  text(c, 'Going by how you all type', LEAD, 478, { max: LEAD_WIDTH, size: 50, weight: 760 });
+  text(c, 'Going by how you lot type…', LEAD, 478, { max: LEAD_WIDTH, size: 50, weight: 760 });
   wrapped(c, t.label, LEAD, 610, { max: LEAD_WIDTH, size: 100, lines: 3 });
-  text(c, 'Picked from', PAD, 1110, { size: 45, color: '#2f5675' });
+  text(c, 'The evidence', PAD, 1110, { size: 45, color: '#2f5675' });
   const laugh = t.laugh ? `${t.laugh} · ${fmt(t.laughs)}` : 'none yet';
   ranks(c, [['Most used laugh', laugh], ['Emojis per message', t.emojiRate.toFixed(2)], ['Words per message', t.wordRate.toFixed(1)]], 1218);
-  text(c, '(just for fun)', PAD, 1640, { size: 46, weight: 850, color: '#2f5675' });
+  text(c, 'A joke verdict. The numbers are real.', PAD, 1640, { size: 40, min: 32, weight: 650, color: '#2f5675' });
 }
 
 const TEASER_THEME = { background: '#17171c', foreground: PAPER, muted: '#c9c6bd', divider: '#3b3b44' };
@@ -2566,12 +2717,12 @@ function teaserCard(c, n) {
   text(c, `${n === 1 ? 'time' : 'times'} 💀`, LEAD, 900, { max: LEAD_WIDTH, size: 84, min: 50, weight: 900 });
   box(c, PAD, 1110, INNER, 200, 27, '#2b2a30');
   for (let i = 0; i < 9; i++) box(c, PAD + 40 + i * 98, 1180, 78, 60, 14, '#4a4950');
-  text(c, 'Who? It’s in the Full recap.', PAD, 1430, { size: 58, min: 42, weight: 850, color: PAPER });
-  text(c, 'The name stays hidden until it’s unlocked.', PAD, 1510, { size: 44, min: 34, weight: 650, color: '#c9c6bd' });
+  text(c, 'Who? That’s in the Full recap.', PAD, 1430, { size: 58, min: 42, weight: 850, color: PAPER });
+  text(c, 'Our lips are sealed. For now.', PAD, 1510, { size: 44, min: 34, weight: 650, color: '#c9c6bd' });
   text(c, 'Counted when someone else laughs within 10 minutes.', PAD, 1640, { size: 38, min: 30, weight: 590, color: '#c9c6bd' });
 }
 
-function topicsCard(c, rows) {
+function topicsCard(c, rows, quote) {
   poster(c, 420, ORANGE);
   text(c, 'Messages mentioning…', LEAD, 500, { max: LEAD_WIDTH, size: 58, weight: 850 });
   text(c, rows[0][0], LEAD, 650, { max: LEAD_WIDTH, size: 118, min: 60, weight: 900 });
@@ -2581,11 +2732,12 @@ function topicsCard(c, rows) {
     text(c, 'Messages', W - PAD, 940, { size: 45, align: 'right', color: MUTED });
     ranks(c, rows.slice(1, 5).map(([label, n], i) => [label, fmt(n), i + 2]), 1044);
   }
+  quip(c, quote, rows.length > 1 ? 1025 + Math.min(4, rows.length - 1) * 129 : 940);
   text(c, 'Keyword matches, counted on this device.', PAD, 1630, { size: 38, min: 30, weight: 590, color: MUTED });
   text(c, 'A message can count for more than one.', PAD, 1680, { size: 38, min: 30, weight: 590, color: MUTED });
 }
 
-function topTalkersCard(c, leader, talkers, total, show) {
+function topTalkersCard(c, leader, talkers, total, show, quote) {
   const ratio = leader.n / total;
   const percent = Math.round(ratio * 100);
   poster(c, 628, PINK);
@@ -2600,12 +2752,13 @@ function topTalkersCard(c, leader, talkers, total, show) {
   box(c, LEAD, 897, LEAD_WIDTH, 23, 12, '#f9c5dc');
   box(c, LEAD, 897, LEAD_WIDTH * ratio, 23, 12, INK);
   if (!talkers.length) {
-    text(c, 'Only one sender appears in this recap.', PAD, 1155, { size: 48, min: 41, color: MUTED });
+    text(c, 'A one-person show, apparently.', PAD, 1155, { size: 48, min: 41, color: MUTED });
     return;
   }
-  text(c, 'Other top talkers', PAD, 1118, { size: 45, color: MUTED });
+  text(c, 'Also yapping', PAD, 1118, { size: 45, color: MUTED });
   text(c, 'Messages', W - PAD, 1118, { size: 45, align: 'right', color: MUTED });
   ranks(c, talkers.map((person, i) => [show(person.a), fmt(person.n), i + 2]), 1222);
+  quip(c, quote, 1690);
 }
 
 function emojiLead(c, emoji, uses) {
@@ -2631,7 +2784,7 @@ function wordsLead(c, word, uses) {
   text(c, `Used ${count(uses, 'time')}`, LEAD, 842, { max: LEAD_WIDTH, size: 53, min: 44, color: ORANGE });
 }
 
-function streakCard(c, streak, from, to) {
+function streakCard(c, streak, from, to, quote) {
   poster(c, 619, BLUE);
   for (const x of [LEAD + 13, W - LEAD - 13]) {
     box(c, x - 13, 408, 26, 73, 13, INK);
@@ -2649,6 +2802,7 @@ function streakCard(c, streak, from, to) {
     text(c, label, PAD + 81, y - 15, { max: INNER - 81, size: 45, color: MUTED });
     text(c, date, PAD + 81, y + 74, { max: INNER - 81, size: 65, min: 44, weight: 850 });
   }
+  quip(c, quote, 1690);
 }
 
 function ranks(c, rows, start = 1166, { ink = INK, chip = '#efe9da', divider = LINE } = {}) {
@@ -2667,14 +2821,14 @@ function ranks(c, rows, start = 1166, { ink = INK, chip = '#efe9da', divider = L
   });
 }
 
-function busiestCard(c, stats, owl, show) {
+function busiestCard(c, stats, owl, show, quote) {
   const peak = stats.hours[stats.peak];
   poster(c, 993, BLUE);
   text(c, hourLabel(stats.peak) + '–' + hourLabel(stats.peak + 1), LEAD, 605,
     { max: LEAD_WIDTH, size: 150, min: 81, weight: 900 });
   text(c, count(peak, 'message') + ' in that hour', LEAD, 701, { max: LEAD_WIDTH, size: 52, min: 43 });
   box(c, LEAD, 780, LEAD_WIDTH, 511, 24, '#e4f4ff');
-  text(c, 'Messages by hour', LEAD + 27, 860, { max: LEAD_WIDTH - 54, size: 45, weight: 850 });
+  text(c, quote, LEAD + 27, 860, { max: LEAD_WIDTH - 54, size: 45, min: 32, weight: 850 });
   const base = 1175, gap = 8, chartX = LEAD + 27, chartWidth = LEAD_WIDTH - 54;
   const barWidth = (chartWidth - gap * 23) / 24;
   stats.hours.forEach((n, hour) => {
@@ -2702,10 +2856,10 @@ function burstCard(c, burst, show) {
   text(c, fmt(burst.size), LEAD, 799, { max: LEAD_WIDTH, size: 292, min: 107, weight: 900 });
   text(c, 'messages in 10 minutes', LEAD, 937, { max: LEAD_WIDTH, size: 56, min: 43 });
 
-  text(c, 'Peak stretch started', PAD, 1193, { size: 45, color: MUTED });
+  text(c, 'It kicked off', PAD, 1193, { size: 45, color: MUTED });
   text(c, `${burst.day} · ${burst.time}`, PAD, 1277, { size: 65, min: 44, weight: 850 });
   line(c, PAD, 1374, INNER);
-  text(c, 'Most messages in that stretch', PAD, 1465, { size: 45, color: MUTED });
+  text(c, 'Main culprit', PAD, 1465, { size: 45, color: MUTED });
   text(c, `${show(burst.sender)} · ${count(burst.sent, 'message')}`, PAD, 1550, { size: 65, min: 43, weight: 850 });
 }
 
@@ -2747,14 +2901,14 @@ function likelyCard(c, rows) {
   });
 }
 
-function personalCard(c, p, award, percent, tiles, look, name) {
+function personalCard(c, p, award, percent, tiles, look, name, quote) {
   const titleMax = personalHero(c, look, name);
   text(c, award.title, LEAD, 522, { max: titleMax, size: 96, min: 50, weight: 900 });
   text(c, fmt(p.n), LEAD, 704, { max: LEAD_WIDTH, size: 186, min: 92, weight: 900 });
   text(c, `${p.n === 1 ? 'message' : 'messages'} · ${percent}% of the chat`, LEAD, 792, { max: LEAD_WIDTH, size: 48, min: 38 });
 
   box(c, PAD, 882, INNER, 219, 27, INK);
-  text(c, 'Earned for', PAD + 36, 965, { size: 44, color: YELLOW });
+  text(c, 'Receipts', PAD + 36, 965, { size: 44, color: YELLOW });
   text(c, award.line, PAD + 36, 1053, { max: INNER - 72, size: 62, min: 34, weight: 850, color: PAPER });
 
   const half = (INNER - 24) / 2;
@@ -2765,6 +2919,7 @@ function personalCard(c, p, award, percent, tiles, look, name) {
     text(c, label, x + 30, y + 84, { max: half - 60, size: 44, min: 34 });
     text(c, value, x + 30, y + 179, { max: half - 60, size: 72, min: 42, weight });
   });
+  quip(c, quote, 1692);
 }
 
 function chatIdentity(stats) {
@@ -2774,10 +2929,10 @@ function chatIdentity(stats) {
     return ['The Night Shift', `${Math.round(afterMidnight / stats.total * 100)}% of messages between midnight and 5am`];
   }
   if (stats.burst?.size >= stats.total * .3) {
-    return ['All at Once', `${count(stats.burst.size, 'message')} in one ten-minute stretch`];
+    return ['Zero to Chaos', `${count(stats.burst.size, 'message')} in one ten-minute stretch`];
   }
   if (stats.streak.len >= 14) {
-    return ['The Daily Regulars', `${stats.streak.len} days in a row with a message`];
+    return ['No Days Off', `${stats.streak.len} days in a row with a message`];
   }
   return null;
 }
@@ -2873,7 +3028,7 @@ function habitatCard(c, h) {
   poster(c, 560, habitatColor(h));
   text(c, 'Your chat lives in', LEAD, 480, { max: LEAD_WIDTH, size: 50, weight: 760 });
   wrapped(c, h.place, LEAD, 620, { max: LEAD_WIDTH, size: 104, lines: 3 });
-  text(c, 'Picked from', PAD, 1150, { size: 45, color: MUTED });
+  text(c, 'Based on', PAD, 1150, { size: 45, color: MUTED });
   ranks(c, [['Busiest hour', `${hourLabel(h.peak)}–${hourLabel(h.peak + 1)}`], ['At the weekend', `${h.weekend}%`], ['After midnight', `${h.night}%`]], 1258);
   text(c, 'A joke from when your chat is busiest. The numbers are real.', PAD, 1680, { size: 38, min: 30, weight: 590, color: MUTED });
 }
@@ -2935,7 +3090,7 @@ function receiptCard(c, rows, total, meta) {
   mono('THANK YOU FOR YAPPING', 34, end + 300, 'center', 800);
 }
 
-function thenNowCard(c, tn, show) {
+function thenNowCard(c, tn, quote) {
   const half = (INNER - 30) / 2;
   tn.forEach((w, i) => {
     const x = PAD + i * (half + 30), color = i ? PINK : YELLOW;
@@ -2946,15 +3101,14 @@ function thenNowCard(c, tn, show) {
     text(c, w.n === 1 ? 'message' : 'messages', x + 34, 705, { max: half - 68, size: 44 });
     line(c, x + 34, 770, half - 68, '#17171c33');
     text(c, 'Top talker', x + 34, 850, { max: half - 68, size: 40, color: MUTED });
-    text(c, show(w.leader[0][0]), x + 34, 925, { max: half - 68, size: 58, min: 36, weight: 900 });
+    text(c, w.name, x + 34, 925, { max: half - 68, size: 58, min: 36, weight: 900 });
     text(c, 'Busiest hour', x + 34, 1035, { max: half - 68, size: 40, color: MUTED });
     text(c, `${hourLabel(w.peak)}–${hourLabel(w.peak + 1)}`, x + 34, 1110, { max: half - 68, size: 58, min: 36, weight: 900 });
   });
   const change = Math.round((tn[1].n / tn[0].n - 1) * 100);
   text(c, change === 0 ? 'Same pace' : `${change > 0 ? 'Up' : 'Down'} ${Math.abs(change)}%`, PAD, 1420, { size: 130, min: 70, weight: 900 });
   text(c, 'messages in the last 30 days vs the first 30', PAD, 1500, { size: 46, min: 34, color: MUTED });
-  const same = tn[0].leader[0][0] === tn[1].leader[0][0];
-  text(c, same ? `${show(tn[0].leader[0][0])} held the top spot.` : `New top talker: ${show(tn[1].leader[0][0])}.`, PAD, 1620, { size: 50, min: 34, weight: 820 });
+  text(c, quote, PAD, 1620, { size: 50, min: 34, weight: 820 });
 }
 
 function bookendsCard(c, opener, closer, show) {
@@ -3000,65 +3154,83 @@ function buildCards(stats, meta, show, pack = 'none') {
   const cards = [];
   const add = (title, alt, layout, theme, extra = {}) => cards.push({ title, alt, layout, theme, ...extra });
   const share = n => Math.round(n / stats.total * 100);
+  const seed = stats.members.map(p => p.a).join('\n'); // picks between alternative lines, the same way every time for this chat
+  const called = a => first(show(a));
 
-  function personCard(title, people, scoreText, unit, definition, motif) {
+  // A ranking card. `also` heads the runners-up; `line` is the one-liner about the winner, shown under the rankings.
+  function personCard(title, people, scoreText, unit, definition, motif, also, line) {
     if (!people.length) return;
     const [winner, ...rest] = people;
     const runners = rest.slice(0, 3);
     const result = scoreText(winner);
     const details = definition ? ` ${definition}` : '';
     const others = runners.map(person => `${show(person.a)} ${scoreText(person)}`).join(', ');
-    add(title, `${title}. ${show(winner.a)}, ${result} ${unit(winner)}.${others ? ` Also ranked: ${others}.` : ''}${details}`, c => {
+    const said = line(winner);
+    add(title, `${title}. ${show(winner.a)}, ${result} ${unit(winner)}. ${said}${others ? ` ${also}: ${others}.` : ''}${details}`, c => {
       const tone = artRanks(motif);
       artLead(c, motif, show(winner.a), result, unit(winner));
       if (runners.length) {
-        text(c, 'Also ranked', PAD, 1133, { size: 45, color: tone.muted });
+        text(c, also, PAD, 1133, { size: 45, color: tone.muted });
         ranks(c, runners.map((person, i) => [show(person.a), scoreText(person), i + 2]), 1240, tone);
       }
+      quip(c, said, runners.length ? 1240 + runners.length * 129 - 20 : 1133, tone.ink);
       if (definition) text(c, definition, PAD, 1674, { size: 41, min: 35, weight: 590, color: tone.muted });
     }, () => rankArt(motif).theme);
   }
 
   // The free recap, in this order. Four cards get a one-line hook screen before them (see showHook).
   const books = stats.wordCount / NOVEL_WORDS >= .05 ? chatBooks(stats.wordCount) : null;
-  const daily = perDay(stats);
-  add('Messages sent', `${count(stats.total, 'message')} ${meta.when}. ${books ? `Your chat, as books: ${books} novels’ worth, ${count(stats.wordCount, 'word')}.` : `${count(stats.wordCount, 'word')} typed.`} About ${count(Math.round(daily), 'message')} a day: ${paceTier(daily)}. ${count(stats.activeDays, 'active day')}, ${count(stats.members.length, 'sender')}.`,
-    c => totalCard(c, stats, meta.when, books, daily));
+  const daily = perDay(stats), verdict = paceTier(daily, seed);
+  add('Messages sent', `${count(stats.total, 'message')} ${meta.when}. ${books ? `Your chat, as books: ${books} novels’ worth, ${count(stats.wordCount, 'word')}.` : `${count(stats.wordCount, 'word')} typed.`} About ${count(Math.round(daily), 'message')} a day. The verdict: ${verdict} ${count(stats.activeDays, 'active day')}, ${count(stats.members.length, 'sender')}.`,
+    c => totalCard(c, stats, meta.when, books, daily, verdict));
 
   const busiestDay = dayLabel(stats.busiest.day);
   const typical = stats.busiest.n / (stats.total / stats.activeDays);
-  add('The day the chat lost it', `The day the chat lost it: ${busiestDay}, ${count(stats.busiest.n, 'message')}.${typical >= 1.5 ? ` ${typical.toFixed(1)} times the average day with messages.` : ''}`,
-    c => lostItCard(c, stats.busiest, busiestDay, typical), undefined, { hook: 'One day, things got out of hand…' });
+  const lostDay = DAYS[(stats.busiest.day + 4) % 7]; // 1 Jan 1970 was a Thursday
+  const lostLine = /^(?:Fri|Sat)/.test(lostDay) ? `A ${lostDay}. Obviously.` : lostDay === 'Sunday' ? 'A Sunday. The audacity.' : `On a ${lostDay}?? Explain.`;
+  add('The day the chat lost it', `The day the chat lost it: ${busiestDay}, ${count(stats.busiest.n, 'message')}.${typical >= 1.5 ? ` ${typical.toFixed(1)} times the average day with messages.` : ''} ${lostLine}`,
+    c => lostItCard(c, stats.busiest, busiestDay, typical, lostLine), undefined,
+    { hook: vary(['One day, this chat fully lost the plot…', 'There was one day. You know the one…'], seed) });
 
   const [leader, ...talkers] = stats.members.slice(0, 5);
-  add('Top talkers', `${show(leader.a)} sent ${count(leader.n, 'message')}, ${share(leader.n)}% of the chat. ${talkers.map(p => `${show(p.a)} sent ${count(p.n, 'message')}.`).join(' ')}`,
-    c => topTalkersCard(c, leader, talkers, stats.total, show), undefined, talkers.length ? { hook: 'Someone in here has a lot to say…' } : {});
+  const lead = share(leader.n), boss = called(leader.a);
+  const talkLine = lead < 25 ? 'Spread out. Nobody’s hogging this chat.'
+    : vary([`${boss}, ${lead}% of this chat is you. Breathe.`, `${lead}% ${boss}. The rest of you, speak up.`], seed);
+  add('Top talkers', `${show(leader.a)} sent ${count(leader.n, 'message')}, ${lead}% of the chat. ${talkers.map(p => `${show(p.a)} sent ${count(p.n, 'message')}.`).join(' ')}${talkers.length ? ` ${talkLine}` : ''}`,
+    c => topTalkersCard(c, leader, talkers, stats.total, show, talkLine), undefined, talkers.length ? { hook: 'One of you needs a hobby…' } : {});
 
   const owl = best(stats.members, p => p.night);
-  add('Busiest hour', `${hourLabel(stats.peak)} to ${hourLabel(stats.peak + 1)}. ${count(stats.hours[stats.peak], 'message')} in that hour.${owl ? ` Night owl: ${show(owl.a)}, ${count(owl.night, 'message')} from midnight to 5am.` : ''}`,
-    c => busiestCard(c, stats, owl, show), NIGHT, owl ? { hook: 'Some of you should’ve been asleep…' } : {});
+  const hourLine = [[22, 'Late. Lights off, chat on.'], [20, 'Prime time. The chat is the telly.'], [17, 'Home time. Straight to the chat.'],
+    [14, 'Mid-afternoon. Who’s actually working?'], [12, 'Lunch break, spent yapping.'], [9, 'Mid-morning. Productive, are we?'],
+    [5, 'Before 9am? Who raised you?'], [0, 'After midnight? Be so for real.']].find(([from]) => stats.peak >= from)[1];
+  add('Busiest hour', `${hourLabel(stats.peak)} to ${hourLabel(stats.peak + 1)}. ${count(stats.hours[stats.peak], 'message')} in that hour. ${hourLine}${owl ? ` Night owl: ${show(owl.a)}, ${count(owl.night, 'message')} from midnight to 5am.` : ''}`,
+    c => busiestCard(c, stats, owl, show, hourLine), NIGHT, owl ? { hook: vary(['Someone was up way too late…', 'Some of you should’ve been asleep…'], seed) } : {});
 
   if (stats.emoji.length) {
     const [[emoji, uses], ...runners] = stats.emoji;
-    add('Favourite emojis', [`${emoji} appeared ${count(uses, 'time')}.`, ...runners.map(([e, n]) => `${e} appeared ${count(n, 'time')}.`)].join(' '), c => {
+    const emojiLine = EMOJI_LINES[emoji.replace(/\uFE0F/g, '')] || `${count(uses, 'time')}. Basically the chat’s logo now.`;
+    add('Favourite emojis', [`${emoji} appeared ${count(uses, 'time')}.`, ...runners.map(([e, n]) => `${e} appeared ${count(n, 'time')}.`), emojiLine].join(' '), c => {
       emojiLead(c, emoji, uses);
       if (runners.length) {
         text(c, 'Also in heavy rotation', PAD, 1118, { size: 45, color: MUTED });
         text(c, 'Uses', W - PAD, 1118, { size: 45, align: 'right', color: MUTED });
         ranks(c, runners.map(([e, n], i) => [e, fmt(n), i + 2]), 1222);
       }
+      quip(c, emojiLine, runners.length ? Math.min(1696, 1222 + runners.length * 129 - 20) : 1118);
     }, EMOJI_FRAME);
   }
 
   if (stats.words.length > 2) {
     const [[word, uses], ...rest] = stats.words;
     const runners = rest.slice(0, 4);
-    add('Most-used words', `“${word}” appeared ${count(uses, 'time')}. ${runners.map(([w, n]) => `“${w}” appeared ${count(n, 'time')}.`).join(' ')} Common English words are left out.`, c => {
+    const wordLine = `Say “${word}” one more time. Go on.`;
+    add('Most-used words', `“${word}” appeared ${count(uses, 'time')}. ${runners.map(([w, n]) => `“${w}” appeared ${count(n, 'time')}.`).join(' ')} ${wordLine} Common English words are left out.`, c => {
       wordsLead(c, word, uses);
-      text(c, 'Other favourites', PAD, 1027, { size: 45, color: MUTED });
+      text(c, 'Also on repeat', PAD, 1027, { size: 45, color: MUTED });
       text(c, 'Uses', W - PAD, 1027, { size: 45, align: 'right', color: MUTED });
       ranks(c, runners.map(([w, n], i) => [w, fmt(n), i + 2]), 1124);
-      text(c, 'Common words like “the” and “and” are left out.', PAD, 1655, { size: 42, min: 38, color: MUTED });
+      quip(c, wordLine, 1124 + runners.length * 129 - 20);
+      text(c, 'Common words like “the” and “and” are left out.', PAD, 1680, { size: 40, min: 34, color: MUTED });
     });
   }
 
@@ -3066,7 +3238,7 @@ function buildCards(stats, meta, show, pack = 'none') {
   if (status) add('Chat status', `Chat status: ${status.title}, ${status.line}. ${status.rule} Statuses are jokes; the number is real.`, c => statusCard(c, status), STATUS_THEME);
 
   const style = textsLike(stats);
-  if (style) add('Your chat texts like it’s…', `Your chat texts like it’s ${style.label}. Just for fun. Most used laugh: ${style.laugh ? `${style.laugh}, ${count(style.laughs, 'message')}` : 'none'}. ${style.emojiRate.toFixed(2)} emojis and ${style.wordRate.toFixed(1)} words per message.`,
+  if (style) add('Your chat’s accent', `Your chat’s accent, going by how you lot type: ${style.label} A joke verdict; the numbers are real. Most used laugh: ${style.laugh ? `${style.laugh}, ${count(style.laughs, 'message')}` : 'none'}. ${style.emojiRate.toFixed(2)} emojis and ${style.wordRate.toFixed(1)} words per message.`,
     c => textsLikeCard(c, style), STYLE_THEME);
 
   const given = assignAwards(stats);
@@ -3076,7 +3248,8 @@ function buildCards(stats, meta, show, pack = 'none') {
   for (let start = 0; start < awards.length; start += size) {
     const rows = awards.slice(start, start + size);
     const title = pages > 1 ? `Group awards ${start / size + 1}/${pages}` : 'Group awards';
-    add(title, `${title}. ${rows.map(r => `${r.title}: ${r.name}, ${r.line}.`).join(' ')}`, c => awardsCard(c, rows), AWARD, start ? {} : { hook: 'Time to hand out the awards…' });
+    add(title, `${title}. ${rows.map(r => `${r.title}: ${r.name}, ${r.line}.`).join(' ')}`, c => awardsCard(c, rows), AWARD,
+      start ? {} : { hook: vary(['Awards. Not all of them compliments…', 'Some of you won things. Sorry in advance…'], seed) });
   }
 
   // Both cards need 3 or more; below that the export can't tell a pattern from chance, so the card is left out.
@@ -3088,17 +3261,19 @@ function buildCards(stats, meta, show, pack = 'none') {
   // then a personal card each.
   if (pack === 'full') {
     personCard('Most laughed at 💀', laughedAt, p => fmt(p.laughedAt), p => p.laughedAt === 1 ? 'time someone laughed' : 'times someone laughed',
-      'Someone else replied haha, lol or 😂 within 10 minutes.', 'laughedAt');
+      'Someone else replied haha, lol or 😂 within 10 minutes.', 'laughedAt', 'Also getting laughs', p => `${called(p.a)}: officially funny. Allegedly.`);
     personCard('Left on delivered 🫥', hanging, p => fmt(p.hanging), p => p.hanging === 1 ? 'message, then 6+ hours of silence' : 'messages, then 6+ hours of silence',
-      'The chat went quiet for 6+ hours after their message.', 'delivered');
+      'The chat went quiet for 6+ hours after their message.', 'delivered', 'Also ending conversations', p => `${called(p.a)} sends it. The chat goes quiet.`);
     if (topics.length >= 2) {
-      add('What you lot talk about', `Messages mentioning: ${topics.slice(0, 5).map(([label, n]) => `${label.toLowerCase()}, ${fmt(n)}`).join('; ')}. Keyword matches counted on this device.`, c => topicsCard(c, topics.slice(0, 5)));
+      const topicLine = TOPIC_LINES[topics[0][0]];
+      add('What you lot talk about', `Messages mentioning: ${topics.slice(0, 5).map(([label, n]) => `${label.toLowerCase()}, ${fmt(n)}`).join('; ')}. ${topicLine} Keyword matches counted on this device.`, c => topicsCard(c, topics.slice(0, 5), topicLine));
     }
     personCard('Fastest replier', order(stats.members, p => p.med === null ? -1 : 1e12 - p.med, 0), p => dur(p.med),
-      () => 'typical reply time', `Median time to answer. At least ${MIN_REPLIES} replies to rank.`, 'fast');
+      () => 'typical reply time', `Median time to answer. At least ${MIN_REPLIES} replies to rank.`, 'fast', 'Also quick off the mark', p => `${called(p.a)}, ${dur(p.med)}? Have some mystery.`);
     if (stats.streak.len > 1) {
       const from = dayLabel(stats.streak.from), to = dayLabel(stats.streak.to);
-      add('Longest streak', `${stats.streak.len} days in a row with a message, ${from} to ${to}.`, c => streakCard(c, stats.streak.len, from, to), () => tintTheme(YELLOW));
+      const streakLine = `${fmt(stats.streak.len)} days straight. Not one day off.`;
+      add('Longest streak', `${stats.streak.len} days in a row with a message, ${from} to ${to}. ${streakLine}`, c => streakCard(c, stats.streak.len, from, to, streakLine), () => tintTheme(YELLOW));
     }
     const likely = stats.members.length > 2 ? mostLikely(stats) : [];
     if (likely.length >= 3) {
@@ -3108,13 +3283,15 @@ function buildCards(stats, meta, show, pack = 'none') {
     const [duo, ...nextDuos] = stats.members.length > 2 ? stats.duos.filter(d => d.n >= 10) : [];
     if (duo) {
       const pair = d => `${show(d.a)} & ${show(d.b)}`;
-      add('Power duo', `Power duo. ${pair(duo)}, ${fmt(duo.n)} ${duo.n === 1 ? 'reply' : 'replies'} to each other.${nextDuos.length ? ` Also close: ${nextDuos.map(d => `${pair(d)} ${fmt(d.n)}`).join(', ')}.` : ''} Counted when one answers the other in the same conversation.`, c => {
+      const duoLine = `${called(duo.a)} & ${called(duo.b)}, take it to the DMs.`;
+      add('Power duo', `Power duo. ${pair(duo)}, ${fmt(duo.n)} ${duo.n === 1 ? 'reply' : 'replies'} to each other. ${duoLine}${nextDuos.length ? ` Also thick as thieves: ${nextDuos.map(d => `${pair(d)} ${fmt(d.n)}`).join(', ')}.` : ''} Counted when one answers the other in the same conversation.`, c => {
         const tone = artRanks('duo');
         artLead(c, 'duo', pair(duo), fmt(duo.n), 'replies to each other');
         if (nextDuos.length) {
-          text(c, 'Also close', PAD, 1133, { size: 45, color: tone.muted });
+          text(c, 'Also thick as thieves', PAD, 1133, { size: 45, color: tone.muted });
           ranks(c, nextDuos.map((d, i) => [pair(d), fmt(d.n), i + 2]), 1240, tone);
         }
+        quip(c, duoLine, nextDuos.length ? 1240 + Math.min(3, nextDuos.length) * 129 - 20 : 1133, tone.ink);
         text(c, 'Counted when one answers the other.', PAD, 1674, { size: 41, min: 35, weight: 590, color: tone.muted });
       }, () => rankArt('duo').theme);
     }
@@ -3132,7 +3309,10 @@ function buildCards(stats, meta, show, pack = 'none') {
     }
     if (stats.thenNow) {
       const [then, now] = stats.thenNow;
-      add('Then vs now', `First 30 days: ${count(then.n, 'message')}, top talker ${show(then.leader[0][0])}. Last 30 days: ${count(now.n, 'message')}, top talker ${show(now.leader[0][0])}.`, c => thenNowCard(c, stats.thenNow, show), () => tintTheme(ORANGE));
+      const [was, is] = [then, now].map(w => w.leader[0][0]);
+      const crown = was === is ? `${called(was)}: top talker then, top talker now.` : `${called(is)} took the crown off ${called(was)}.`;
+      const windows = stats.thenNow.map(w => ({ ...w, name: show(w.leader[0][0]) }));
+      add('Then vs now', `First 30 days: ${count(then.n, 'message')}, top talker ${show(was)}. Last 30 days: ${count(now.n, 'message')}, top talker ${show(is)}. ${crown}`, c => thenNowCard(c, windows, crown), () => tintTheme(ORANGE));
     }
     if (stats.opener && stats.closer) {
       add('First & last word', `Opened the chat: ${show(stats.opener.a)}, ${stats.opener.day} at ${stats.opener.time}. Had the last word: ${show(stats.closer.a)}, ${stats.closer.day} at ${stats.closer.time}.`, c => bookendsCard(c, stats.opener, stats.closer, show), () => tintTheme(PINK));
@@ -3143,17 +3323,25 @@ function buildCards(stats, meta, show, pack = 'none') {
         c => burstCard(c, burst, show));
     }
     personCard('Chat starter', order(stats.members, p => p.starts, 2), p => fmt(p.starts),
-      p => p.starts === 1 ? 'conversation started' : 'conversations started', 'A conversation starts after 6+ hours of quiet.', 'starter');
+      p => p.starts === 1 ? 'conversation started' : 'conversations started', 'A conversation starts after 6+ hours of quiet.', 'starter',
+      'Also breaking the silence', p => `${called(p.a)} deserves a wage for this.`);
     personCard('Double texter', order(stats.members, p => p.runs, 2), p => fmt(p.runs),
-      () => 'runs of 2+ messages in a row', `Longest run in the group: ${count(stats.longestRun, 'message')}.`, 'double');
+      () => 'runs of 2+ messages in a row', `Longest run in the group: ${count(stats.longestRun, 'message')}.`, 'double',
+      'Also can’t wait', p => `${called(p.a)} does not wait for a reply.`);
     personCard('Message eraser', order(stats.members, p => p.deleted, 1), p => fmt(p.deleted),
-      p => p.deleted === 1 ? 'message deleted' : 'messages deleted', 'Counted from deleted-message notices in the export.', 'eraser');
+      p => p.deleted === 1 ? 'message deleted' : 'messages deleted', 'Counted from deleted-message notices in the export.', 'eraser',
+      'Also hitting delete', p => `${called(p.a)}, what was it? Asking for everyone.`);
     const slow = order(stats.members, p => p.med ?? -1, 0);
-    if (slow.length > 1) personCard('Slowest replier', slow, p => dur(p.med), () => 'typical reply time', `Median time to answer. At least ${MIN_REPLIES} replies to rank.`, 'slow');
-    personCard('Night owl', order(stats.members, p => p.night, 3), p => fmt(p.night), () => 'messages between midnight and 5am', '', 'owl');
-    personCard('Biggest laugher', order(stats.members, p => p.laughs, 3), p => fmt(p.laughs), () => 'messages with haha, lol or 😂', '', 'laugher');
-    personCard('Question asker', order(stats.members, p => p.q, 3), p => fmt(p.q), () => 'messages with a question mark', '', 'question');
-    personCard('Longest monologue', order(stats.members, p => p.maxRun, 5), p => fmt(p.maxRun), () => 'messages in a row, uninterrupted', '', 'monologue');
+    if (slow.length > 1) personCard('Slowest replier', slow, p => dur(p.med), () => 'typical reply time', `Median time to answer. At least ${MIN_REPLIES} replies to rank.`, 'slow',
+      'Also taking their time', p => p.med >= 18e5 ? `${called(p.a)}, ${dur(p.med)}? Carrier pigeon?` : `Slowest, at ${dur(p.med)}. You’re all keen.`);
+    personCard('Night owl', order(stats.members, p => p.night, 3), p => fmt(p.night), () => 'messages between midnight and 5am', '', 'owl',
+      'Also up late', p => `${called(p.a)}, sleep is free.`);
+    personCard('Biggest laugher', order(stats.members, p => p.laughs, 3), p => fmt(p.laughs), () => 'messages with haha, lol or 😂', '', 'laugher',
+      'Also easily amused', p => `${called(p.a)}: the easiest crowd going.`);
+    personCard('Question asker', order(stats.members, p => p.q, 3), p => fmt(p.q), () => 'messages with a question mark', '', 'question',
+      'Also full of questions', p => `${called(p.a)}, Google is right there.`);
+    personCard('Longest monologue', order(stats.members, p => p.maxRun, 5), p => fmt(p.maxRun), () => 'messages in a row, uninterrupted', '', 'monologue',
+      'Also giving speeches', p => `${called(p.a)} took the floor and kept it.`);
     const sum = key => stats.members.reduce((n, p) => n + p[key], 0);
     const bigDays = n => `${fmt(n)} ${n === 1 ? 'DAY' : 'DAYS'}`;
     const silence = Math.max(0, ...stats.members.map(p => p.quietGap));
@@ -3161,7 +3349,7 @@ function buildCards(stats, meta, show, pack = 'none') {
       ['ACTIVE DAYS', fmt(stats.activeDays)], ['PEOPLE', fmt(stats.members.length)], ['EMOJIS', fmt(sum('emojis'))],
       ['HAHA / LOL / 😂', fmt(sum('laughs'))], ['QUESTIONS', fmt(sum('q'))], ['MEDIA', fmt(sum('media'))], ['LINKS', fmt(sum('links'))],
       ['DELETED', fmt(sum('deleted'))], ['LONGEST STREAK', bigDays(stats.streak.len)], ['LONGEST QUIET', silence >= 864e5 ? bigDays(Math.floor(silence / 864e5)) : dur(silence).toUpperCase()],
-      ['TOP YAPPER', `${show(stats.members[0].a)} ${fmt(stats.members[0].n)}`.toUpperCase()],
+      ['TOP YAPPER', `${called(stats.members[0].a)} ${fmt(stats.members[0].n)}`.toUpperCase()],
     ];
     add('The receipt', `The receipt. ${receipt.map(([k, v]) => `${k.toLowerCase()}: ${v.toLowerCase()}`).join(', ')}. Total ${count(stats.total, 'message')}.`, c => receiptCard(c, receipt, stats.total, meta), RECEIPT_THEME);
   }
@@ -3175,16 +3363,20 @@ function buildCards(stats, meta, show, pack = 'none') {
       p.med !== null ? ['Typical reply', dur(p.med)] : ['Chats started', fmt(p.starts)],
       p.text ? ['Words per message', (p.words / p.text).toFixed(1)] : ['Media sent', fmt(p.media)],
     ];
-    const name = show(p.a), percent = share(p.n);
-    add(name, `${name}: ${award.title}, ${award.line}. ${count(p.n, 'message')}, ${percent}% of the chat. ${tiles.map(([label, value]) => `${label}: ${value}`).join('. ')}.`,
-      c => personalCard(c, p, award, percent, tiles, personalLook(i), name), () => personalLook(i).theme, pack === 'sample' ? { preview: true } : {});
+    const name = show(p.a), percent = share(p.n), f = first(name);
+    const said = i === 0 ? `${f}, this chat is nothing without you.`
+      : i === stats.members.length - 1 && i >= 2 ? `${f}: quality over quantity. Hopefully.`
+      : [`${f}: solid contributor. No notes.`, `${f}, pulling their weight. Just about.`, `${f} keeps this chat breathing.`,
+        `${f}: present, involved, mostly behaving.`, `${f}: never too much, never too quiet.`][(vary([0, 1, 2, 3, 4], seed) + i) % 5];
+    add(name, `${name}: ${award.title}, ${award.line}. ${count(p.n, 'message')}, ${percent}% of the chat. ${tiles.map(([label, value]) => `${label}: ${value}`).join('. ')}. ${said}`,
+      c => personalCard(c, p, award, percent, tiles, personalLook(i), name, said), () => personalLook(i).theme, pack === 'sample' ? { preview: true } : {});
   });
 
   // Before the Full recap is bought: the top talker's personal card as a sample, then a locked teaser of "Most laughed at".
-  // The teaser ends on "Who? It's in the Full recap.", so it comes last, right before the offer it points to.
+  // The teaser ends on "Who? That's in the Full recap.", so it comes last, right before the offer it points to.
   if (pack === 'sample' && laughedAt.length) {
     const n = laughedAt[0].laughedAt;
-    add('Someone got laughed at', `Someone got laughed at ${count(n, 'time')} 💀. The name is in the Full recap.`, c => teaserCard(c, n), TEASER_THEME, { preview: true, teaser: true });
+    add('Someone’s actually funny', `Someone’s actually funny: they got a laugh ${count(n, 'time')} 💀. Who? That’s in the Full recap.`, c => teaserCard(c, n), TEASER_THEME, { preview: true, teaser: true });
   }
 
   return cards.map((card, index) => ({
@@ -3326,9 +3518,11 @@ const sfx = (() => {
     right: () => notes([784, 1175], .09, { length: .26, type: 'triangle', peak: .28 }),
     wrong: () => tone(247, { glide: 175, length: .3, type: 'triangle', peak: .24 }),
     score: () => notes([523, 659, 784, 1046.5], .085, { length: .32, type: 'triangle', peak: .22 }),
+    // The last card: a soft landing and one warm, rising C major chord in the bell voice. No buzzy triangle, no random sparkle.
     finale: () => {
-      notes([523, 659, 784, 1046.5, 1319], .075, { length: .4, type: 'triangle', peak: .2 });
-      [0, .09, .2, .33].forEach(at => tone(2093 + Math.random() * 900, { at: .38 + at, length: .12, peak: .06 }));
+      thump({ peak: .28, from: 130, to: 62, length: .3 });
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => bell(f, { at: .05 + i * .075, length: .8, peak: .12 }));
+      bell(1567.98, { at: .4, length: 1, peak: .06 });
     },
     saved: () => { rush({ length: .05, peak: .2, from: 2500, q: 2 }); tone(1760, { at: .05, length: .16, peak: .15 }); },
     unlocked: () => notes([392, 523, 659, 784, 1046.5], .07, { length: .45, type: 'triangle', peak: .22 }),
@@ -3562,6 +3756,9 @@ function layoutDeck(left = deckScroll()) {
         opacity = (d > 1 ? .7 * (2 - d) : 1 - .3 * d).toFixed(3);
       }
     }
+    // The card after the offer waits out of sight: the offer is a different shape, so a card stacked under it would show
+    // round its edges. It fades in as the offer moves away.
+    if (d > 0 && slide.previousElementSibling?.classList.contains('slide--offer')) opacity = Math.max(0, 1 - d).toFixed(3);
     const key = transform + opacity + width + vertical;
     if (item.deckKey === key) return;
     item.deckKey = key;
@@ -5337,99 +5534,144 @@ $('pick').addEventListener('click', () => {
 });
 $('howExport').addEventListener('click', () => openGuide());
 
-// The steps. WhatsApp has no link to a group or to its export screen, so the guide shows the taps and the person does them.
-// iPhone and Android differ at step 2 and 3 (⋮ › More › Export chat) and at the save step; a computer is told to use the phone.
+// The steps. WhatsApp has no link to a group or to its export screen, so the guide plays each tap on a drawn phone and
+// the person does it. One action per step, and the title is the action. iPhone: group name › Export chat › Without media
+// › share sheet. Android: ⋮ › More › Export chat › Without media › save. The app: Yapstats in the share row. A computer:
+// do it on the phone and send the file over. (Menu names checked against WhatsApp's Help Centre, December 2026.)
 const GUIDE_OS = ON_MAC ? 'desktop' : IN_APP ? 'ios' : /Android/.test(navigator.userAgent) ? 'android'
   : /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)) ? 'ios'
   : BROWSER_KIND === 'desktop' ? 'desktop' : 'ios';
 const LOCK_ICON = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>';
-const TOUCH = '<i class="touch"></i>';
+const FINGER = '<svg viewBox="0 0 24 24"><path d="M6 4a2 2 0 0 1 4 0v5a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L6 14z" fill="#fff" stroke="#17171c" stroke-width="1.5" stroke-linejoin="round"/><path d="M10 9v3.2M14 10v2.6M18 11v2.2" fill="none" stroke="#17171c" stroke-width="1.3" stroke-linecap="round"/></svg>';
+const YAP_ICON = '<svg viewBox="0 0 107 107" aria-hidden="true"><rect width="107" height="107" rx="26" fill="#ffd633"/><rect x="25" y="26" width="58" height="40" rx="10" fill="#17171c"/><path d="M31 62V82L49 64z" fill="#17171c"/><g fill="#ffd633"><rect x="36" y="39" width="7" height="16" rx="3.5"/><rect x="50" y="33" width="7" height="22" rx="3.5"/><rect x="64" y="41" width="7" height="14" rx="3.5"/></g></svg>';
 const msLine = w => `<i class="ms-line" style="--w:${w}%"></i>`;
+const hit = on => on ? ' t' : ''; // the control to tap: lit, spotlit and pointed at
+// Each screen is drawn as (os, on, aim): `on` marks its control, `aim` picks it in the share sheet.
 const MOCK = {
-  chats: () => `<div class="ms-title">Chats</div><div class="ms-search"></div>
+  chats: (os, on) => `<div class="ms-title">Chats</div><div class="ms-search"></div>
     <div class="ms-row"><i class="av" style="--c:#ff9b4a"></i><div><b>Mum</b><s style="--w:70%"></s></div><time>09:12</time></div>
-    <div class="ms-row t" style="--tx:74%"><i class="av" style="--c:#ffd92e"></i><div><b>Flat 12</b><s style="--w:86%"></s></div><time>08:47</time>${TOUCH}</div>
+    <div class="ms-row${hit(on)}"><i class="av" style="--c:#ffd92e"></i><div><b>Flat 12</b><s style="--w:86%"></s></div><time>08:47</time></div>
     <div class="ms-row"><i class="av" style="--c:#74c5ff"></i><div><b>Sunday league</b><s style="--w:60%"></s></div><time>Mon</time></div>
     <div class="ms-row"><i class="av" style="--c:#ff7eb6"></i><div><b>Work</b><s style="--w:78%"></s></div><time>Sun</time></div>
     <div class="ms-row"><i class="av" style="--c:#3fd6c0"></i><div><b>Gran</b><s style="--w:50%"></s></div><time>Sat</time></div>`,
-  chat: (os, under) => `<div class="ms-head"><i class="chev"></i><i class="av sm" style="--c:#ffd92e"></i>
-    <div class="nm${os === 'android' || under ? '' : ' t'}" style="--tx:78%"><b>Flat 12</b><small>${os === 'android' ? 'Amira, Ben, you' : 'tap here for group info'}</small>${os === 'android' || under ? '' : TOUCH}</div>
-    ${os === 'android' ? '<i class="ic"></i><span class="dots"><i></i></span>' : ''}</div>
+  chat: (os, on) => `<div class="ms-head"><i class="chev"></i><i class="av sm" style="--c:#ffd92e"></i>
+    <div class="nm${os === 'ios' ? hit(on) : ''}"><b>Flat 12</b><small>${os === 'android' ? 'Amira, Ben, you' : 'tap here for group info'}</small></div>
+    ${os === 'android' ? `<i class="ic"></i><span class="dots${hit(on)}"><i></i><i></i><i></i></span>` : ''}</div>
     <div class="ms-chat">
       <div class="bub" style="--c:#d65a8c"><b>Amira</b>${msLine(90)}${msLine(55)}</div>
       <div class="bub" style="--c:#2f7fc4"><b>Ben</b>${msLine(70)}</div>
       <div class="bub out">${msLine(95)}${msLine(60)}</div>
       <div class="bub" style="--c:#c27a12"><b>Chloe</b>${msLine(80)}${msLine(92)}${msLine(40)}</div>
       <div class="bub out">${msLine(45)}</div>
-    </div>
-    ${os === 'android' && !under ? `<div class="ms-menu"><div class="ms-item">Group info</div><div class="ms-item">Group media</div><div class="ms-item">Search</div><div class="ms-item">Mute notifications</div><div class="ms-item">Wallpaper</div><div class="ms-item more t" style="--tx:70%"><span>More</span>${TOUCH}</div></div>` : ''}`,
-  info: (os, under) => os === 'android'
-    ? `${MOCK.chat(os, true)}<div class="ms-menu"><div class="ms-item">Report</div><div class="ms-item">Block</div><div class="ms-item">Clear chat</div><div class="ms-item t" style="--tx:72%"><span>Export chat</span>${TOUCH}</div><div class="ms-item">Add shortcut</div></div>`
-    : `<div class="ms-head"><i class="chev"></i><div class="nm"><b>Group info</b></div></div>
-      <div class="ms-info"><div class="ms-scroll">
-        <div class="ms-hero"><i class="av" style="--c:#ffd92e"></i><b>Flat 12</b><small>Group · 6 members</small></div>
-        <div class="ms-group"><div class="ms-item">Media, links and docs</div></div>
-        <div class="ms-group"><div class="ms-item">Notifications</div><div class="ms-item">Wallpaper</div></div>
-        <div class="ms-group"><div class="ms-item plain${under ? '' : ' t'}" style="--tx:72%"><span>Export chat</span>${under ? '' : TOUCH}</div><div class="ms-item red">Clear chat</div></div>
-      </div></div>`,
-  media: os => os === 'android'
-    ? `${MOCK.chat(os, true)}<div class="ms-dim"></div><div class="ms-dialog"><b>Export chat?</b><p>Including media makes the export much bigger.</p>
-      <div class="ms-item">Cancel</div><div class="ms-item t" style="--tx:40%"><span>Without media</span>${TOUCH}</div><div class="ms-item">Include media</div></div>`
-    : `${MOCK.info(os, true)}<div class="ms-dim"></div><div class="ms-sheet">
-      <div class="ms-group"><small>Attaching media makes the export much bigger.</small><div class="ms-item">Attach media</div><div class="ms-item bold t" style="--tx:78%"><span>Without media</span>${TOUCH}</div></div>
+    </div>`,
+  menu: (os, on) => `${MOCK.chat(os)}<div class="ms-menu"><div class="ms-item">Group info</div><div class="ms-item">Group media</div><div class="ms-item">Search</div><div class="ms-item">Mute notifications</div><div class="ms-item">Wallpaper</div><div class="ms-item go${hit(on)}"><span>More</span></div></div>`,
+  more: (os, on) => `${MOCK.chat(os)}<div class="ms-menu"><div class="ms-item">Report</div><div class="ms-item">Block</div><div class="ms-item">Clear chat</div><div class="ms-item${hit(on)}"><span>Export chat</span></div><div class="ms-item">Add shortcut</div></div>`,
+  info: (os, on) => `<div class="ms-head"><i class="chev"></i><div class="nm"><b>Group info</b></div></div>
+    <div class="ms-info"><div class="ms-scroll">
+      <div class="ms-hero"><i class="av" style="--c:#ffd92e"></i><b>Flat 12</b><small>Group · 6 members</small></div>
+      <div class="ms-group"><div class="ms-item go">Media, links and docs</div></div>
+      <div class="ms-group"><div class="ms-item go">Notifications</div><div class="ms-item go">Wallpaper</div></div>
+      <div class="ms-group"><div class="ms-item${hit(on)}"><span>Export chat</span></div><div class="ms-item red">Clear chat</div></div>
+    </div></div>`,
+  media: (os, on) => os === 'android'
+    ? `${MOCK.chat(os)}<div class="ms-dim"></div><div class="ms-dialog"><b>Export chat?</b><p>Including media makes the export bigger.</p>
+      <div class="ms-item">Cancel</div><div class="ms-item${hit(on)}"><span>Without media</span></div><div class="ms-item">Include media</div></div>`
+    : `${MOCK.info(os)}<div class="ms-dim"></div><div class="ms-sheet">
+      <div class="ms-group"><small>Attaching media makes the export bigger.</small><div class="ms-item">With all media</div><div class="ms-item">With selected media…</div><div class="ms-item bold${hit(on)}"><span>Without media</span></div></div>
       <div class="ms-group"><div class="ms-item bold">Cancel</div></div></div>`,
-  share: os => {
-    const yapstats = '<svg viewBox="0 0 107 107" aria-hidden="true"><rect width="107" height="107" rx="26" fill="#ffd633"/><rect x="25" y="26" width="58" height="40" rx="10" fill="#17171c"/><path d="M31 62V82L49 64z" fill="#17171c"/><g fill="#ffd633"><rect x="36" y="39" width="7" height="16" rx="3.5"/><rect x="50" y="33" width="7" height="22" rx="3.5"/><rect x="64" y="41" width="7" height="14" rx="3.5"/></g></svg>';
+  share: (os, on, aim) => {
     const file = '<div class="ms-file"><i class="zip"></i><div><b>WhatsApp Chat - Flat 12</b><small>ZIP archive · 412 KB</small></div></div>';
-    if (os === 'android') return `${MOCK.chat(os, true)}<div class="ms-dim"></div><div class="ms-share">${file}
-      <div class="ms-apps"><span class="ms-app t"><i style="--c:#74c5ff"></i><span>Files</span>${TOUCH}</span><span class="ms-app"><i style="--c:#3fd6c0"></i>Drive</span><span class="ms-app"><i style="--c:#ff7eb6"></i>Mail</span><span class="ms-app"><i style="--c:#ff9b4a"></i>Nearby</span></div>
-      <div class="ms-list"><div class="ms-item plain">Copy</div><div class="ms-item plain">Print</div></div></div>`;
-    const app = IN_APP && !ON_MAC;
-    return `${MOCK.info(os, true)}<div class="ms-dim"></div><div class="ms-share">${file}
-      <div class="ms-apps">${app ? `<span class="ms-app t">${yapstats}<span>Yapstats</span>${TOUCH}</span>` : '<span class="ms-app"><i style="--c:#74c5ff"></i>AirDrop</span>'}<span class="ms-app"><i style="--c:#ff7eb6"></i>Messages</span><span class="ms-app"><i style="--c:#ff9b4a"></i>Mail</span><span class="ms-app"><i style="--c:#3fd6c0"></i>Notes</span></div>
-      <div class="ms-list"><div class="ms-item plain${app ? '' : ' t'}" style="--tx:72%"><span>Save to Files</span>${app ? '' : TOUCH}</div><div class="ms-item plain">Copy</div><div class="ms-item plain">Print</div></div></div>`;
+    const app = (name, colour, target) => `<span class="ms-app${hit(on && target)}">${colour ? `<i style="--c:${colour}"></i>` : YAP_ICON}<span>${name}</span></span>`;
+    if (os === 'android') return `${MOCK.chat(os)}<div class="ms-dim"></div><div class="ms-share">${file}
+      <div class="ms-apps">${app('Quick Share', '#ff9b4a')}${app('Drive', '#3fd6c0')}${app('Gmail', '#ff7eb6')}${app('Files', '#74c5ff', true)}</div>
+      <div class="ms-list"><div class="ms-item">Copy</div><div class="ms-item">Print</div></div></div>`;
+    return `${MOCK.info(os)}<div class="ms-dim"></div><div class="ms-share">${file}
+      <div class="ms-apps">${aim === 'yapstats' ? app('Yapstats', '', true) : app('AirDrop', '#74c5ff')}${app('Messages', '#3fd6c0')}${app('Mail', '#ff9b4a', aim === 'mail')}${app('Notes', '#ffd92e')}</div>
+      <div class="ms-list"><div class="ms-item${hit(on && aim === 'files')}"><span>Save to Files</span></div><div class="ms-item">Copy</div><div class="ms-item">Print</div></div></div>`;
   },
-  files: os => `<div class="ms-title">${os === 'android' ? 'Downloads' : 'Recents'}</div><div class="ms-search"></div><div class="ms-files">
-    <div class="ms-file t" style="--tx:80%"><i class="zip"></i><div><b>WhatsApp Chat - Flat 12</b><small>Just now · 412 KB</small></div>${TOUCH}</div>
+  save: os => `${MOCK.info(os)}<div class="ms-dim"></div><div class="ms-save"><div class="ms-save-top"><span>Cancel</span><b>Save</b></div>
+    <div class="ms-group"><div class="ms-item ms-folder">On My iPhone</div><div class="ms-item ms-folder">iCloud Drive</div></div></div>`,
+  toast: (os, on, aim) => `<div class="ms-toast">${aim === 'mail' ? 'Sent' : 'Saved'}</div>`,
+  files: (os, on) => `<div class="ms-title">${os === 'android' ? 'Downloads' : 'Recents'}</div><div class="ms-search"></div><div class="ms-files">
+    <div class="ms-file${hit(on)}"><i class="zip"></i><div><b>WhatsApp Chat - Flat 12</b><small>Just now · 412 KB</small></div></div>
     <div class="ms-file"><i class="zip" style="background:#e9f3ff"></i><div><b>Boarding pass</b><small>Yesterday · 88 KB</small></div></div>
     <div class="ms-file"><i class="zip" style="background:#fff2c7"></i><div><b>Flat budget</b><small>Monday · 31 KB</small></div></div></div>`,
+  yap: () => `<div class="ms-yap">${YAP_ICON}<b>Flat 12</b><small>Your recap is ready</small><span><i style="--c:#ff7eb6;--r:-12deg"></i><i style="--c:#74c5ff;--r:2deg"></i><i style="--c:#ff9b4a;--r:14deg"></i></span></div>`,
 };
-function guideSteps() {
-  const os = GUIDE_OS === 'android' ? 'android' : 'ios', phone = GUIDE_OS !== 'desktop', app = IN_APP && !ON_MAC;
-  const other = app ? 'Instagram or TikTok instead?' : 'Instagram instead?';
+// kind: 'ios', 'android' or 'desktop' (iPhone taps, then send the file over). Each step: the screen with the control
+// (`screen`), what the tap opens (`next`) and how it arrives (`go`: push, up, pop or toast).
+function guideSteps(kind = GUIDE_OS) {
+  const os = kind === 'android' ? 'android' : 'ios', phone = kind !== 'desktop', app = IN_APP && !ON_MAC;
   return [
-    { kicker: '6 quick taps', title: 'Open your group chat', screen: 'chats',
-      body: `In WhatsApp, open the group you want to recap. We can’t open it for you, so you’re driving.${phone ? '' : ' <b>Do this on your phone</b>: that’s where chat exports are made.'}`, other },
-    os === 'android'
-      ? { kicker: 'Step 2', title: 'Tap the dots, then More', screen: 'chat', body: 'The ⋮ button sits in the top corner of the chat.' }
-      : { kicker: 'Step 2', title: 'Tap the group’s name', screen: 'chat', body: 'Right at the top of the chat. It opens the group info.' },
-    os === 'android'
-      ? { kicker: 'Step 3', title: 'Tap Export chat', screen: 'info', body: 'It’s in the More menu.' }
-      : { kicker: 'Step 3', title: 'Scroll down, tap Export chat', screen: 'info', body: 'It’s near the bottom, just above Clear chat.' },
-    { kicker: 'Step 4', title: 'Tap Without media', screen: 'media', body: 'Just the text: smaller, quicker, and all we need.' },
-    os === 'android' ? { kicker: 'Step 5', title: 'Save the file', screen: 'share', body: 'In the share menu, pick <b>Files</b> (or Drive) and save it to your phone.', whatsapp: true }
-      : app ? { kicker: 'Step 5', title: 'Tap Yapstats', screen: 'share', body: 'It’s in the row of apps. Not there? Tap <b>Save to Files</b> instead.', whatsapp: true }
-      : phone ? { kicker: 'Step 5', title: 'Tap Save to Files', screen: 'share', body: 'Pick any folder. Just remember which one.', whatsapp: true }
-      : { kicker: 'Step 5', title: 'Get the file to this computer', screen: 'share', body: 'Tap <b>Save to Files</b>, then AirDrop or email it here. Quicker: open <b>yapstats.tech</b> on your phone.' },
-    { kicker: 'Last step', title: 'Come back and pick the file', screen: 'files', finish: true,
-      body: app ? 'Saved it to Files? Tap below and choose the .zip. Sent it to Yapstats? It’s already opening.'
-        : phone ? `Tap below and choose the .zip you just saved${os === 'ios' ? ' in Files' : ''}.` : 'Tap below and choose the .zip from wherever you sent it.' },
-  ].map(step => ({ ...step, os }));
+    { title: 'Open your <mark>group chat</mark>', screen: 'chats', next: 'chat', go: 'push', other: app ? 'Instagram or TikTok instead?' : 'Instagram instead?',
+      body: phone ? 'In WhatsApp, tap the group you want to recap.' : 'On your phone, open WhatsApp and tap the group.' },
+    ...os === 'android' ? [
+      { title: 'Tap the <mark>three dots</mark>', screen: 'chat', next: 'menu', go: 'up', body: 'Top right of the chat.' },
+      { title: 'Tap <mark>More</mark>', screen: 'menu', next: 'more', go: 'up', body: 'It’s at the bottom of the menu.' },
+      { title: 'Tap <mark>Export chat</mark>', screen: 'more', next: 'media', go: 'up', body: '' },
+    ] : [
+      { title: 'Tap the <mark>group name</mark>', screen: 'chat', next: 'info', go: 'push', body: 'It’s at the very top of the chat.' },
+      { title: 'Tap <mark>Export chat</mark>', screen: 'info', next: 'media', go: 'up', scroll: true, body: 'Scroll down: it’s near the bottom.' },
+    ],
+    { title: 'Tap <mark>Without media</mark>', screen: 'media', next: 'share', go: 'up', body: 'Only asked if the chat has photos or videos.' },
+    os === 'android' ? { title: 'Tap <mark>Files</mark>', screen: 'share', next: 'toast', go: 'toast', body: 'Or Drive: anywhere you’ll find it again.' }
+      : app ? { title: 'Tap <mark>Yapstats</mark>', screen: 'share', aim: 'yapstats', next: 'yap', go: 'pop', body: 'If it’s not in the row, tap <b>Save to Files</b> instead.' }
+      : phone ? { title: 'Tap <mark>Save to Files</mark>', screen: 'share', aim: 'files', next: 'save', go: 'up', body: 'Then tap <b>Save</b>, top right.' }
+      : { title: 'Send it to <mark>this computer</mark>', screen: 'share', aim: 'mail', next: 'toast', go: 'toast', body: 'Email it to yourself, or AirDrop it to a Mac.' },
+    { title: 'Pick <mark>the file</mark>', screen: 'files', next: 'yap', go: 'pop', finish: true,
+      body: app ? 'If you saved it to Files, pick it below.' : phone ? 'Tap below and choose the .zip you just saved.' : 'Click below and choose the .zip you sent here.' },
+  ].map(step => ({ ...step, os, whatsapp: phone && !step.finish }));
 }
-
-const guide = { at: 0, steps: [], away: false };
-function stepView(step, index) {
-  const view = tag('div', 'gstep', '');
+// The drawn phone for one step: the screen with its control (A), the screen the tap opens (B), the spotlight and the finger.
+function mockView(step) {
   const mock = tag('div', 'mock', '');
   mock.setAttribute('aria-hidden', 'true');
-  mock.innerHTML = `<div class="mock-body"><div class="ms${step.os === 'android' ? ' android' : ''}"><div class="ms-status">9:41<i></i></div>${MOCK[step.screen](step.os)}</div></div>`; // fixed drawing, no chat data
+  const a = MOCK[step.screen](step.os, true, step.aim), b = MOCK[step.next](step.os, false, step.aim);
+  mock.innerHTML = `<div class="mock-body"><div class="ms${step.os === 'android' ? ' android' : ''}" data-go="${step.go}"${step.scroll ? ' data-scroll' : ''}${a.includes('ms-dim') ? ' data-dim' : ''}>
+    <div class="ms-cam"><div class="ms-a">${a}</div><div class="ms-b ${step.go}">${b}</div><div class="ms-status">9:41<i></i></div></div>
+    <i class="ms-spot"></i><i class="ms-tap"></i><i class="ms-finger">${FINGER}</i></div></div>`; // fixed drawing, no chat data
+  return mock;
+}
+// Point the camera, the spotlight and the finger at the control (measured in em, so it holds at any size), then roll
+// the film, or hold the lit frame still with reduced motion. Returns false while the phone isn't laid out.
+function aimMock(mock, still = reducedMotion.matches) {
+  const ms = mock.querySelector('.ms'), target = ms.querySelector('.ms-a .t');
+  const box = ms.getBoundingClientRect();
+  if (!target || !box.width) return false;
+  const scale = ms.offsetWidth / parseFloat(getComputedStyle(ms).fontSize) / box.width; // screen px (through any transform) to em
+  const icon = target.matches('.ms-app'), label = icon ? target.firstElementChild : target.querySelector('b') || target.querySelector(':scope > span') || target;
+  const r = target.getBoundingClientRect(), l = label.getBoundingClientRect();
+  const fx = l.left + l.width / 2 - box.left, fy = icon ? l.top + l.height * .6 - box.top : l.bottom - box.top; // on an app icon; under words, so they stay readable
+  const z = Math.min(1.7, Math.max(1.25, 1.25 + (1 - r.width / box.width) * .6));
+  // The camera zooms about a point inside the screen (so the screen stays covered), picked to bring the control
+  // towards the middle: near an edge it still moves in instead of sliding off.
+  const origin = (centre, size) => Math.min(size, Math.max(0, (z * centre - size / 2) / (z - 1)));
+  const ox = origin(r.left + r.width / 2 - box.left, box.width), oy = origin(r.top + r.height / 2 - box.top, box.height);
+  const em = (name, px) => ms.style.setProperty(name, `${(px * scale).toFixed(2)}em`);
+  em('--fx', fx); em('--fy', fy); em('--px', ox + z * (fx - ox)); em('--py', oy + z * (fy - oy)); em('--ox', ox); em('--oy', oy);
+  em('--sl', r.left - box.left); em('--st', r.top - box.top); em('--sw', r.width); em('--sh', r.height);
+  ms.style.setProperty('--z', z.toFixed(2));
+  ms.classList.toggle('still', still);
+  ms.classList.toggle('play', !still);
+  return true;
+}
+
+const guide = { at: 0, steps: [], away: false, awayAt: 0, backAt: -1, press: 0 };
+function stepView(step, index) {
+  const view = tag('div', 'gstep', '');
   const copy = tag('div', 'gcopy', '');
-  const title = tag('h2', '', step.title);
+  const last = index === guide.steps.length - 1;
+  const kicker = tag('p', `kicker${index === guide.backAt ? ' back' : ''}`, index === guide.backAt ? 'Welcome back' : last ? 'Last step' : `Step ${index + 1} of ${guide.steps.length}`);
+  const title = tag('h2', '', '');
+  title.innerHTML = step.title; // our own copy, never anything from a chat
   title.id = 'guideTitle';
   title.tabIndex = -1;
-  const body = tag('p', '', '');
-  body.innerHTML = step.body; // our own copy, never anything from a chat
-  copy.append(tag('p', 'kicker', guide.back && index === guide.steps.length - 1 ? 'Welcome back' : step.kicker), title, body);
+  copy.append(kicker, title);
+  if (step.body) {
+    const body = tag('p', 'gbody', '');
+    body.innerHTML = step.body;
+    copy.append(body);
+  }
   if (step.other) {
     const other = tag('button', 'glink', step.other);
     other.type = 'button';
@@ -5441,7 +5683,7 @@ function stepView(step, index) {
     note.innerHTML = `${LOCK_ICON}<span>It’s read on this device. Nothing is uploaded.</span>`;
     copy.append(note);
   }
-  view.append(mock, copy);
+  view.append(copy, mockView(step));
   return view;
 }
 function showStep(index, direction) {
@@ -5455,6 +5697,9 @@ function showStep(index, direction) {
   const view = stepView(step, index);
   stage.append(view);
   const still = reducedMotion.matches;
+  aimMock(view.querySelector('.mock'));
+  clearTimeout(guide.press); // the finger's first press is felt, once, as a soft tick
+  if (!still) guide.press = setTimeout(() => { if ($('guide').open && guide.at === index) feel('soft'); }, 5600 * .285);
   if (old) {
     old.style.pointerEvents = 'none';
     old.animate(still ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-direction * 44}px) scale(.97)` }],
@@ -5463,15 +5708,27 @@ function showStep(index, direction) {
   if (direction) view.animate(still ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: `translateX(${direction * 70}px) scale(.96)` }, { opacity: 1, transform: 'none' }],
     { duration: still ? 200 : 640, delay: still ? 0 : 70, easing: still ? 'linear' : SPRING, fill: 'backwards' });
   const bar = $('guideBar');
-  bar.style.setProperty('--p', (index + 1) / guide.steps.length);
+  if (bar.children.length !== guide.steps.length) bar.replaceChildren(...guide.steps.map(() => document.createElement('i')));
+  [...bar.children].forEach((seg, i) => {
+    seg.classList.toggle('on', i <= index);
+    seg.classList.toggle('now', i === index && direction > 0);
+  });
   bar.setAttribute('aria-valuenow', index + 1);
   bar.setAttribute('aria-valuemax', guide.steps.length);
   bar.setAttribute('aria-valuetext', `Step ${index + 1} of ${guide.steps.length}`);
-  if (direction > 0 && !still) bar.firstElementChild.animate([{ transform: 'scaleY(1)' }, { transform: 'scaleY(1.35)' }, { transform: 'scaleY(1)' }], { duration: 420, delay: 120, easing: SPRING });
   $('guideBack').setAttribute('aria-label', index ? 'Back' : 'Close');
-  $('guideWhatsApp').hidden = !step.whatsapp; // phones only: on a computer the save step says to use the phone instead
-  $('guideSkip').hidden = last || Boolean(step.whatsapp); // room for Open WhatsApp, so the phone keeps its size
+  $('guideWhatsApp').hidden = GUIDE_OS === 'desktop'; // phones only: a computer is told to use the phone
+  $('guideWhatsApp').classList.toggle('gone', !step.whatsapp);
+  $('guideSkip').classList.toggle('gone', last);
   $('guideNext').textContent = last ? 'Choose my export' : 'Continue';
+}
+function guideStep(by) {
+  const to = guide.at + by;
+  if (to < 0 || to >= guide.steps.length) return;
+  guide.backAt = -1;
+  feel(by > 0 ? 'pop' : 'tap');
+  sfx.play(by > 0 ? 'pop' : 'tap');
+  showStep(to, by);
 }
 function openGuide(at = 0) {
   const dialog = $('guide');
@@ -5479,8 +5736,9 @@ function openGuide(at = 0) {
   if ($('infoSheet').open) $('infoSheet').close();
   track('guide');
   guide.steps = guideSteps();
-  guide.back = false;
+  guide.backAt = -1;
   $('guideStage').replaceChildren();
+  $('guideBar').replaceChildren();
   dialog.showModal();
   showStep(at, 0);
   feel('pop');
@@ -5492,6 +5750,7 @@ function closeGuide() {
   const dialog = $('guide');
   if (!dialog.open || dialog.dataset.closing) return;
   guide.away = false;
+  clearTimeout(guide.press);
   if (reducedMotion.matches) { dialog.close(); return; }
   dialog.dataset.closing = '1';
   dialog.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(40px)', opacity: 0 }], { duration: 220, easing: 'cubic-bezier(.4,0,.7,.2)', fill: 'forwards' })
@@ -5504,24 +5763,26 @@ function otherGuide() {
   else $('export-guide').scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth' });
 }
 $('guideNext').addEventListener('click', () => {
-  if (guide.at === guide.steps.length - 1) {
-    markGuideDone();
-    feel('success');
-    sfx.play('correct');
-    $('file').click(); // the picker opens over the page; the guide is closed by the time it comes back
-    closeGuide();
-    return;
-  }
-  feel('pop');
-  sfx.play('pop');
-  showStep(guide.at + 1, 1);
+  if (guide.at < guide.steps.length - 1) return guideStep(1);
+  markGuideDone();
+  feel('success');
+  sfx.play('correct');
+  $('file').click(); // the picker opens over the page; the guide is closed by the time it comes back
+  closeGuide();
 });
 $('guideBack').addEventListener('click', () => {
+  if (guide.at) return guideStep(-1);
   feel('tap');
   sfx.play('tap');
-  if (guide.at) showStep(guide.at - 1, -1);
-  else closeGuide();
+  closeGuide();
 });
+// A swipe across the step goes forward or back, like turning a page.
+const guideSwipe = { x: 0, y: 0 };
+$('guideStage').addEventListener('touchstart', event => { guideSwipe.x = event.touches[0].clientX; guideSwipe.y = event.touches[0].clientY; }, { passive: true });
+$('guideStage').addEventListener('touchend', event => {
+  const dx = event.changedTouches[0].clientX - guideSwipe.x, dy = event.changedTouches[0].clientY - guideSwipe.y;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) guideStep(dx < 0 ? 1 : -1);
+}, { passive: true });
 $('guideClose').addEventListener('click', () => { feel('tap'); sfx.play('tap'); closeGuide(); });
 $('guide').addEventListener('cancel', event => { event.preventDefault(); closeGuide(); });
 $('guideSkip').addEventListener('click', () => {
@@ -5531,17 +5792,55 @@ $('guideSkip').addEventListener('click', () => {
   $('file').click();
   closeGuide();
 });
-// "Open WhatsApp": when the person comes back to this page, the guide is waiting on its last step.
-$('guideWhatsApp').addEventListener('click', () => { guide.away = true; feel('tap'); sfx.play('tap'); });
+// "Open WhatsApp" sits under every step on a phone: do the tap there, come back, and the next step is waiting.
+$('guideWhatsApp').addEventListener('click', () => { guide.away = true; guide.awayAt = guide.at; feel('tap'); sfx.play('tap'); });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden || !guide.away || !$('guide').open) return;
   guide.away = false;
-  guide.back = true;
-  showStep(guide.steps.length - 1, 1);
+  guide.backAt = Math.min(guide.awayAt + 1, guide.steps.length - 1);
+  showStep(guide.backAt, 1);
   feel('success');
   sfx.play('pop');
 });
 $('guideWhatsApp').insertAdjacentHTML('afterbegin', '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-4.5 3.5v-3.5H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/></svg>');
+addEventListener('resize', () => { if ($('guide').open) $('guideStage').querySelectorAll('.mock').forEach(mock => aimMock(mock)); });
+
+// The full guide (website section, and the app's guide screen): each phone panel plays the same films beside its list,
+// one step after another while it's on screen. Tap a step to play that one.
+function guideFilm(panel) {
+  const steps = guideSteps(panel.dataset.os), items = [...panel.querySelectorAll('ol > li')];
+  if (steps.length !== items.length) return;
+  const film = { at: 0, timer: 0, seen: false, screen: tag('div', 'howto-film', '') };
+  const play = (at, user) => {
+    clearTimeout(film.timer);
+    film.at = at;
+    items.forEach((item, i) => {
+      item.classList.toggle('on', i === at);
+      item.firstElementChild.setAttribute('aria-current', i === at ? 'step' : 'false');
+    });
+    const mock = mockView(steps[at]);
+    film.screen.replaceChildren(mock);
+    aimMock(mock, reducedMotion.matches || !film.seen);
+    if (user) enter(mock, 0);
+    if (film.seen && !reducedMotion.matches) film.timer = setTimeout(() => play((at + 1) % steps.length), 5600);
+  };
+  items.forEach((item, i) => {
+    const button = tag('button', 'howto-step', '');
+    button.type = 'button';
+    button.append(...item.childNodes);
+    button.addEventListener('click', () => { feel('select'); play(i, true); });
+    item.append(button);
+  });
+  const row = tag('div', 'howto-play', '');
+  panel.querySelector('ol').before(row);
+  row.append(film.screen, panel.querySelector('ol'));
+  new IntersectionObserver(([entry]) => {
+    film.seen = entry.isIntersecting;
+    play(film.at);
+  }, { threshold: .35 }).observe(film.screen);
+}
+document.querySelectorAll('.howto .panel[data-os]').forEach(guideFilm);
+
 
 // Leaving home (a chat opening, from a file or from the share sheet) closes the guide and the settings sheet.
 new MutationObserver(() => {
@@ -6677,7 +6976,7 @@ const GEMS = [
   { key: 'big', name: 'Ten Grand', hint: 'Recap a 10,000-message chat', how: 'You recapped a chat with 10,000+ messages.', color: '#74c5ff', cut: 'emerald' },
   { key: 'crowd', name: 'Full House', hint: 'Recap a chat of 5+ people', how: 'You recapped a chat with five or more people in it.', color: '#ff9b4a', cut: 'hexagon' },
   { key: 'shared', name: 'Town Crier', hint: 'Share or save a card', how: 'You shared or saved a card from your own chat.', color: '#3fd6c0', cut: 'trillion' },
-  { key: 'allcards', name: 'Completionist', hint: 'View every card in a recap', how: 'You looked at every single card in a recap.', color: '#3ccf6e', cut: 'princess' },
+  { key: 'allcards', name: 'Completionist', hint: 'View every card in a recap', how: 'You looked at every single card in a recap.', color: '#3ccf6e', cut: 'cushion' },
   { key: 'quiz', name: 'Mind Reader', hint: 'Get every quiz answer right', how: 'You got every question in the chat quiz right.', color: '#ff5a5f', cut: 'marquise' },
   { key: 'fave', name: 'Keeper', hint: 'Favourite a card', how: 'You kept your first favourite card.', color: '#dcefff', cut: 'diamond' },
   { key: 'friend', name: 'Plus One', hint: 'A friend recaps from your link', how: 'A friend made a recap from your invite link.', color: '#4d7cff', cut: 'pear', web: true },
@@ -6699,82 +6998,214 @@ function earn(key) {
   waitForCalm();
 }
 
-// Gem art: an outline (points in a 100-unit box), a table in the middle and a ring of facets between them, each lit
-// from the top left. One function draws every cut; colour and outline make each gem its own.
+// Gem art. Each gem is a small 3D stone: a girdle (its outline), a crown with a flat table on top, a band of girdle
+// thickness and a pavilion down to the culet. It is tilted towards you, the back faces are dropped, and every facet is
+// lit from the top left, so each cut catches the light its own way. Inline SVG only (no image files under the CSP).
 const GEM_NS = 'http://www.w3.org/2000/svg';
-const mixHex = (a, b, t) => {
-  const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
-  const [x, y] = [rgb(a), rgb(b)];
-  return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join('');
+const GEM_TONES = { // per stone, dark to light: shadow, deep, body, light, highlight
+  first: ['#5c2600', '#c25d00', '#ffb310', '#ffe066', '#fffbe6'],
+  three: ['#55093a', '#b81d70', '#ff4f9e', '#ffa3cc', '#fff0f7'],
+  big: ['#082f66', '#1468c4', '#3ba6ff', '#a2dbff', '#f0faff'],
+  crowd: ['#5a1a00', '#c9480a', '#ff7f24', '#ffbf80', '#fff3e3'],
+  shared: ['#003b37', '#07857a', '#1fcbb5', '#8ff0e1', '#effffc'],
+  allcards: ['#043518', '#0f7d37', '#25c25e', '#93eeae', '#f0fff4'],
+  quiz: ['#4d0012', '#ad0f2f', '#ff3049', '#ff8f9a', '#fff0f1'],
+  fave: ['#3d4f6b', '#7f98b9', '#c6dcf2', '#eef6ff', '#ffffff'],
+  friend: ['#0b1a5e', '#1f3fc0', '#4774ff', '#9fb6ff', '#f1f4ff'],
+  friends: ['#4a3d6b', '#a79cc9', '#e6e0f5', '#fbf8ff', '#ffffff'],
 };
-const gemRing = (n, rx, ry = rx, cy = 52, start = -90, radii = null) => Array.from({ length: n }, (_, i) => {
-  const a = (start + i * 360 / n) * Math.PI / 180, k = radii ? radii[i % radii.length] / rx : 1;
-  return [50 + rx * k * Math.cos(a), cy + ry * k * Math.sin(a)];
+const GEM_OPAL = [['#7a4f00', '#ffcf3a', '#ffe98f'], ['#7a1a4d', '#ff7eb6', '#ffc4de'], ['#0f4b80', '#74c5ff', '#c7e9ff'], ['#0b5c52', '#3fd6c0', '#b5f4ea'], ['#7a3300', '#ff9b4a', '#ffd2ad']];
+const gemPoly = (n, rx, ry = rx, start = -90) => Array.from({ length: n }, (_, j) => {
+  const a = (start + j * 360 / n) * Math.PI / 180;
+  return [rx * Math.cos(a), ry * Math.sin(a)];
 });
-function gemLens(w, h) { // a pointed oval: two circle arcs meeting at the tips
-  const r = (h * h + w * w) / (2 * w), d = r - w, end = Math.asin(h / r), points = [];
-  for (let i = 0; i <= 6; i++) { const a = -end + i * end / 3; points.push([50 - d + r * Math.cos(a), 52 + r * Math.sin(a)]); }
-  for (let i = 1; i < 6; i++) { const a = Math.PI - end + i * end / 3; points.push([50 + d + r * Math.cos(a), 52 - r * Math.sin(a - Math.PI)]); }
-  return points;
-}
+const gemSides = (corners, steps, bulge = 0) => corners.flatMap(([x, y], k) => { // corners joined by straight or bulging sides
+  const [qx, qy] = corners[(k + 1) % corners.length], len = Math.hypot(qx - x, qy - y);
+  return Array.from({ length: steps }, (_, s) => {
+    const t = s / steps, b = bulge * Math.sin(Math.PI * t);
+    return [x + (qx - x) * t + (qy - y) / len * b, y + (qy - y) * t - (qx - x) / len * b];
+  });
+});
+// girdle: an even number of points, clockwise from the top. Brilliant cuts put the table's corners on the even ones.
 const GEM_CUTS = {
-  round: () => gemRing(10, 40),
-  heart: () => Array.from({ length: 18 }, (_, i) => {
-    const t = i / 18 * 2 * Math.PI;
-    return [50 + 2.5 * 16 * Math.sin(t) ** 3, 46 - 2.5 * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))];
-  }),
-  emerald: () => [[37, 11], [63, 11], [76, 24], [76, 80], [63, 93], [37, 93], [24, 80], [24, 24]],
-  hexagon: () => gemRing(6, 42),
-  trillion: () => gemRing(6, 46, 46, 58, -90, [46, 27]),
-  princess: () => [[15, 17], [50, 17], [85, 17], [85, 52], [85, 87], [50, 87], [15, 87], [15, 52]],
-  marquise: () => gemLens(25, 46),
-  diamond: () => [[15, 38], [30, 17], [50, 17], [70, 17], [85, 38], [67, 64], [50, 91], [33, 64]],
-  pear: () => [...Array.from({ length: 11 }, (_, i) => { const a = (-28 + i * 23.6) * Math.PI / 180; return [50 + 32 * Math.cos(a), 62 + 32 * Math.sin(a)]; }), [50, 9]],
-  oval: () => gemRing(14, 34, 42),
+  round: { girdle: () => gemPoly(16, 1), tilt: 18, crown: .24, table: .6 },
+  heart: { girdle: () => Array.from({ length: 16 }, (_, j) => {
+    const t = j / 16 * 2 * Math.PI;
+    return [16 * Math.sin(t) ** 3 / 16.5, -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 16.5 + .1];
+  }), tilt: 24, crown: .28, table: .5 },
+  emerald: { girdle: () => [[-.42, -1], [.42, -1], [.7, -.72], [.7, .72], [.42, 1], [-.42, 1], [-.7, .72], [-.7, -.72]], step: true, tilt: 26, crown: .26 },
+  hexagon: { girdle: () => gemSides(gemPoly(6, 1, 1, -90), 2), tilt: 24, crown: .3 },
+  trillion: { girdle: () => gemSides(gemPoly(3, 1.08, 1.08, -90), 4, .13), tilt: 24, crown: .28, table: .5 },
+  cushion: { girdle: () => gemPoly(16, 1).map(([x, y]) => [Math.sign(x) * Math.abs(x) ** .55 * .9, Math.sign(y) * Math.abs(y) ** .55 * .9]), tilt: 24, crown: .3 },
+  marquise: { girdle: () => {
+    const w = .56, r = (1 + w * w) / (2 * w), d = r - w, right = Array.from({ length: 9 }, (_, j) => { const y = -1 + j / 4; return [Math.sqrt(r * r - y * y) - d, y]; });
+    return [...right, ...right.slice(1, 8).reverse().map(([x, y]) => [-x, y])];
+  }, tilt: 22, crown: .28, table: .5 },
+  diamond: { girdle: () => gemPoly(16, 1), tilt: 74, crown: .42, depth: 1.05, table: .58 },
+  pear: { girdle: () => Array.from({ length: 16 }, (_, j) => {
+    const t = j / 16 * 2 * Math.PI;
+    return [.8 * Math.sin(t) * Math.abs(Math.sin(t / 2)) ** 1.2, -Math.cos(t) * 1.04 + .04];
+  }), tilt: 22, crown: .28, table: .52 },
+  oval: { girdle: () => gemPoly(16, .8, 1), tilt: 24, crown: .3 },
 };
-const OPAL = ['#ffd92e', '#ff7eb6', '#74c5ff', '#3fd6c0', '#ff9b4a'];
+
+function gemModel(spec) {
+  const girdle = spec.girdle(), n = girdle.length;
+  const cx = girdle.reduce((s, p) => s + p[0], 0) / n, cy = girdle.reduce((s, p) => s + p[1], 0) / n;
+  const crown = spec.crown ?? .2, band = spec.band ?? .2, depth = spec.depth ?? .7, ts = spec.table ?? .56;
+  let ids = 0;
+  const ring = (k, z, keep = () => true) => girdle.map(([x, y], j) => keep(j) ? { x: cx + (x - cx) * k, y: cy + (y - cy) * k, z, id: ids++ } : null);
+  const at = (list, j) => list[(j + n) % n];
+  const facets = [], add = (kind, ...v) => facets.push({ kind, v });
+  const top = ring(1, 0), low = ring(1, -band);
+  for (let j = 0; j < n; j++) add('band', top[j], at(top, j + 1), at(low, j + 1), low[j]);
+  let table;
+  if (spec.step) { // step cut: rows of long facets, like stairs
+    const rings = [top, ring(.86, crown * .55), ring(.7, crown)];
+    for (let r = 0; r < 2; r++) for (let j = 0; j < n; j++) add(r ? 'step2' : 'step', rings[r][j], at(rings[r], j + 1), at(rings[r + 1], j + 1), rings[r + 1][j]);
+    table = rings[2];
+    const pav = [low, ring(.68, -band - depth * .42), ring(.36, -band - depth * .78)], culet = { x: cx, y: cy, z: -band - depth, id: ids++ };
+    for (let r = 0; r < 2; r++) for (let j = 0; j < n; j++) add('pav', pav[r][j], at(pav[r], j + 1), at(pav[r + 1], j + 1), pav[r + 1][j]);
+    for (let j = 0; j < n; j++) add('pav', pav[2][j], at(pav[2], j + 1), culet);
+  } else { // brilliant: table, stars, kites and upper girdle facets; the pavilion mirrors it down to the culet
+    const T = ring(ts, crown, j => j % 2 === 0), S = ring((ts + 1) / 2 + .04, crown * .5, j => j % 2 === 1);
+    const L = ring(.5, -band - depth * .55, j => j % 2 === 1), culet = { x: cx, y: cy, z: -band - depth, id: ids++ };
+    for (let a = 0; a < n; a += 2) {
+      const b = a + 1, c = a + 2;
+      add('star', T[a], at(T, c), S[b]);
+      add('kite', T[a], at(S, a - 1), top[a], S[b]);
+      add('upper', S[b], top[a], top[b]);
+      add('upper2', S[b], top[b], at(top, c));
+      add('main', culet, at(L, a - 1), low[a], L[b]);
+      add('lower', L[b], low[a], low[b]);
+      add('lower2', L[b], low[b], at(low, c));
+    }
+    table = T.filter(Boolean);
+  }
+  add('table', ...table);
+  const mid = { x: cx, y: cy, z: (crown - band - depth) / 2 };
+  for (const f of facets) { // outward normal (Newell)
+    let nx = 0, ny = 0, nz = 0;
+    f.v.forEach((p, k) => { const q = f.v[(k + 1) % f.v.length]; nx += (p.y - q.y) * (p.z + q.z); ny += (p.z - q.z) * (p.x + q.x); nz += (p.x - q.x) * (p.y + q.y); });
+    const len = Math.hypot(nx, ny, nz) || 1, m = f.v.length;
+    const ox = f.v.reduce((s, p) => s + p.x, 0) / m - mid.x, oy = f.v.reduce((s, p) => s + p.y, 0) / m - mid.y, oz = f.v.reduce((s, p) => s + p.z, 0) / m - mid.z;
+    const sign = nx * ox + ny * oy + nz * oz < 0 ? -1 : 1;
+    f.n = [sign * nx / len, sign * ny / len, sign * nz / len];
+  }
+  return { facets, table, centre: { x: cx, y: cy, z: crown } };
+}
+
+const gemHex = (stops, t) => { // a colour t (0 to 1) of the way along a list of stops
+  const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  t = Math.min(1, Math.max(0, t)) * (stops.length - 1);
+  const i = Math.min(Math.floor(t), stops.length - 2), f = t - i, a = rgb(stops[i]), b = rgb(stops[i + 1]);
+  return '#' + a.map((v, k) => Math.round(v + (b[k] - v) * f).toString(16).padStart(2, '0')).join('');
+};
+let gemIds = 0;
 function gemSvg(gem, earned, i = 0) {
+  const spec = GEM_CUTS[gem.cut], model = gemModel(spec), uid = `gem${++gemIds}`;
+  const tilt = spec.tilt * Math.PI / 180, sin = Math.sin(tilt), cos = Math.cos(tilt);
+  const view = [0, sin, cos];
+  const unit = v => { const l = Math.hypot(...v); return v.map(x => x / l); };
+  const light = unit([-.55, -.42, .72]), half = unit(light.map((x, k) => x + view[k]));
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const shown = model.facets.filter(f => dot(f.n, view) > .015);
+  // Fit the stone into the 100-unit box, the same size whatever its shape.
+  const flat = v => [v.x, v.y * cos - v.z * sin];
+  const all = shown.flatMap(f => f.v.map(flat));
+  const [x0, x1, y0, y1] = [Math.min(...all.map(p => p[0])), Math.max(...all.map(p => p[0])), Math.min(...all.map(p => p[1])), Math.max(...all.map(p => p[1]))];
+  const k = Math.min(86 / (x1 - x0), 84 / (y1 - y0), 76 / Math.sqrt((x1 - x0) * (y1 - y0))), ox = 50 - (x0 + x1) / 2 * k, oy = 47 - (y0 + y1) / 2 * k;
+  const xy = v => { const [x, y] = flat(v); return [ox + x * k, oy + y * k]; };
+  const pts = list => list.map(v => xy(v).map(c => c.toFixed(2)).join(',')).join(' ');
   const svg = document.createElementNS(GEM_NS, 'svg');
-  svg.setAttribute('viewBox', '-4 -4 112 112');
+  svg.setAttribute('viewBox', '0 0 100 100');
   svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('class', earned ? 'gem-svg' : 'gem-svg gem-off');
   svg.style.setProperty('--i', i);
-  const outline = GEM_CUTS[gem.cut]();
-  const cx = outline.reduce((s, p) => s + p[0], 0) / outline.length;
-  const cy = outline.reduce((s, p) => s + p[1], 0) / outline.length + (gem.cut === 'diamond' ? -16 : 0);
-  const table = outline.map(([x, y]) => [cx - 2 + (x - cx) * .5, cy - 3 + (y - cy) * (gem.cut === 'diamond' ? .3 : .5)]);
-  const pts = list => list.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ');
-  const shape = (name, attrs) => {
+  const shape = (name, attrs, parent = svg) => {
     const node = document.createElementNS(GEM_NS, name);
     for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
-    return svg.appendChild(node);
+    return parent.appendChild(node);
   };
-  if (!earned) {
-    shape('polygon', { points: pts(outline), class: 'gem-lock-fill' });
-    shape('polygon', { points: pts(table), class: 'gem-lock-line' });
-    outline.forEach((p, k) => { if (k % 2 === 0) shape('line', { x1: p[0], y1: p[1], x2: table[k][0], y2: table[k][1], class: 'gem-lock-line' }); });
-    return svg;
+  const defs = shape('defs', {});
+  const tones = GEM_TONES[gem.key] || GEM_TONES.first;
+  // Shade: how much each facet faces the light, with a little jitter so neighbours never match (that's the sparkle).
+  // Each kind of facet has its own pitch, so brightness alternates in a pattern, like a real brilliant's.
+  const lits = shown.map(f => dot(f.n, light)), order = [...lits].sort((a, b) => a - b);
+  const rank = n => order.indexOf(lits[n]) / (order.length - 1 || 1); // spread over the whole ramp, darkest to brightest
+  const lift = { star: .16, kite: 0, upper: -.14, upper2: .08, step: .04, step2: -.06, main: -.04, lower: .08, lower2: -.12, pav: 0, band: -.1 };
+  const shade = (f, n) => {
+    const t = .04 + rank(n) ** 1.1 * .84 + (lift[f.kind] || 0);
+    return f.kind === 'band' ? t * .8 : t;
+  };
+  const glow = earned ? shape('radialGradient', { id: `${uid}g` }, defs) : null;
+  if (glow) {
+    shape('stop', { offset: 0, 'stop-color': tones[2], 'stop-opacity': .55 }, glow);
+    shape('stop', { offset: 1, 'stop-color': tones[2], 'stop-opacity': 0 }, glow);
+    shape('ellipse', { cx: 50, cy: oy + y1 * k + 1, rx: (x1 - x0) * k * .46, ry: 6.5, fill: `url(#${uid}g)`, class: 'gem-glow' });
   }
-  const tone = (base, s) => s >= 0 ? mixHex(base, '#ffffff', Math.min(s, 1) * .62) : mixHex(base, '#17171c', Math.min(-s, 1) * .55);
-  let brightest = 0, best = -2;
-  shape('polygon', { points: pts(outline), fill: '#17171c', transform: 'translate(3 5)' }); // the sticker's solid shadow
-  outline.forEach((p, k) => {
-    const q = outline[(k + 1) % outline.length], tp = table[k], tq = table[(k + 1) % outline.length];
-    const mx = (p[0] + q[0]) / 2 - cx, my = (p[1] + q[1]) / 2 - cy, len = Math.hypot(mx, my) || 1;
-    const lit = (mx * -.5 + my * -.86) / len; // light from the top left
-    if (lit > best) { best = lit; brightest = k; }
-    const base = gem.opal ? OPAL[k % OPAL.length] : gem.color;
-    const edge = mixHex(base, '#17171c', .5);
-    shape('polygon', { points: pts([p, q, tq]), fill: tone(base, lit), stroke: edge, 'stroke-width': .7, 'stroke-opacity': .45, 'stroke-linejoin': 'round' });
-    shape('polygon', { points: pts([p, tq, tp]), fill: tone(base, lit * .6 + .32), stroke: edge, 'stroke-width': .7, 'stroke-opacity': .45, 'stroke-linejoin': 'round' });
+  // Outline: every visible facet drawn fat in the darkest tone, under the stone, so the edge is one clean line.
+  const edge = shape('g', { class: 'gem-edge', fill: earned ? tones[0] : 'var(--lock-edge)', stroke: earned ? tones[0] : 'var(--lock-edge)', 'stroke-linejoin': 'round' });
+  for (const f of shown) shape('polygon', { points: pts(f.v) }, edge);
+  const body = shape('g', { class: 'gem-body' });
+  const lock = `color-mix(in srgb, var(--lock) 84%, ${gem.color})`; // a locked gem is frosted glass with a hint of its colour
+  shown.forEach((f, n) => {
+    if (f.kind === 'table') return;
+    const t = shade(f, n);
+    const fill = !earned ? `color-mix(in srgb, ${lock} ${Math.round(100 - Math.abs(t - .45) * 90)}%, ${t > .45 ? '#fff' : '#000'})`
+      : gem.opal && n % 3 === 0 ? gemHex(GEM_OPAL[n / 3 % GEM_OPAL.length], .3 + t * .8) : gemHex(tones, t); // opal: milky, with flashes of colour
+    const node = shape('polygon', { points: pts(f.v) }, body);
+    node.style.fill = fill;
+    const spot = Math.max(0, dot(f.n, half)) ** 36;
+    if (earned && spot > .08) shape('polygon', { points: pts(f.v), fill: '#fff', 'fill-opacity': Math.min(.9, spot * 1.2).toFixed(2) }, body);
   });
-  const tableBase = gem.opal ? '#fff3d6' : gem.color;
-  shape('polygon', { points: pts(table), fill: tone(tableBase, .42), stroke: mixHex(tableBase, '#17171c', .45), 'stroke-width': .8, 'stroke-opacity': .5 });
-  // Shine: a white sliver on the facet that faces the light most, and a smaller one on the table.
-  const shrink = (list, k) => { const mx = list.reduce((t, p) => t + p[0], 0) / list.length, my = list.reduce((t, p) => t + p[1], 0) / list.length; return list.map(([x, y]) => [mx + (x - mx) * k, my + (y - my) * k]); };
-  shape('polygon', { points: pts(shrink([outline[brightest], outline[(brightest + 1) % outline.length], table[(brightest + 1) % outline.length]], .5)), fill: '#fff', 'fill-opacity': .9 });
-  shape('polygon', { points: pts(shrink([table[brightest], table[(brightest + 1) % table.length], [cx - 2, cy - 3]], .42)), fill: '#fff', 'fill-opacity': .55 });
-  shape('polygon', { points: pts(outline), fill: 'none', stroke: '#17171c', 'stroke-width': 3.4, 'stroke-linejoin': 'round' });
-  shape('path', { d: 'M86 6q1.6 6.4 8 8-6.4 1.6-8 8-1.6-6.4-8-8 6.4-1.6 8-8z', class: 'gem-twinkle' });
+  // The table: bright, with the pavilion's star reflected through it.
+  const table = model.table, c = model.centre;
+  if (earned) {
+    const sheen = shape('linearGradient', { id: `${uid}t`, x1: 0, y1: 0, x2: 1, y2: 1 }, defs);
+    shape('stop', { offset: 0, 'stop-color': gem.opal ? '#ffffff' : gemHex(tones, .86) }, sheen);
+    shape('stop', { offset: 1, 'stop-color': gem.opal ? '#e2dcf3' : gemHex(tones, .5) }, sheen);
+  }
+  shape('polygon', { points: pts(table), fill: earned ? `url(#${uid}t)` : 'none', class: 'gem-table' }, body).style.fill = earned ? '' : `color-mix(in srgb, ${lock} 78%, #fff)`;
+  table.forEach((p, n) => {
+    const q = table[(n + 1) % table.length], mx = (p.x + q.x) / 2 - c.x, my = (p.y + q.y) / 2 - c.y;
+    const away = (mx * .6 + my * .8) / (Math.hypot(mx, my) || 1); // reflections are bright on the side away from the light
+    const t = .66 + away * .14 + (n % 2 ? .12 : -.12);
+    const node = shape('polygon', { points: pts([c, p, q]), 'fill-opacity': earned ? .45 : .3 }, body);
+    node.style.fill = earned ? (gem.opal ? gemHex(GEM_OPAL[n % GEM_OPAL.length], t) : gemHex(tones, t)) : `color-mix(in srgb, ${lock} 70%, ${t > .5 ? '#fff' : '#000'})`;
+  });
+  // Facet lines: thin and light, like real polished edges.
+  const lines = shape('g', { class: 'gem-lines', fill: 'none', stroke: earned ? tones[4] : '#fff', 'stroke-opacity': earned ? .32 : .2, 'stroke-linejoin': 'round' });
+  for (const f of shown) shape('polygon', { points: pts(f.v) }, lines);
+  shape('polygon', { points: pts(table), class: 'gem-table-edge', fill: 'none', stroke: earned ? tones[4] : '#fff', 'stroke-opacity': earned ? .85 : .35, 'stroke-linejoin': 'round' });
+  if (!earned) return svg;
+  // Volume: one soft light from the top left and shade to the bottom right over all the facets, so it reads round.
+  const clip = shape('clipPath', { id: `${uid}c` }, defs);
+  for (const f of shown) shape('polygon', { points: pts(f.v) }, clip);
+  const vol = shape('radialGradient', { id: `${uid}v`, cx: .3, cy: .22, r: .95 }, defs);
+  [[0, '#fff', .42], [.45, '#fff', 0], [.7, tones[0], 0], [1, tones[0], .5]].forEach(([offset, color, alpha]) => shape('stop', { offset, 'stop-color': color, 'stop-opacity': alpha }, vol));
+  shape('rect', { x: ox + x0 * k, y: oy + y0 * k, width: (x1 - x0) * k, height: (y1 - y0) * k, fill: `url(#${uid}v)`, 'clip-path': `url(#${uid}c)` });
+  // Rim light on the edges that face the light, a crisp highlight on the table, a glint that sweeps, a twinkle.
+  const counts = new Map();
+  for (const f of shown) f.v.forEach((p, n) => { const q = f.v[(n + 1) % f.v.length], key = p.id < q.id ? `${p.id}:${q.id}` : `${q.id}:${p.id}`; counts.set(key, (counts.get(key) || 0) + 1); });
+  const rim = [];
+  for (const f of shown) f.v.forEach((p, n) => {
+    const q = f.v[(n + 1) % f.v.length], key = p.id < q.id ? `${p.id}:${q.id}` : `${q.id}:${p.id}`;
+    if (counts.get(key) !== 1) return;
+    const [ax, ay] = xy(p), [bx, by] = xy(q), mx = (ax + bx) / 2 - 50, my = (ay + by) / 2 - 47;
+    const facing = (-mx * .62 - my * .78) / (Math.hypot(mx, my) || 1);
+    if (facing > .1) rim.push(`<line x1="${ax.toFixed(2)}" y1="${ay.toFixed(2)}" x2="${bx.toFixed(2)}" y2="${by.toFixed(2)}" stroke-opacity="${Math.min(1, facing * 1.1).toFixed(2)}"/>`);
+  });
+  shape('g', { class: 'gem-rim', stroke: '#fff', 'stroke-linecap': 'round' }).innerHTML = rim.join('');
+  const [tx, ty] = xy(c), corner = table.map(xy).reduce((best, p) => (p[0] + p[1] < best[0] + best[1] ? p : best));
+  const hx = tx + (corner[0] - tx) * .62, hy = ty + (corner[1] - ty) * .62;
+  shape('path', { d: `M${(hx - 3.6).toFixed(2)} ${(hy + 3).toFixed(2)}l6.4-5.6`, stroke: '#fff', 'stroke-width': 3, 'stroke-linecap': 'round', class: 'gem-spec' });
+  shape('circle', { cx: (hx + 5.6).toFixed(2), cy: (hy + 3.6).toFixed(2), r: 1.4, fill: '#fff', class: 'gem-spec' });
+  const band = shape('linearGradient', { id: `${uid}s` }, defs);
+  [[0, 0], [.5, .85], [1, 0]].forEach(([offset, alpha]) => shape('stop', { offset, 'stop-color': '#fff', 'stop-opacity': alpha }, band));
+  const sweep = shape('g', { transform: 'rotate(24 50 50)' }, shape('g', { 'clip-path': `url(#${uid}c)` }));
+  shape('rect', { x: -50, y: -20, width: 18, height: 140, fill: `url(#${uid}s)`, class: 'gem-glint' }, sweep);
+  shape('path', { d: `M${Math.min(92, ox + x1 * k + 2)} ${Math.max(4, oy + y0 * k - 2)}q1.4 5.6 7 7-5.6 1.4-7 7-1.4-5.6-7-7 5.6-1.4 7-7z`, class: 'gem-twinkle' });
   return svg;
 }
 
@@ -6843,24 +7274,43 @@ function showGem(key) {
   stage.replaceChildren(art);
   if (!dialog.open) dialog.showModal();
   dialog.querySelector('.gem-go').focus({ preventScroll: true });
-  if (!earned) { feel('soft'); return; }
-  if (reveal) { sfx.play('badge'); feel('success'); } else { sfx.play('pop'); feel('pop'); }
-  if (reducedMotion.matches) { enter(art); return; }
-  art.animate([{ transform: 'perspective(500px) rotateY(-540deg) scale(.15)', opacity: 0 }, { opacity: 1, offset: .25 }, { transform: 'perspective(500px) rotateY(0) scale(1)', opacity: 1 }],
-    { duration: reveal ? 1250 : 900, easing: SPRING, fill: 'backwards' });
-  for (const [index, element] of [dialog.querySelector('.gem-kicker'), dialog.querySelector('h2'), dialog.querySelector('.gem-how'), dialog.querySelector('.gem-go')].entries()) enter(element, 260 + index * 90);
-  for (let s = 0; s < 9; s++) { // sparkles burst out from behind the gem
-    const spark = document.createElementNS(GEM_NS, 'svg');
-    spark.setAttribute('viewBox', '0 0 20 20');
-    spark.setAttribute('class', 'gem-spark');
-    spark.innerHTML = '<path d="M10 0q1.5 8.5 10 10-8.5 1.5-10 10-1.5-8.5-10-10 8.5-1.5 10-10z"/>';
-    const angle = s / 9 * 2 * Math.PI + .3, reach = stage.offsetWidth * (.5 + (s % 3) * .08);
-    Object.assign(spark.style, { left: '50%', top: '50%' });
-    stage.append(spark);
-    spark.animate([{ opacity: 0, transform: 'translate(0, 0) scale(.2)' }, { opacity: 1, offset: .35 },
-      { opacity: 0, transform: `translate(${Math.cos(angle) * reach}px, ${Math.sin(angle) * reach}px) scale(${s % 2 ? .7 : 1.1}) rotate(90deg)` }],
-    { duration: 900, delay: 380 + (s % 4) * 60, easing: 'cubic-bezier(.2,.75,.25,1)' }).onfinish = () => spark.remove();
+  const words = [dialog.querySelector('.gem-kicker'), dialog.querySelector('h2'), dialog.querySelector('.gem-how'), dialog.querySelector('.gem-go')];
+  if (!earned) {
+    feel('soft');
+    if (reducedMotion.matches) enter(art);
+    else art.animate([{ transform: 'scale(.86)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 600, easing: SPRING, fill: 'backwards' });
+    return;
   }
+  const land = () => { if (reveal) { sfx.play('badge'); feel('success'); } else { sfx.play('pop'); feel('pop'); } };
+  if (reducedMotion.matches) { land(); enter(art); return; }
+  // The gem drops in spinning, lands with a spring, and its landing sends out a ring and a burst of sparkles.
+  const hit = reveal ? 330 : 170, token = dialog.dataset.token = String(Date.now());
+  if (reveal) feel('soft');
+  art.animate(reveal
+    ? [{ transform: 'translateY(-46%) scale(.35) rotate(-28deg)', opacity: 0 }, { opacity: 1, offset: .18 }, { transform: 'none', opacity: 1 }]
+    : [{ transform: 'scale(.55) rotate(-10deg)', opacity: 0 }, { opacity: 1, offset: .3 }, { transform: 'none', opacity: 1 }],
+  { duration: reveal ? 1100 : 760, easing: SPRING, fill: 'backwards' });
+  words.forEach((element, index) => enter(element, (reveal ? 300 : 120) + index * 80));
+  setTimeout(() => {
+    if (dialog.dataset.token !== token || !dialog.open) return;
+    land();
+    const ring = tag('i', 'gem-ring', '');
+    stage.append(ring);
+    ring.animate([{ opacity: .9, transform: 'scale(.35)' }, { opacity: 0, transform: 'scale(1.45)' }], { duration: 620, easing: 'cubic-bezier(.2,.75,.25,1)' }).onfinish = () => ring.remove();
+    const count = reveal ? 14 : 8;
+    for (let s = 0; s < count; s++) {
+      const spark = document.createElementNS(GEM_NS, 'svg');
+      spark.setAttribute('viewBox', '0 0 20 20');
+      spark.setAttribute('class', s % 3 === 1 ? 'gem-spark tint' : 'gem-spark');
+      spark.innerHTML = '<path d="M10 0q1.5 8.5 10 10-8.5 1.5-10 10-1.5-8.5-10-10 8.5-1.5 10-10z"/>';
+      const angle = s / count * 2 * Math.PI + .3, reach = stage.offsetWidth * (.48 + (s % 3) * .1), size = [1.1, .7, .5][s % 3];
+      Object.assign(spark.style, { left: '50%', top: '48%' });
+      stage.append(spark);
+      spark.animate([{ opacity: 0, transform: 'translate(0, 0) scale(.2)' }, { opacity: 1, offset: .25 },
+        { opacity: 0, transform: `translate(${Math.cos(angle) * reach}px, ${Math.sin(angle) * reach}px) scale(${size}) rotate(90deg)` }],
+      { duration: 760 + (s % 4) * 90, delay: (s % 4) * 30, easing: 'cubic-bezier(.15,.8,.3,1)' }).onfinish = () => spark.remove();
+    }
+  }, hit);
 }
 
 /* ---------- My chats ---------- */
