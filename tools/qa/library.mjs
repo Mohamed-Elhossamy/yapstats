@@ -189,6 +189,40 @@ const A = await open();
   await C.ctx.close();
 }
 
+// 5. Gem art: real stones (lit facets, a table, a glint), frosted locked ones, ids that never clash, a landing burst.
+{
+  const D = await open(true);
+  const { page } = D;
+  await page.evaluate(() => { localStorage.setItem('yapstats-gems', JSON.stringify({ earned: { first: 1, three: 1, big: 1, crowd: 1, shared: 1, quiz: 1, fave: 1 }, shown: ['first', 'three', 'big', 'crowd', 'shared', 'quiz', 'fave'], chats: [] })); });
+  await page.reload(); await page.waitForTimeout(1500);
+  const art = await page.evaluate(() => {
+    const cells = [...document.querySelectorAll('.gem-grid .gem-cell')];
+    const ids = [...document.querySelectorAll('[id]')].map(node => node.id);
+    const refs = [...document.querySelectorAll('.gem-svg *')].flatMap(node => ['fill', 'clip-path'].map(name => node.getAttribute(name)?.match(/url\(#(.+)\)/)?.[1]).filter(Boolean));
+    return {
+      earned: cells.filter(cell => cell.classList.contains('earned')).map(cell => ({ facets: cell.querySelectorAll('.gem-body polygon').length, table: cell.querySelectorAll('.gem-table').length, glint: cell.querySelectorAll('.gem-glint').length, fills: new Set([...cell.querySelectorAll('.gem-body polygon')].map(node => node.style.fill)).size })),
+      locked: cells.filter(cell => cell.classList.contains('locked')).map(cell => ({ off: Boolean(cell.querySelector('.gem-svg.gem-off')), shine: cell.querySelectorAll('.gem-glint, .gem-twinkle, .gem-glow').length })),
+      clash: ids.length - new Set(ids).size, missing: refs.filter(id => !document.getElementById(id)),
+    };
+  });
+  assert.equal(art.earned.length, 7); assert.equal(art.locked.length, 1);
+  for (const gem of art.earned) { assert.ok(gem.facets >= 12 && gem.table === 1 && gem.glint === 1 && gem.fills >= 6, JSON.stringify(gem)); }
+  ok('earned gems: lit facets in several shades, a table and a glint');
+  assert.deepEqual(art.locked, [{ off: true, shine: 0 }]); ok('locked gem: frosted, no glow, glint or twinkle');
+  assert.equal(art.clash, 0); assert.deepEqual(art.missing, []); ok('every gem has its own gradient and clip ids, all found');
+  await page.evaluate(() => { globalThis.burst = 0; new MutationObserver(list => { for (const m of list) for (const node of m.addedNodes) if (node.classList?.contains('gem-ring') || node.classList?.contains('gem-spark')) globalThis.burst++; }).observe(document.body, { childList: true, subtree: true }); });
+  await page.click('.gem-cell.earned'); await page.waitForTimeout(700);
+  assert.ok(await page.evaluate(() => globalThis.burst > 3)); await page.click('.gem-go'); await page.waitForTimeout(300); ok('opening a gem lands it with a ring and sparkles');
+  await D.ctx.close();
+  const R = await browser.newContext({ ...ctxOptions, reducedMotion: 'reduce' });
+  await R.addInitScript(() => { globalThis.Capacitor = { isNativePlatform: () => true, Plugins: {} }; localStorage.setItem('yapstats-gems', JSON.stringify({ earned: { first: 1 }, shown: [], chats: [] })); });
+  const quiet = await R.newPage(); quiet.on('pageerror', e => errors.push(String(e)));
+  await quiet.goto(base); await quiet.waitForSelector('.gem-reveal[open]', { timeout: 8000 }); await quiet.waitForTimeout(600);
+  assert.equal(await quiet.$$eval('.gem-spark, .gem-ring', nodes => nodes.length), 0);
+  assert.equal(await quiet.$eval('.gem-big .gem-glint', node => getComputedStyle(node).animationName), 'none'); ok('reduced motion: the gem fades in, no burst, no glint');
+  await R.close();
+}
+
 // Screenshots for review (app mode, 2x).
 if (process.env.SHOTS) {
   const S = await open(true, 2);
