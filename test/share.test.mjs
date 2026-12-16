@@ -74,10 +74,8 @@ test('the app shares the image alone on every device, the Mac included', () => {
   assert.deepEqual(Object.keys(payloadOn(macApp, 0, false)), ['files', 'title', 'text']);
 });
 
-test('the app hides the Android step in the quick export guide, as it does in the full guide', () => {
-  assert.match(page, /\.is-app \.howto \.panel:nth-child\(2\), \.is-app \.quick-guide li:nth-child\(2\)[^{]*\{ display: none; \}/);
-  const quick = page.slice(page.indexOf('<details class="quick-guide"'), page.indexOf('</details>', page.indexOf('<details class="quick-guide"')));
-  const items = quick.match(/<li>[\s\S]*?<\/li>/g);
-  assert.match(items[1], /^<li><b>Android:<\/b>/);
-  assert.doesNotMatch(items[0] + items[2], /Android/);
+test('the app shows no Android steps: not in the full guide, and the guided export always shows iPhone taps', () => {
+  assert.match(page, /\.is-app \.howto \.panel:nth-child\(2\)[^{]*\{ display: none; \}/);
+  assert.match(page, /const GUIDE_OS = ON_MAC \? 'desktop' : IN_APP \? 'ios' : \/Android\//);
+  assert.match(page, /os === 'android'\s*\? \{ kicker: 'Step 2', title: 'Tap the dots, then More'/);
 });

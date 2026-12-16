@@ -15,15 +15,16 @@ const page = await ctx.newPage(); page.on('pageerror', e => errors.push(String(e
 await page.goto(`http://127.0.0.1:${process.env.QA_PORT || 8788}/`); await page.waitForTimeout(600);
 assert.equal(await page.isVisible('#inApp'), false); ok('no in-app notice in a normal browser');
 // phone order: upload button, then sample cards, then the paid offer
-const order = await page.evaluate(() => ['file', 'fan', 'heroOffer'].map(id => Math.round((id === 'file' ? document.querySelector('label[for=file]') : document.getElementById(id)).getBoundingClientRect().top)));
+const order = await page.evaluate(() => ['pick', 'fan', 'heroOffer'].map(id => Math.round(document.getElementById(id).getBoundingClientRect().top)));
 assert.ok(order[0] < order[1] && order[1] < order[2], String(order)); ok('phone: sample cards sit between the upload button and the offer');
 assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true); ok('landing has no sideways overflow');
 // a file that is not a chat gives a readable error and stays on the landing page
 await page.setInputFiles('#file', 'junk.txt'); await page.waitForSelector('#error:not([hidden])', { timeout: 15000 });
 console.log('   error text:', await page.textContent('#error')); assert.equal(await page.isVisible('#hero'), true); ok('junk file: error shown on the landing page');
-await page.click('.quick-guide summary'); assert.equal(await page.isVisible('.quick-guide ol'), true); ok('export steps open in place under the upload button');
-await page.click('.quick-guide a'); await page.waitForTimeout(500);
-assert.ok(await page.evaluate(() => document.getElementById('export-guide').getBoundingClientRect().top < innerHeight)); ok('export help link jumps to the guide');
+// first visit: the main button opens the guided export (home.mjs checks the steps); Instagram help jumps to the full guide
+await page.click('#pick'); await page.waitForSelector('#guide[open]'); assert.match(await page.textContent('#guideTitle'), /Open your group chat/); ok('first visit: the main button opens the guided export');
+await page.click('#guideStage .glink'); await page.waitForTimeout(800);
+assert.ok(await page.evaluate(() => !document.getElementById('guide').open && document.getElementById('export-guide').getBoundingClientRect().top < innerHeight)); ok('export help link jumps to the guide');
 // recap
 await page.setInputFiles('#file', 'flat7-chat.txt'); await page.waitForSelector('#result:not([hidden])', { state: 'attached' }); await enterRecap(page); await page.waitForTimeout(2600);
 assert.equal(await page.isVisible('#packCue'), false); ok('no price cue on the first card');
