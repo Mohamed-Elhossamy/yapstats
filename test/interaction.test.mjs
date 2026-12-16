@@ -84,3 +84,88 @@ test('repeated close requests schedule a single dismissal',()=>{
   sheet.motion.onfinish();
   assert.equal(animations,1);assert.equal(closes,1);
 });
+
+function deckWheel(index) {
+  const state={index};
+  let listener;
+  const viewer={addEventListener(type,handler,options) {
+    assert.equal(type,'wheel');
+    assert.equal(options.passive,false);
+    listener=handler;
+  }};
+  vm.runInNewContext(block('const wheelSwipe =','function continueNavigation()'),{
+    $:id=>id==='viewer'?viewer:null, state, drag:null, requestedIndex:null, settle:null,
+    clearTimeout, nudgeTimer:null, lastSlide:()=>4, moveBy:direction=>{state.index+=direction}
+  });
+  return {state, scroll(timeStamp,deltaY,deltaX=0,extra={}) {
+    let captured=false;
+    listener({timeStamp,deltaY,deltaX,deltaMode:0,cancelable:true,preventDefault(){captured=true},...extra});
+    return captured;
+  }};
+}
+test('viewer consumes a vertical trackpad gesture once and accepts a deliberate reversal',()=>{
+  const {state,scroll}=deckWheel(1);
+  for (const [i,delta] of [14,23,45,33,18,8,3,1].entries()) assert.ok(scroll(500+i*12,delta,1));
+  assert.equal(state.index,2);
+  assert.ok(scroll(620,-42));
+  assert.equal(state.index,1);
+  assert.ok(scroll(1200,-2,51));
+  assert.equal(state.index,2);
+  assert.equal(scroll(1800,62,0,{ctrlKey:true}),false);
+  assert.equal(scroll(1900,62,0,{metaKey:true}),false);
+  assert.equal(state.index,2);
+});
+test('wheel momentum stays in the deck but fresh outward gestures escape either end',()=>{
+  for(const direction of [-1,1]){
+    const {state,scroll}=deckWheel(2+direction);
+    assert.ok(scroll(500,direction*3,0,{deltaMode:1}));
+    assert.ok(scroll(530,direction*12));
+    assert.ok(scroll(580,direction*2));
+    assert.equal(scroll(900,direction*60),false);
+    assert.equal(state.index,2+2*direction);
+    assert.ok(scroll(1100,-direction,0,{deltaMode:2}));
+    assert.equal(state.index,2+direction);
+  }
+});
+test('the final message count survives a pending frame and cannot leak into another chat',()=>{
+  const card={dataset:{},removeAttribute(){delete this.dataset.count}};
+  const loading={dataset:{},hidden:false};
+  const state={chat:{messages:{length:4179}}};
+  const frames=[];
+  const beat=vm.runInNewContext(block('function loadingBeat(phase)','function screen(id)')+'loadingBeat',{
+    state, loaderBeat(){},document:{querySelector:()=>card},$:()=>loading,
+    fmt:n=>n.toLocaleString('en-GB'),performance:{now:()=>0},reducedMotion:{matches:false},
+    clamp:(n,l,h)=>Math.min(h,Math.max(l,n)),requestAnimationFrame:f=>frames.push(f)
+  });
+  const phase=name=>{loading.dataset.phase=name;beat(name)};
+  phase('counting');
+  frames.shift()(100);
+  assert.notEqual(card.dataset.count,'4,179');
+  phase('ready');
+  frames.shift()(200);
+  assert.equal(card.dataset.count,'4,179');
+  phase('counting');
+  state.chat={messages:{length:83}};
+  phase('reading');
+  frames.shift()(300);
+  assert.equal(card.dataset.count,undefined);
+});
+test('sample prepares audio in the initiating gesture before import and offers a quiz sound toggle',()=>{
+  const events=[];
+  vm.runInNewContext(block('function startSample()', "for (const link of document.querySelectorAll('.sample-link')")+'startSample()',{
+    $:()=>({hidden:false}),fromFile:false,track(){},sfx:{wake:()=>events.push('wake'),play:name=>events.push(name)},
+    importChat:()=>events.push('import')
+  });
+  assert.equal(events[0],'wake');
+  assert.equal(events.at(-1),'import');
+  assert.ok(events.length>=3);
+  assert.match(html,/<div class="quiz-top">[\s\S]*?<button class="[^"]*sound-toggle[^"]*"[^>]*aria-label="Quiz sounds"/);
+});
+test('export artwork has a dedicated class and cannot inherit the invite panel padding',()=>{
+  const svg=html.match(/<svg class="([^"]+)"[^>]*viewBox="0 0 58 54"/);
+  assert.ok(svg);
+  assert.equal(svg[1],'recap-art');
+  const widths=[...html.matchAll(/#pick \.recap-art\s*\{\s*width:\s*(?:clamp\()?([\d.]+)px/g)];
+  assert.ok(widths.length>0);
+  for(const [,width] of widths) assert.ok(Number(width)>=52);
+});
