@@ -34,7 +34,7 @@ assert.ok(intro.tones >= 10 && intro.noises >= 4, JSON.stringify(intro)); ok(`th
 
 await page.waitForSelector('#prediction[open]', { timeout: 6000 });
 const before = await audio();
-await page.click('#guessChoices .btn >> nth=0'); await page.waitForTimeout(200);
+await page.click('#guessChoices button >> nth=0'); await page.waitForTimeout(200);
 assert.ok((await audio()).tones > before.tones); ok('answering the quiz makes a sound');
 await page.click('#guessClose'); await page.waitForTimeout(1500);
 
