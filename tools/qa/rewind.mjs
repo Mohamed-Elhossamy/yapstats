@@ -81,15 +81,17 @@ const count = page => page.textContent('#storyCount');
   // hook screens: one line before a few cards, the first time each is reached going forwards
   const hooks = [];
   const total = Number((await count(page)).match(/of (\d+)/)[1]);
-  // a card with a hook must not be readable before its hook: it shows a plain face while it slides in or peeks
-  const veiled = await page.evaluate(() => [...document.querySelectorAll('#cards img.card')].filter(i => i.dataset.real).map(i => i.src.startsWith('data:image/png')));
-  assert.ok(veiled.length >= 1 && veiled.every(Boolean), JSON.stringify(veiled)); ok(`${veiled.length} hook cards hidden behind a plain face until their hook`);
+  // a card with a hook must not be readable before its hook: it shows the card back (an inline SVG) while it slides in or peeks
+  const veiled = await page.evaluate(() => [...document.querySelectorAll('#cards img.card')].filter(i => i.dataset.real).map(i => i.src.startsWith('data:image/svg+xml')));
+  assert.ok(veiled.length >= 1 && veiled.every(Boolean), JSON.stringify(veiled)); ok(`${veiled.length} hook cards hidden behind the card back until their hook`);
   for (let i = 1; i < total; i++) {
     await page.click('#next'); await page.waitForTimeout(700); // hooks show once the card has landed
-    if (await page.isVisible('#hook')) hooks.push((await page.textContent('#hook')).trim());
+    if (await page.isVisible('#hook')) hooks.push((await page.textContent('#hook p')).trim() + (await page.isVisible('#hook .hook-go') ? ' [charge]' : ''));
   }
   console.log('   hooks:', hooks.join(' | '));
-  assert.ok(hooks.length >= 1 && hooks.length <= 4, String(hooks.length)); ok(`${hooks.length} hook screens, 4 at most`);
+  // 4 one-line hooks at most, plus the swipe-1-2-3 charge on the top talker's own card (Top talkers' hook becomes a charge)
+  const charges = hooks.filter(h => h.endsWith('[charge]')).length;
+  assert.ok(hooks.length >= 1 && hooks.length <= 5 && charges >= 1 && charges <= 2, String(hooks)); ok(`${hooks.length} hook screens (${charges} charge reveals), 5 at most`);
   await page.focus('#cards'); await page.keyboard.press('Home'); await page.waitForTimeout(900);
   for (let i = 1; i < total; i++) { await page.click('#next'); await page.waitForTimeout(700); assert.equal(await page.isVisible('#hook'), false, `card ${i + 1}`); }
   assert.equal(await page.isVisible('#hook'), false); ok('hooks show once, not on the way back');
