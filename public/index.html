@@ -713,8 +713,8 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 .sheet-legal { margin-top: 2px; color: var(--muted); font-size: .74rem; line-height: 1.35; text-align: center; }
 .sheet-done { margin-top: 14px; }
 
-/* Guided export: a full-screen lesson. A progress bar on top, one step per screen, a phone showing the exact tap,
-   and one big button at the bottom. */
+/* Guided export: a full-screen lesson. Segmented progress on top, then one step per screen: the action as the title
+   ("Tap Export chat"), a phone that plays the tap like a tiny looping video, and one big button at the thumb. */
 .guide { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: max(10px, env(safe-area-inset-top)) 0 max(14px, env(safe-area-inset-bottom)); border: 0; background: var(--ink); color: var(--text); overflow: hidden; }
 .guide[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
 .guide::backdrop { background: var(--ink); }
@@ -723,57 +723,70 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 .guide-icon { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; }
 .guide-icon .icon { width: 26px; height: 26px; stroke-width: 2.4; }
 .guide-icon:active { scale: .9; }
-.guide-bar { position: relative; flex: 1; height: 16px; border-radius: 99px; background: var(--surface-raised); }
-.guide-bar span { position: absolute; inset: 0; border-radius: inherit; background: var(--ys-yellow); clip-path: inset(0 calc((1 - var(--p, 0)) * 100%) 0 0 round 99px); transition: clip-path 620ms var(--ease); }
-.guide-bar span::after { content: ""; position: absolute; left: 10px; right: 10px; top: 4px; height: 4px; border-radius: 9px; background: #fff8; } /* the light on top, like a sweet */
-.guide-stage { display: grid; min-height: 0; padding-top: 8px; overflow: hidden; }
-.gstep { grid-area: 1 / 1; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 16px; min-height: 0; }
-.gcopy { display: grid; align-content: start; gap: 6px; min-height: 11.4rem; text-align: center; } /* room for the longest step's words, so the phone keeps its size from step to step */
-.gcopy .kicker { color: var(--ys-yellow-deep); font-size: .88rem; font-weight: 850; }
-@media (prefers-color-scheme: dark) { .gcopy .kicker { color: var(--ys-yellow); } }
-.gcopy h2 { font-size: clamp(1.55rem, 6.9vw, 2rem); font-weight: 900; letter-spacing: -.05em; }
-.gcopy p { color: var(--muted); font-size: 1rem; line-height: 1.4; text-wrap: pretty; }
+/* One pill per step: done ones fill yellow, the current one pops as it fills. */
+.guide-bar { flex: 1; display: flex; gap: 5px; height: 14px; }
+.guide-bar i { position: relative; flex: 1; border-radius: 99px; background: var(--surface-raised); overflow: hidden; }
+.guide-bar i::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--ys-yellow); transform: scaleX(0); transform-origin: 0 50%; transition: transform 420ms var(--ease); }
+.guide-bar i.on::before { transform: none; }
+.guide-bar i.on::after { content: ""; position: absolute; left: 5px; right: 5px; top: 3px; height: 3px; border-radius: 9px; background: #fff9; } /* the light on top, like a sweet */
+.guide-bar i.now { animation: seg-pop 520ms var(--ys-pop); }
+@keyframes seg-pop { 40% { transform: scaleY(1.45); } }
+.guide-stage { display: grid; min-height: 0; padding-top: 10px; overflow: hidden; touch-action: pan-y; }
+.gstep { grid-area: 1 / 1; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 14px; min-height: 0; }
+.gcopy { display: grid; align-content: start; justify-items: center; gap: 4px; min-height: 8.2rem; text-align: center; } /* the same height on every step, so the phone keeps its size */
+.gcopy .kicker { color: var(--muted); font-size: .86rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.gcopy .kicker.back { color: var(--ys-yellow-deep); }
+@media (prefers-color-scheme: dark) { .gcopy .kicker.back { color: var(--ys-yellow); } }
+.gcopy h2 { font-size: clamp(1.7rem, 7.6vw, 2.25rem); font-weight: 900; letter-spacing: -.05em; line-height: 1.08; text-wrap: balance; }
+.gcopy h2 mark { padding: 0 .16em; margin: 0 -.04em; border-radius: .22em; background: var(--ys-yellow); color: var(--ys-black); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.gcopy p:not(.kicker) { max-width: 24em; color: var(--muted); font-size: 1rem; font-weight: 600; line-height: 1.35; text-wrap: balance; }
 .gcopy p b { color: var(--text); }
-.gcopy .gnote { display: flex; justify-content: center; align-items: center; gap: 6px; font-size: .86rem; font-weight: 650; }
+.gcopy p.gnote { display: flex; justify-content: center; align-items: center; gap: 6px; max-width: none; font-size: .86rem; font-weight: 650; white-space: nowrap; }
 .gcopy .gnote .icon { width: 16px; height: 16px; }
-.gcopy .glink { justify-self: center; min-height: 40px; padding: 0 4px; border: 0; background: none; color: var(--text); font: inherit; font-size: .92rem; font-weight: 750; text-decoration: underline; text-underline-offset: .22em; cursor: pointer; }
-.guide-foot { display: grid; align-content: end; gap: 10px; min-height: 140px; padding-top: 14px; } /* as tall on every step, for the same reason */
+.gcopy .glink { min-height: 40px; padding: 0 4px; border: 0; background: none; color: var(--text); font: inherit; font-size: .92rem; font-weight: 750; text-decoration: underline; text-underline-offset: .22em; cursor: pointer; }
+.guide-foot { display: grid; align-content: end; gap: 10px; padding-top: 14px; }
+.guide-foot .gone { visibility: hidden; } /* the last step keeps the room, so the phone and the button stay put */
 .guide-go, .guide-alt { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 58px; padding: 10px 20px; border: 0; border-radius: var(--ys-r-md); background: var(--ys-yellow); color: var(--ys-black); font: inherit; font-size: 1.1rem; font-weight: 880; letter-spacing: -.01em; text-decoration: none; cursor: pointer;
   box-shadow: 0 var(--ys-edge) 0 var(--ys-yellow-deep); transition: translate 90ms var(--ease), box-shadow 90ms var(--ease); }
 .guide-go:active, .guide-alt:active { translate: 0 3px; box-shadow: 0 1px 0 var(--ys-yellow-deep); }
-.guide-alt { --edge: color-mix(in srgb, var(--text) 30%, var(--ink)); background: var(--surface); color: var(--text); border: 2px solid var(--edge); box-shadow: 0 var(--ys-edge) 0 var(--edge); }
+.guide-more { display: flex; align-items: center; gap: 8px; }
+.guide-alt { --edge: color-mix(in srgb, var(--text) 30%, var(--ink)); flex: 1.3; min-height: 50px; padding-inline: 12px; font-size: 1rem; background: var(--surface); color: var(--text); border: 2px solid var(--edge); box-shadow: 0 var(--ys-edge) 0 var(--edge); }
 .guide-alt:active { box-shadow: 0 1px 0 var(--edge); }
 .guide-alt .icon { width: 22px; height: 22px; stroke-width: 2.2; }
-.guide-skip { min-height: 44px; margin-top: -4px; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: .94rem; font-weight: 750; cursor: pointer; }
-.guide-skip[hidden] { display: none; }
+.guide-alt[hidden] { display: none; }
+.guide-skip { flex: 1; min-height: 50px; padding: 0 8px; border: 0; background: none; color: var(--muted); font: inherit; font-size: .94rem; font-weight: 750; cursor: pointer; }
 
 /* The phone. Everything inside is sized in em, and 1em is 1/44 of the phone's height, so it scales as one drawing.
    A generic chat app: no logos, no brand green. */
-.mock { position: relative; justify-self: center; align-self: center; height: 100%; max-height: 480px; aspect-ratio: 1 / 2.02; container-type: size; }
+.mock { position: relative; justify-self: center; align-self: center; height: 100%; max-height: 560px; aspect-ratio: 1 / 2.02; container-type: size; }
 .mock-body { position: absolute; inset: 0; font-size: calc(100cqh / 44); border: .55em solid #17171c; border-radius: 3.6em; background: #17171c; box-shadow: 0 0 0 .18em #3a3a44, .8em 1.1em 0 color-mix(in srgb, var(--text) 14%, transparent); }
-.ms { position: absolute; inset: 0; overflow: hidden; border-radius: 3em; background: #fff; color: #17171c; font: 1em/1.25 var(--sans); letter-spacing: -.01em; text-align: left; }
+.ms { --loop: 5600ms; position: absolute; inset: 0; overflow: hidden; border-radius: 3em; background: #fff; color: #17171c; font: 1em/1.25 var(--sans); letter-spacing: -.01em; text-align: left; isolation: isolate; }
 .ms * { box-sizing: border-box; }
-.ms-status { display: flex; align-items: center; justify-content: space-between; height: 3.4em; padding: 0 2.2em; font-size: 1em; font-weight: 750; }
+.ms-cam { position: absolute; inset: 0; transform-origin: var(--ox, 50%) var(--oy, 50%); }
+.ms-a, .ms-b { position: absolute; z-index: 0; inset: 0; padding-top: 3.4em; overflow: hidden; background: #fff; } /* each its own layer, so the lit control stays under the next screen */
+.ms-b { opacity: 0; }
+.ms-b.toast { background: none; }
+.ms-status { position: absolute; z-index: 4; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; height: 3.4em; padding: 0 2.2em; font-size: 1em; font-weight: 750; }
 .ms-status::after { content: ""; width: 2.4em; height: 1.1em; border-radius: .35em; border: .16em solid #17171c; box-shadow: inset 1.2em 0 0 #17171c; }
 .ms-status i { position: absolute; top: .9em; left: 50%; width: 8em; height: 2.1em; margin-left: -4em; border-radius: 99px; background: #17171c; }
 .ms.android .ms-status i { width: 1.4em; height: 1.4em; margin-left: -.7em; top: 1.1em; }
 .ms-title { padding: .3em 1.4em .5em; font-size: 2.6em; font-weight: 850; letter-spacing: -.04em; line-height: 1; }
 .ms-search { height: 2.8em; margin: .2em 1.4em 1em; border-radius: 1em; background: #eeeef1; }
 .ms-row { position: relative; display: flex; align-items: center; gap: 1em; height: 5.6em; padding: 0 1.4em; }
-.ms-row + .ms-row::before { content: ""; position: absolute; left: 6.8em; right: 0; top: 0; border-top: .1em solid #ececf0; }
+.ms-row + .ms-row::after { content: ""; position: absolute; left: 6.8em; right: 0; top: 0; border-top: .1em solid #ececf0; }
 .av { flex: none; width: 4em; height: 4em; border-radius: 50%; background: var(--c, #74c5ff); }
 .av.sm { width: 2.8em; height: 2.8em; }
 .ms-row div { flex: 1; min-width: 0; display: grid; gap: .45em; }
 .ms-row b { font-size: 1.3em; font-weight: 750; }
 .ms-row s, .ms-line { display: block; height: .8em; width: var(--w, 80%); border-radius: 99px; background: #e2e2e8; text-decoration: none; }
 .ms-row time { align-self: flex-start; margin-top: 1.1em; color: #8a8a94; font-size: .95em; }
-.ms-head { display: flex; align-items: center; gap: .9em; height: 5em; padding: 0 1.2em; border-bottom: .1em solid #ececf0; background: #f7f7f9; }
+.ms-head { position: relative; display: flex; align-items: center; gap: .9em; height: 5em; padding: 0 1.2em; border-bottom: .1em solid #ececf0; background: #f7f7f9; }
 .ms-head .chev { width: 1.3em; height: 1.3em; border-left: .3em solid #17171c; border-bottom: .3em solid #17171c; rotate: 45deg; margin: 0 .2em 0 .4em; border-radius: .1em; }
 .ms-head .nm { position: relative; flex: 1; display: grid; gap: .1em; padding: .35em .5em; margin-left: -.5em; border-radius: .8em; }
 .ms-head .nm b { font-size: 1.35em; font-weight: 800; }
 .ms-head .nm small { color: #8a8a94; font-size: .95em; }
 .ms-head .dots { position: relative; display: grid; gap: .3em; padding: .7em 1em; border-radius: 99px; }
-.ms-head .dots::before, .ms-head .dots::after, .ms-head .dots i { content: ""; width: .5em; height: .5em; border-radius: 50%; background: #17171c; }
+.ms-head .dots i { position: relative; z-index: 1; width: .5em; height: .5em; border-radius: 50%; background: #17171c; }
 .ms-head .ic { width: 1.9em; height: 1.3em; border: .22em solid #17171c; border-radius: .35em; }
 .ms-chat { display: grid; align-content: start; gap: .7em; padding: 1.4em 1.2em; background: #f2f1ec; height: 100%; }
 .bub { width: 66%; padding: .8em 1em; border-radius: 1.3em 1.3em 1.3em .4em; background: #fff; box-shadow: 0 .12em 0 #0000000f; }
@@ -790,55 +803,120 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 .ms-group { overflow: hidden; margin-bottom: 1.1em; border-radius: 1.2em; background: #fff; }
 .ms-item { position: relative; display: flex; align-items: center; height: 3.6em; padding: 0 1.3em; font-size: 1.15em; font-weight: 650; }
 .ms-item + .ms-item { border-top: .09em solid #ececf0; }
-.ms-item::after { content: ""; margin-left: auto; width: .7em; height: .7em; border-right: .2em solid #b4b4bd; border-top: .2em solid #b4b4bd; rotate: 45deg; }
+.ms-item.go::after { content: ""; position: relative; margin-left: auto; width: .7em; height: .7em; border-right: .2em solid #b4b4bd; border-top: .2em solid #b4b4bd; rotate: 45deg; }
 .ms-item.red { color: #d8343a; }
-.ms-item.red::after, .ms-item.plain::after { content: none; }
-.ms-scroll { animation: ms-scroll 1100ms 250ms var(--ease) both; }
-@keyframes ms-scroll { from { translate: 0 14em; } }
-.ms-dim { position: absolute; inset: 0; background: #17171c66; animation: ms-fade 400ms var(--ease) both; }
-@keyframes ms-fade { from { opacity: 0; } }
-.ms-sheet { position: absolute; left: .8em; right: .8em; bottom: 1.6em; display: grid; gap: .8em; animation: ms-up 600ms 150ms var(--ys-pop) both; }
-@keyframes ms-up { from { translate: 0 120%; } }
+.ms-b.push .ms-scroll { translate: 0 12em; } /* a screen arriving starts at its top; the next step scrolls it */
+.ms-dim { position: absolute; inset: 0; background: #17171c80; }
+.ms-sheet { position: absolute; left: .8em; right: .8em; bottom: 1.6em; display: grid; gap: .8em; }
 .ms-sheet .ms-group { margin: 0; }
 .ms-sheet .ms-item { justify-content: center; color: #2f6fd6; font-weight: 650; }
-.ms-sheet .ms-item::after { content: none; }
 .ms-sheet .ms-item.bold { font-weight: 800; }
 .ms-sheet small { display: block; padding: 1.1em 1.4em .9em; color: #8a8a94; font-size: .95em; text-align: center; border-bottom: .09em solid #ececf0; }
-.ms-dialog { position: absolute; left: 2em; right: 2em; top: 34%; padding: 1.8em 1.8em 1em; border-radius: 1.6em; background: #fff; box-shadow: 0 1em 3em #0004; animation: ms-pop 500ms 150ms var(--ys-pop) both; }
-@keyframes ms-pop { from { scale: .7; opacity: 0; } }
+.ms-dialog { position: absolute; left: 2em; right: 2em; top: 34%; padding: 1.8em 1.8em 1em; border-radius: 1.6em; background: #fff; box-shadow: 0 1em 3em #0004; }
 .ms-dialog b { display: block; font-size: 1.5em; font-weight: 800; }
 .ms-dialog p { margin: .7em 0 1em; color: #6a6a74; font-size: 1.05em; line-height: 1.35; }
 .ms-dialog .ms-item { justify-content: flex-end; height: 3.2em; padding: 0 .8em; color: #2f6fd6; font-size: 1.05em; font-weight: 800; border: 0; }
-.ms-dialog .ms-item::after { content: none; }
-.ms-menu { position: absolute; right: .9em; top: 3.8em; width: 60%; padding: .5em 0; border-radius: .9em; background: #fff; box-shadow: 0 .6em 2.4em #0003; transform-origin: 100% 0; animation: ms-pop 480ms 200ms var(--ys-pop) both; }
+.ms-menu { position: absolute; right: .9em; top: 3.8em; width: 60%; padding: .5em 0; border-radius: .9em; background: #fff; box-shadow: 0 .6em 2.4em #0003; transform-origin: 100% 0; }
 .ms-menu .ms-item { height: 3.5em; font-size: 1.12em; font-weight: 600; border: 0; }
-.ms-menu .ms-item::after { content: none; }
-.ms-menu .ms-item.more::after { content: ""; border-color: #17171c; }
-.ms-share { position: absolute; left: 0; right: 0; bottom: 0; padding: 1.3em 1.2em 2em; border-radius: 1.8em 1.8em 0 0; background: #f2f2f6; animation: ms-up 600ms 150ms var(--ys-pop) both; }
-.ms-file { display: flex; align-items: center; gap: .9em; padding-bottom: 1.2em; border-bottom: .09em solid #dcdce2; }
+.ms-menu .ms-item.go::after { border-color: #17171c; }
+.ms-share { position: absolute; left: 0; right: 0; bottom: 0; padding: 1.3em 1.2em 2em; border-radius: 1.8em 1.8em 0 0; background: #f2f2f6; }
+.ms-file { position: relative; display: flex; align-items: center; gap: .9em; padding-bottom: 1.2em; border-bottom: .09em solid #dcdce2; }
 .ms-file b { font-size: 1.05em; font-weight: 750; }
 .ms-file small { display: block; color: #8a8a94; font-size: .9em; }
 .zip { flex: none; position: relative; width: 3em; height: 3.7em; border-radius: .5em; background: #e3e3ea; }
 .zip::before { content: ""; position: absolute; left: 1.2em; top: .4em; width: .6em; height: 2em; background: repeating-linear-gradient(#9a9aa6 0 .3em, transparent .3em .6em); }
 .ms-apps { display: flex; gap: .5em; padding: 1.3em 0 1.1em; }
-.ms-app { position: relative; flex: 1; display: grid; justify-items: center; gap: .45em; font-size: .9em; font-weight: 600; color: #3b3b45; }
-.ms-app > i:not(.touch), .ms-app > svg { position: relative; z-index: 1; width: 4.8em; height: 4.8em; border-radius: 1.15em; background: var(--c); }
-.ms-app .touch { top: 38%; }
+.ms-app { position: relative; flex: 1; display: grid; justify-items: center; gap: .45em; padding: .5em 0 .4em; font-size: .9em; font-weight: 600; color: #3b3b45; border-radius: 1.3em; }
+.ms-app > i, .ms-app > svg { position: relative; z-index: 1; width: 4.8em; height: 4.8em; border-radius: 1.15em; background: var(--c); }
 .ms-list { overflow: hidden; border-radius: 1.2em; background: #fff; }
 .ms-files { padding: .6em 1.4em; }
-.ms-files .ms-file { position: relative; padding: .8em .6em; margin-inline: -.6em; border-bottom: .09em solid #ececf0; border-radius: .8em; }
-/* The tap: a finger-sized dot lands on the control, presses, and a ring of light goes out. The control lights up yellow. */
+.ms-files .ms-file { padding: .8em .6em; margin-inline: -.6em; border-bottom: .09em solid #ececf0; border-radius: .8em; }
+.ms-save { position: absolute; left: 0; right: 0; bottom: 0; top: 5em; padding: 1.2em 1.4em; border-radius: 1.8em 1.8em 0 0; background: #f2f2f6; }
+.ms-save-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.4em; color: #2f6fd6; font-size: 1.15em; font-weight: 650; }
+.ms-save-top b { position: relative; padding: .3em .7em; margin-right: -.7em; border-radius: 99px; font-weight: 800; box-shadow: 0 0 0 .22em var(--ys-yellow); }
+.ms-folder { display: flex; align-items: center; gap: .8em; }
+.ms-folder::before { content: ""; width: 2em; height: 1.5em; border-radius: .3em; background: #74c5ff; }
+.ms-toast { position: absolute; left: 50%; bottom: 3em; display: flex; align-items: center; gap: .6em; padding: .9em 1.6em .9em 1.2em; border-radius: 99px; background: #17171c; color: #fff; font-size: 1.2em; font-weight: 800; white-space: nowrap; translate: -50% 0; }
+.ms-toast::before { content: ""; width: 1.4em; height: .75em; margin-top: -.35em; border-left: .26em solid var(--ys-yellow); border-bottom: .26em solid var(--ys-yellow); rotate: -45deg; }
+.ms-yap { display: grid; justify-items: center; align-content: center; gap: 1em; height: 100%; margin-top: -3.4em; padding-top: 3.4em; background: var(--ys-yellow); text-align: center; }
+.ms-yap svg { width: 7em; height: 7em; }
+.ms-yap b { font-size: 2.3em; font-weight: 900; letter-spacing: -.05em; line-height: 1; }
+.ms-yap small { margin-top: -.6em; font-size: 1.1em; font-weight: 750; opacity: .7; }
+.ms-yap span { display: flex; margin-top: 1em; }
+.ms-yap span i { width: 6em; height: 8.4em; margin-inline: -.9em; border: .25em solid #17171c; border-radius: 1em; background: var(--c); rotate: var(--r); box-shadow: .3em .4em 0 #17171c; }
+
+/* The tap, as a tiny looping video (5.6s): the camera pushes in on the control, the rest dims, a finger glides in and
+   presses, a ring goes out and the control lights up yellow; then the next screen slides in and it all starts again.
+   The script measures the control, in em: --fx/--fy the fingertip (--px/--py once zoomed), --sl/--st/--sw/--sh the
+   spotlight, --ox/--oy the point the camera zooms about, --z the zoom. */
 .t { position: relative; }
-.touch { position: absolute; z-index: 3; left: var(--tx, 50%); top: 50%; width: 3.6em; height: 3.6em; margin: -1.8em 0 0 -1.8em; border-radius: 50%; background: #17171c4d; border: .25em solid #17171cb0; pointer-events: none; animation: touch 2400ms 700ms ease-in-out infinite both; }
-.touch::after { content: ""; position: absolute; inset: -.6em; border-radius: 50%; border: .35em solid var(--ys-yellow); opacity: 0; animation: touch-ring 2400ms 700ms ease-out infinite; }
-.t::before { content: ""; position: absolute; z-index: 0; inset: 0; border-radius: inherit; background: var(--ys-yellow); opacity: 0; animation: t-lit 2400ms 700ms ease-in-out infinite; }
-.t > :not(.touch) { position: relative; z-index: 1; }
-.ms-row.t::before { inset: .3em .5em; border-radius: 1.2em; }
-.ms-app.t::before { inset: -.5em -.2em; border-radius: 1.4em; }
+.t::before { content: ""; position: absolute; z-index: 0; inset: 0; border-radius: inherit; background: var(--ys-yellow); opacity: 0; }
+.t > * { position: relative; z-index: 1; }
 .ms-head .nm.t::before, .ms-files .ms-file.t::before { border-radius: .8em; }
-@keyframes touch { 0% { opacity: 0; scale: 1.7; } 22% { opacity: 1; scale: 1; } 34% { scale: .78; } 46% { scale: 1; } 78% { opacity: 1; scale: 1; } 92%, 100% { opacity: 0; scale: 1.15; } }
-@keyframes touch-ring { 0%, 32% { opacity: 0; scale: .5; } 36% { opacity: 1; } 70%, 100% { opacity: 0; scale: 2; } }
-@keyframes t-lit { 0%, 30% { opacity: 0; } 38%, 74% { opacity: .85; } 92%, 100% { opacity: 0; } }
+.ms-head .dots.t::before { border-radius: 99px; }
+.ms-spot { position: absolute; z-index: 5; left: var(--sl); top: var(--st); width: var(--sw); height: var(--sh); border-radius: 1.1em; box-shadow: 0 0 0 200em #17171c80; opacity: 0; pointer-events: none;
+  transform-origin: calc(var(--ox) - var(--sl)) calc(var(--oy) - var(--st)); }
+.ms-spot::after { content: ""; position: absolute; inset: -.3em; border: .32em solid var(--ys-yellow); border-radius: 1.3em; }
+.ms-tap { position: absolute; z-index: 6; left: var(--fx); top: var(--fy); width: 4.4em; height: 4.4em; margin: -2.2em 0 0 -2.2em; border-radius: 50%; border: .35em solid #fff; box-shadow: 0 0 0 .3em var(--ys-yellow), inset 0 0 0 .3em var(--ys-yellow); opacity: 0; pointer-events: none; }
+.ms-finger { position: absolute; z-index: 7; left: var(--fx); top: var(--fy); width: 6em; height: 6em; margin: -.5em 0 0 -2em; transform-origin: 33.3% 8.3%; opacity: 0; pointer-events: none; filter: drop-shadow(.2em .35em 0 #17171c55); }
+.ms-finger svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.ms.play .ms-cam { animation: cam var(--loop) infinite; }
+.ms.play :is(.ms-tap, .ms-finger) { left: var(--px); top: var(--py); } /* where the control sits once the camera is in */
+.ms.play .ms-spot { animation: spot var(--loop) infinite; }
+.ms.play .ms-spot::after { animation: spot-ring var(--loop) infinite; }
+.ms.play .ms-tap { animation: tap var(--loop) infinite; }
+.ms.play .ms-finger { animation: finger var(--loop) infinite; }
+.ms.play .ms-a .t::before { animation: lit var(--loop) infinite; }
+.ms.play[data-scroll] .ms-a .ms-scroll { animation: scroll-up var(--loop) infinite; }
+.ms.play[data-go="push"] .ms-a { animation: a-push var(--loop) infinite; }
+.ms.play .ms-b.push { animation: b-push var(--loop) infinite; }
+.ms.play .ms-b.up, .ms.play .ms-b.toast { animation: b-show var(--loop) infinite; }
+.ms.play .ms-b.pop { animation: b-pop var(--loop) infinite; }
+.ms.play:not([data-dim]) .ms-b .ms-dim { animation: b-dim var(--loop) infinite; }
+.ms.play .ms-b :is(.ms-sheet, .ms-share, .ms-save, .ms-toast) { animation: b-rise var(--loop) infinite; }
+.ms.play .ms-b :is(.ms-menu, .ms-dialog) { animation: b-menu var(--loop) infinite; }
+@keyframes cam { 0% { opacity: 0; transform: none; } 4%, 9% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(.45, 0, .2, 1); } 24%, 56% { transform: scale(var(--z, 1.4)); animation-timing-function: cubic-bezier(.45, 0, .2, 1); } 70%, 95% { opacity: 1; transform: none; } 100% { opacity: 0; transform: none; } } /* fades out and back in at the seam, like a replay */
+@keyframes spot { 0%, 12% { opacity: 0; transform: none; animation-timing-function: cubic-bezier(.45, 0, .2, 1); } 24%, 56% { opacity: 1; transform: scale(var(--z, 1.4)); } 63%, 100% { opacity: 0; transform: scale(var(--z, 1.4)); } }
+@keyframes spot-ring { 0%, 28% { scale: 1; opacity: .9; } 31% { scale: .94; opacity: 1; } 38% { scale: 1.06; } 44%, 100% { scale: 1; opacity: 1; } }
+@keyframes tap { 0%, 28.5% { opacity: 0; transform: scale(.3); } 30% { opacity: 1; } 42%, 100% { opacity: 0; transform: scale(2.1); } }
+@keyframes finger {
+  0%, 8% { opacity: 0; transform: translate(6em, 11em) rotate(-4deg); }
+  12% { opacity: 1; animation-timing-function: cubic-bezier(.25, .8, .3, 1); }
+  25% { transform: translate(0, 0) rotate(-12deg); animation-timing-function: ease-in; }
+  28.5% { transform: translate(0, .2em) rotate(-12deg) scale(.86); animation-timing-function: cubic-bezier(.3, 1.6, .5, 1); }
+  34% { transform: translate(0, 0) rotate(-12deg); }
+  56% { opacity: 1; transform: translate(0, 0) rotate(-12deg); animation-timing-function: ease-in; }
+  64%, 100% { opacity: 0; transform: translate(5em, 9em) rotate(-4deg); } }
+@keyframes lit { 0%, 28% { opacity: 0; } 31%, 58% { opacity: .9; } 64%, 100% { opacity: 0; } }
+@keyframes scroll-up { 0%, 2% { translate: 0 12em; animation-timing-function: cubic-bezier(.5, 0, .2, 1); } 13%, 100% { translate: 0 0; } }
+@keyframes a-push { 0%, 60% { transform: none; filter: none; animation-timing-function: cubic-bezier(.2, .8, .3, 1); } 71%, 100% { transform: translateX(-28%); filter: brightness(.8); } }
+@keyframes b-push { 0%, 60% { opacity: 1; transform: translateX(102%); animation-timing-function: cubic-bezier(.2, .8, .3, 1); } 71%, 100% { opacity: 1; transform: none; } }
+@keyframes b-show { 0%, 59.9% { opacity: 0; } 60%, 100% { opacity: 1; } }
+@keyframes b-pop { 0%, 60% { opacity: 0; transform: scale(.9); animation-timing-function: cubic-bezier(.2, 1.3, .4, 1); } 70%, 100% { opacity: 1; transform: none; } }
+@keyframes b-dim { 0%, 60% { opacity: 0; } 66%, 100% { opacity: 1; } }
+@keyframes b-rise { 0%, 60% { translate: 0 130%; animation-timing-function: cubic-bezier(.2, 1.15, .4, 1); } 71%, 100% { translate: 0 0; } }
+.ms.play .ms-b .ms-toast { animation-name: b-toast; }
+@keyframes b-toast { 0%, 60% { translate: -50% 300%; animation-timing-function: cubic-bezier(.2, 1.3, .4, 1); } 70%, 100% { translate: -50% 0; } }
+@keyframes b-menu { 0%, 60% { opacity: 0; scale: .6; animation-timing-function: cubic-bezier(.2, 1.3, .4, 1); } 69%, 100% { opacity: 1; scale: 1; } }
+/* Reduced motion, or the film paused: the same picture, still. The control lit, the rest dimmed, the finger on it. */
+.ms.still .ms-spot, .ms.still .ms-finger { opacity: 1; }
+.ms.still .ms-finger { transform: rotate(-12deg); }
+.ms.still .ms-a .t::before { opacity: .9; }
+/* The app's full guide screen: the home hero's own layout rule outranks the older .is-app.guide-open .hero, so hide it (and the library under it) here. */
+.is-app.guide-open #landing :is(.hero, #library) { display: none; }
+/* The full guide: the same films beside each phone's list. The step playing is lit; tap any step to play it. */
+.howto-play { display: grid; grid-template-columns: minmax(0, 132px) minmax(0, 1fr); align-items: center; gap: 4px 18px; }
+.howto-film { padding: 2px 10px 12px 0; }
+.howto-film .mock { width: 100%; height: auto; max-height: none; }
+.howto-play ol { margin: 0; padding-left: 1.5em; }
+.howto-play li { margin-block: 2px; padding-left: 0; }
+.howto-step { display: block; width: 100%; min-height: 40px; padding: 8px 10px; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; line-height: 1.3; text-align: left; cursor: pointer; transition: background-color var(--ys-mid) var(--ease), color var(--ys-mid) var(--ease); }
+.howto-step:hover { color: var(--text); }
+.howto-play li.on { color: var(--text); }
+.howto-play li.on .howto-step { background: color-mix(in srgb, var(--ys-yellow) 34%, transparent); color: var(--text); font-weight: 650; }
+.is-app .howto-step .app-only { display: inline; }
+@media (min-width: 900px) { .howto-play { grid-template-columns: minmax(0, 168px) minmax(0, 1fr); } }
+@media (max-width: 520px) { .howto-play { grid-template-columns: minmax(0, 104px) minmax(0, 1fr); gap: 4px 8px; } .howto-film { padding-right: 6px; } .howto-play ol { padding-left: 1.35em; } .howto-step { padding: 7px 8px; } }
 
 /* Loading: the logo's three bars as a live equaliser, the count of messages read ticking up, a line that says what's
    being counted, and a chunky bar. */
@@ -868,9 +946,7 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 @keyframes load-stripes { to { background-position: 28.28px 0, 0 0; } }
 .loader-quip { order: 3; min-height: 1.5em; margin-top: 10px; font-size: 1.02rem; font-weight: 800; letter-spacing: -.01em; }
 @media (prefers-reduced-motion: reduce) {
-  .touch, .touch::after, .t::before, .ms-scroll, .ms-sheet, .ms-share, .ms-menu, .ms-dialog, .ms-dim, .eq, .load-track span::before { animation: none !important; }
-  .touch { opacity: 1; scale: 1; }
-  .t::before { opacity: .85; }
+  .eq, .load-track span::before, .guide-bar i.now { animation: none !important; }
 }
 /* The main button breathes: a soft yellow ring pulses out of it, in the app and on the website. Its edge follows the button colour. */
 .is-app #landing #pick { --edge: var(--ys-yellow-deep); }
@@ -1257,22 +1333,29 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
     </section>
     <section class="wrap band" id="export-guide">
       <h2>How to get your chat export</h2>
-      <p class="lede app-only">Quickest way: in WhatsApp, open the chat, tap its name, then Export chat, then Without media, and pick Yapstats.</p>
+      <p class="lede app-only">Quickest way: open the chat, tap its name, Export chat, Without media, then Yapstats.</p>
       <div class="howto">
-        <div class="panel">
+        <div class="panel" data-os="ios">
           <h3>WhatsApp on iPhone</h3>
           <ol>
-            <li>Open the group chat and tap the group name.</li>
-            <li>Tap <b>Export chat</b>. If asked about media, tap <b>Without media</b>.</li>
-            <li>Tap <b>Save to Files</b>, then choose the saved file here.</li>
+            <li>Open your <b>group chat</b> in WhatsApp.</li>
+            <li>Tap the <b>group name</b> at the top.</li>
+            <li>Scroll down and tap <b>Export chat</b>.</li>
+            <li>Tap <b>Without media</b> (only asked if the chat has photos).</li>
+            <li><span class="web-only">Tap <b>Save to Files</b>, then <b>Save</b>.</span><span class="app-only">Tap <b>Yapstats</b> in the row of apps, or <b>Save to Files</b>.</span></li>
+            <li>Choose the saved file here.</li>
           </ol>
         </div>
-        <div class="panel">
+        <div class="panel" data-os="android">
           <h3>WhatsApp on Android</h3>
           <ol>
-            <li>Open the group chat and tap the three dots, then <b>More</b>.</li>
-            <li>Tap <b>Export chat</b>, then <b>Without media</b>.</li>
-            <li>Save the file to your phone, then choose it here.</li>
+            <li>Open your <b>group chat</b> in WhatsApp.</li>
+            <li>Tap the <b>three dots</b> at the top right.</li>
+            <li>Tap <b>More</b>.</li>
+            <li>Tap <b>Export chat</b>.</li>
+            <li>Tap <b>Without media</b>.</li>
+            <li>Tap <b>Files</b> (or Drive) to save it.</li>
+            <li>Choose the saved file here.</li>
           </ol>
         </div>
         <div class="panel instagram-guide">
@@ -1437,14 +1520,16 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 <dialog class="guide" id="guide" aria-labelledby="guideTitle">
   <div class="guide-top">
     <button class="guide-icon" id="guideBack" type="button" aria-label="Back"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
-    <div class="guide-bar" id="guideBar" role="progressbar" aria-label="Steps" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1"><span></span></div>
+    <div class="guide-bar" id="guideBar" role="progressbar" aria-label="Steps" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1"></div>
     <button class="guide-icon" id="guideClose" type="button" aria-label="Close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
   </div>
   <div class="guide-stage" id="guideStage" aria-live="polite"></div>
   <div class="guide-foot">
-    <a class="guide-alt" id="guideWhatsApp" href="whatsapp://app" hidden>Open WhatsApp</a>
+    <div class="guide-more">
+      <a class="guide-alt" id="guideWhatsApp" href="whatsapp://app" hidden>Open WhatsApp</a>
+      <button class="guide-skip" id="guideSkip" type="button">I have the file</button>
+    </div>
     <button class="guide-go" id="guideNext" type="button">Continue</button>
-    <button class="guide-skip" id="guideSkip" type="button">I already have my export</button>
   </div>
 </dialog>
 <dialog class="info-sheet" id="infoSheet" aria-labelledby="infoTitle">
@@ -5449,99 +5534,144 @@ $('pick').addEventListener('click', () => {
 });
 $('howExport').addEventListener('click', () => openGuide());
 
-// The steps. WhatsApp has no link to a group or to its export screen, so the guide shows the taps and the person does them.
-// iPhone and Android differ at step 2 and 3 (⋮ › More › Export chat) and at the save step; a computer is told to use the phone.
+// The steps. WhatsApp has no link to a group or to its export screen, so the guide plays each tap on a drawn phone and
+// the person does it. One action per step, and the title is the action. iPhone: group name › Export chat › Without media
+// › share sheet. Android: ⋮ › More › Export chat › Without media › save. The app: Yapstats in the share row. A computer:
+// do it on the phone and send the file over. (Menu names checked against WhatsApp's Help Centre, December 2026.)
 const GUIDE_OS = ON_MAC ? 'desktop' : IN_APP ? 'ios' : /Android/.test(navigator.userAgent) ? 'android'
   : /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)) ? 'ios'
   : BROWSER_KIND === 'desktop' ? 'desktop' : 'ios';
 const LOCK_ICON = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>';
-const TOUCH = '<i class="touch"></i>';
+const FINGER = '<svg viewBox="0 0 24 24"><path d="M6 4a2 2 0 0 1 4 0v5a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L6 14z" fill="#fff" stroke="#17171c" stroke-width="1.5" stroke-linejoin="round"/><path d="M10 9v3.2M14 10v2.6M18 11v2.2" fill="none" stroke="#17171c" stroke-width="1.3" stroke-linecap="round"/></svg>';
+const YAP_ICON = '<svg viewBox="0 0 107 107" aria-hidden="true"><rect width="107" height="107" rx="26" fill="#ffd633"/><rect x="25" y="26" width="58" height="40" rx="10" fill="#17171c"/><path d="M31 62V82L49 64z" fill="#17171c"/><g fill="#ffd633"><rect x="36" y="39" width="7" height="16" rx="3.5"/><rect x="50" y="33" width="7" height="22" rx="3.5"/><rect x="64" y="41" width="7" height="14" rx="3.5"/></g></svg>';
 const msLine = w => `<i class="ms-line" style="--w:${w}%"></i>`;
+const hit = on => on ? ' t' : ''; // the control to tap: lit, spotlit and pointed at
+// Each screen is drawn as (os, on, aim): `on` marks its control, `aim` picks it in the share sheet.
 const MOCK = {
-  chats: () => `<div class="ms-title">Chats</div><div class="ms-search"></div>
+  chats: (os, on) => `<div class="ms-title">Chats</div><div class="ms-search"></div>
     <div class="ms-row"><i class="av" style="--c:#ff9b4a"></i><div><b>Mum</b><s style="--w:70%"></s></div><time>09:12</time></div>
-    <div class="ms-row t" style="--tx:74%"><i class="av" style="--c:#ffd92e"></i><div><b>Flat 12</b><s style="--w:86%"></s></div><time>08:47</time>${TOUCH}</div>
+    <div class="ms-row${hit(on)}"><i class="av" style="--c:#ffd92e"></i><div><b>Flat 12</b><s style="--w:86%"></s></div><time>08:47</time></div>
     <div class="ms-row"><i class="av" style="--c:#74c5ff"></i><div><b>Sunday league</b><s style="--w:60%"></s></div><time>Mon</time></div>
     <div class="ms-row"><i class="av" style="--c:#ff7eb6"></i><div><b>Work</b><s style="--w:78%"></s></div><time>Sun</time></div>
     <div class="ms-row"><i class="av" style="--c:#3fd6c0"></i><div><b>Gran</b><s style="--w:50%"></s></div><time>Sat</time></div>`,
-  chat: (os, under) => `<div class="ms-head"><i class="chev"></i><i class="av sm" style="--c:#ffd92e"></i>
-    <div class="nm${os === 'android' || under ? '' : ' t'}" style="--tx:78%"><b>Flat 12</b><small>${os === 'android' ? 'Amira, Ben, you' : 'tap here for group info'}</small>${os === 'android' || under ? '' : TOUCH}</div>
-    ${os === 'android' ? '<i class="ic"></i><span class="dots"><i></i></span>' : ''}</div>
+  chat: (os, on) => `<div class="ms-head"><i class="chev"></i><i class="av sm" style="--c:#ffd92e"></i>
+    <div class="nm${os === 'ios' ? hit(on) : ''}"><b>Flat 12</b><small>${os === 'android' ? 'Amira, Ben, you' : 'tap here for group info'}</small></div>
+    ${os === 'android' ? `<i class="ic"></i><span class="dots${hit(on)}"><i></i><i></i><i></i></span>` : ''}</div>
     <div class="ms-chat">
       <div class="bub" style="--c:#d65a8c"><b>Amira</b>${msLine(90)}${msLine(55)}</div>
       <div class="bub" style="--c:#2f7fc4"><b>Ben</b>${msLine(70)}</div>
       <div class="bub out">${msLine(95)}${msLine(60)}</div>
       <div class="bub" style="--c:#c27a12"><b>Chloe</b>${msLine(80)}${msLine(92)}${msLine(40)}</div>
       <div class="bub out">${msLine(45)}</div>
-    </div>
-    ${os === 'android' && !under ? `<div class="ms-menu"><div class="ms-item">Group info</div><div class="ms-item">Group media</div><div class="ms-item">Search</div><div class="ms-item">Mute notifications</div><div class="ms-item">Wallpaper</div><div class="ms-item more t" style="--tx:70%"><span>More</span>${TOUCH}</div></div>` : ''}`,
-  info: (os, under) => os === 'android'
-    ? `${MOCK.chat(os, true)}<div class="ms-menu"><div class="ms-item">Report</div><div class="ms-item">Block</div><div class="ms-item">Clear chat</div><div class="ms-item t" style="--tx:72%"><span>Export chat</span>${TOUCH}</div><div class="ms-item">Add shortcut</div></div>`
-    : `<div class="ms-head"><i class="chev"></i><div class="nm"><b>Group info</b></div></div>
-      <div class="ms-info"><div class="ms-scroll">
-        <div class="ms-hero"><i class="av" style="--c:#ffd92e"></i><b>Flat 12</b><small>Group · 6 members</small></div>
-        <div class="ms-group"><div class="ms-item">Media, links and docs</div></div>
-        <div class="ms-group"><div class="ms-item">Notifications</div><div class="ms-item">Wallpaper</div></div>
-        <div class="ms-group"><div class="ms-item plain${under ? '' : ' t'}" style="--tx:72%"><span>Export chat</span>${under ? '' : TOUCH}</div><div class="ms-item red">Clear chat</div></div>
-      </div></div>`,
-  media: os => os === 'android'
-    ? `${MOCK.chat(os, true)}<div class="ms-dim"></div><div class="ms-dialog"><b>Export chat?</b><p>Including media makes the export much bigger.</p>
-      <div class="ms-item">Cancel</div><div class="ms-item t" style="--tx:40%"><span>Without media</span>${TOUCH}</div><div class="ms-item">Include media</div></div>`
-    : `${MOCK.info(os, true)}<div class="ms-dim"></div><div class="ms-sheet">
-      <div class="ms-group"><small>Attaching media makes the export much bigger.</small><div class="ms-item">Attach media</div><div class="ms-item bold t" style="--tx:78%"><span>Without media</span>${TOUCH}</div></div>
+    </div>`,
+  menu: (os, on) => `${MOCK.chat(os)}<div class="ms-menu"><div class="ms-item">Group info</div><div class="ms-item">Group media</div><div class="ms-item">Search</div><div class="ms-item">Mute notifications</div><div class="ms-item">Wallpaper</div><div class="ms-item go${hit(on)}"><span>More</span></div></div>`,
+  more: (os, on) => `${MOCK.chat(os)}<div class="ms-menu"><div class="ms-item">Report</div><div class="ms-item">Block</div><div class="ms-item">Clear chat</div><div class="ms-item${hit(on)}"><span>Export chat</span></div><div class="ms-item">Add shortcut</div></div>`,
+  info: (os, on) => `<div class="ms-head"><i class="chev"></i><div class="nm"><b>Group info</b></div></div>
+    <div class="ms-info"><div class="ms-scroll">
+      <div class="ms-hero"><i class="av" style="--c:#ffd92e"></i><b>Flat 12</b><small>Group · 6 members</small></div>
+      <div class="ms-group"><div class="ms-item go">Media, links and docs</div></div>
+      <div class="ms-group"><div class="ms-item go">Notifications</div><div class="ms-item go">Wallpaper</div></div>
+      <div class="ms-group"><div class="ms-item${hit(on)}"><span>Export chat</span></div><div class="ms-item red">Clear chat</div></div>
+    </div></div>`,
+  media: (os, on) => os === 'android'
+    ? `${MOCK.chat(os)}<div class="ms-dim"></div><div class="ms-dialog"><b>Export chat?</b><p>Including media makes the export bigger.</p>
+      <div class="ms-item">Cancel</div><div class="ms-item${hit(on)}"><span>Without media</span></div><div class="ms-item">Include media</div></div>`
+    : `${MOCK.info(os)}<div class="ms-dim"></div><div class="ms-sheet">
+      <div class="ms-group"><small>Attaching media makes the export bigger.</small><div class="ms-item">With all media</div><div class="ms-item">With selected media…</div><div class="ms-item bold${hit(on)}"><span>Without media</span></div></div>
       <div class="ms-group"><div class="ms-item bold">Cancel</div></div></div>`,
-  share: os => {
-    const yapstats = '<svg viewBox="0 0 107 107" aria-hidden="true"><rect width="107" height="107" rx="26" fill="#ffd633"/><rect x="25" y="26" width="58" height="40" rx="10" fill="#17171c"/><path d="M31 62V82L49 64z" fill="#17171c"/><g fill="#ffd633"><rect x="36" y="39" width="7" height="16" rx="3.5"/><rect x="50" y="33" width="7" height="22" rx="3.5"/><rect x="64" y="41" width="7" height="14" rx="3.5"/></g></svg>';
+  share: (os, on, aim) => {
     const file = '<div class="ms-file"><i class="zip"></i><div><b>WhatsApp Chat - Flat 12</b><small>ZIP archive · 412 KB</small></div></div>';
-    if (os === 'android') return `${MOCK.chat(os, true)}<div class="ms-dim"></div><div class="ms-share">${file}
-      <div class="ms-apps"><span class="ms-app t"><i style="--c:#74c5ff"></i><span>Files</span>${TOUCH}</span><span class="ms-app"><i style="--c:#3fd6c0"></i>Drive</span><span class="ms-app"><i style="--c:#ff7eb6"></i>Mail</span><span class="ms-app"><i style="--c:#ff9b4a"></i>Nearby</span></div>
-      <div class="ms-list"><div class="ms-item plain">Copy</div><div class="ms-item plain">Print</div></div></div>`;
-    const app = IN_APP && !ON_MAC;
-    return `${MOCK.info(os, true)}<div class="ms-dim"></div><div class="ms-share">${file}
-      <div class="ms-apps">${app ? `<span class="ms-app t">${yapstats}<span>Yapstats</span>${TOUCH}</span>` : '<span class="ms-app"><i style="--c:#74c5ff"></i>AirDrop</span>'}<span class="ms-app"><i style="--c:#ff7eb6"></i>Messages</span><span class="ms-app"><i style="--c:#ff9b4a"></i>Mail</span><span class="ms-app"><i style="--c:#3fd6c0"></i>Notes</span></div>
-      <div class="ms-list"><div class="ms-item plain${app ? '' : ' t'}" style="--tx:72%"><span>Save to Files</span>${app ? '' : TOUCH}</div><div class="ms-item plain">Copy</div><div class="ms-item plain">Print</div></div></div>`;
+    const app = (name, colour, target) => `<span class="ms-app${hit(on && target)}">${colour ? `<i style="--c:${colour}"></i>` : YAP_ICON}<span>${name}</span></span>`;
+    if (os === 'android') return `${MOCK.chat(os)}<div class="ms-dim"></div><div class="ms-share">${file}
+      <div class="ms-apps">${app('Quick Share', '#ff9b4a')}${app('Drive', '#3fd6c0')}${app('Gmail', '#ff7eb6')}${app('Files', '#74c5ff', true)}</div>
+      <div class="ms-list"><div class="ms-item">Copy</div><div class="ms-item">Print</div></div></div>`;
+    return `${MOCK.info(os)}<div class="ms-dim"></div><div class="ms-share">${file}
+      <div class="ms-apps">${aim === 'yapstats' ? app('Yapstats', '', true) : app('AirDrop', '#74c5ff')}${app('Messages', '#3fd6c0')}${app('Mail', '#ff9b4a', aim === 'mail')}${app('Notes', '#ffd92e')}</div>
+      <div class="ms-list"><div class="ms-item${hit(on && aim === 'files')}"><span>Save to Files</span></div><div class="ms-item">Copy</div><div class="ms-item">Print</div></div></div>`;
   },
-  files: os => `<div class="ms-title">${os === 'android' ? 'Downloads' : 'Recents'}</div><div class="ms-search"></div><div class="ms-files">
-    <div class="ms-file t" style="--tx:80%"><i class="zip"></i><div><b>WhatsApp Chat - Flat 12</b><small>Just now · 412 KB</small></div>${TOUCH}</div>
+  save: os => `${MOCK.info(os)}<div class="ms-dim"></div><div class="ms-save"><div class="ms-save-top"><span>Cancel</span><b>Save</b></div>
+    <div class="ms-group"><div class="ms-item ms-folder">On My iPhone</div><div class="ms-item ms-folder">iCloud Drive</div></div></div>`,
+  toast: (os, on, aim) => `<div class="ms-toast">${aim === 'mail' ? 'Sent' : 'Saved'}</div>`,
+  files: (os, on) => `<div class="ms-title">${os === 'android' ? 'Downloads' : 'Recents'}</div><div class="ms-search"></div><div class="ms-files">
+    <div class="ms-file${hit(on)}"><i class="zip"></i><div><b>WhatsApp Chat - Flat 12</b><small>Just now · 412 KB</small></div></div>
     <div class="ms-file"><i class="zip" style="background:#e9f3ff"></i><div><b>Boarding pass</b><small>Yesterday · 88 KB</small></div></div>
     <div class="ms-file"><i class="zip" style="background:#fff2c7"></i><div><b>Flat budget</b><small>Monday · 31 KB</small></div></div></div>`,
+  yap: () => `<div class="ms-yap">${YAP_ICON}<b>Flat 12</b><small>Your recap is ready</small><span><i style="--c:#ff7eb6;--r:-12deg"></i><i style="--c:#74c5ff;--r:2deg"></i><i style="--c:#ff9b4a;--r:14deg"></i></span></div>`,
 };
-function guideSteps() {
-  const os = GUIDE_OS === 'android' ? 'android' : 'ios', phone = GUIDE_OS !== 'desktop', app = IN_APP && !ON_MAC;
-  const other = app ? 'Instagram or TikTok instead?' : 'Instagram instead?';
+// kind: 'ios', 'android' or 'desktop' (iPhone taps, then send the file over). Each step: the screen with the control
+// (`screen`), what the tap opens (`next`) and how it arrives (`go`: push, up, pop or toast).
+function guideSteps(kind = GUIDE_OS) {
+  const os = kind === 'android' ? 'android' : 'ios', phone = kind !== 'desktop', app = IN_APP && !ON_MAC;
   return [
-    { kicker: '6 quick taps', title: 'Open your group chat', screen: 'chats',
-      body: `In WhatsApp, open the group you want to recap. We can’t open it for you, so you’re driving.${phone ? '' : ' <b>Do this on your phone</b>: that’s where chat exports are made.'}`, other },
-    os === 'android'
-      ? { kicker: 'Step 2', title: 'Tap the dots, then More', screen: 'chat', body: 'The ⋮ button sits in the top corner of the chat.' }
-      : { kicker: 'Step 2', title: 'Tap the group’s name', screen: 'chat', body: 'Right at the top of the chat. It opens the group info.' },
-    os === 'android'
-      ? { kicker: 'Step 3', title: 'Tap Export chat', screen: 'info', body: 'It’s in the More menu.' }
-      : { kicker: 'Step 3', title: 'Scroll down, tap Export chat', screen: 'info', body: 'It’s near the bottom, just above Clear chat.' },
-    { kicker: 'Step 4', title: 'Tap Without media', screen: 'media', body: 'Just the text: smaller, quicker, and all we need.' },
-    os === 'android' ? { kicker: 'Step 5', title: 'Save the file', screen: 'share', body: 'In the share menu, pick <b>Files</b> (or Drive) and save it to your phone.', whatsapp: true }
-      : app ? { kicker: 'Step 5', title: 'Tap Yapstats', screen: 'share', body: 'It’s in the row of apps. Not there? Tap <b>Save to Files</b> instead.', whatsapp: true }
-      : phone ? { kicker: 'Step 5', title: 'Tap Save to Files', screen: 'share', body: 'Pick any folder. Just remember which one.', whatsapp: true }
-      : { kicker: 'Step 5', title: 'Get the file to this computer', screen: 'share', body: 'Tap <b>Save to Files</b>, then AirDrop or email it here. Quicker: open <b>yapstats.tech</b> on your phone.' },
-    { kicker: 'Last step', title: 'Come back and pick the file', screen: 'files', finish: true,
-      body: app ? 'Saved it to Files? Tap below and choose the .zip. Sent it to Yapstats? It’s already opening.'
-        : phone ? `Tap below and choose the .zip you just saved${os === 'ios' ? ' in Files' : ''}.` : 'Tap below and choose the .zip from wherever you sent it.' },
-  ].map(step => ({ ...step, os }));
+    { title: 'Open your <mark>group chat</mark>', screen: 'chats', next: 'chat', go: 'push', other: app ? 'Instagram or TikTok instead?' : 'Instagram instead?',
+      body: phone ? 'In WhatsApp, tap the group you want to recap.' : 'On your phone, open WhatsApp and tap the group.' },
+    ...os === 'android' ? [
+      { title: 'Tap the <mark>three dots</mark>', screen: 'chat', next: 'menu', go: 'up', body: 'Top right of the chat.' },
+      { title: 'Tap <mark>More</mark>', screen: 'menu', next: 'more', go: 'up', body: 'It’s at the bottom of the menu.' },
+      { title: 'Tap <mark>Export chat</mark>', screen: 'more', next: 'media', go: 'up', body: '' },
+    ] : [
+      { title: 'Tap the <mark>group name</mark>', screen: 'chat', next: 'info', go: 'push', body: 'It’s at the very top of the chat.' },
+      { title: 'Tap <mark>Export chat</mark>', screen: 'info', next: 'media', go: 'up', scroll: true, body: 'Scroll down: it’s near the bottom.' },
+    ],
+    { title: 'Tap <mark>Without media</mark>', screen: 'media', next: 'share', go: 'up', body: 'Only asked if the chat has photos or videos.' },
+    os === 'android' ? { title: 'Tap <mark>Files</mark>', screen: 'share', next: 'toast', go: 'toast', body: 'Or Drive: anywhere you’ll find it again.' }
+      : app ? { title: 'Tap <mark>Yapstats</mark>', screen: 'share', aim: 'yapstats', next: 'yap', go: 'pop', body: 'If it’s not in the row, tap <b>Save to Files</b> instead.' }
+      : phone ? { title: 'Tap <mark>Save to Files</mark>', screen: 'share', aim: 'files', next: 'save', go: 'up', body: 'Then tap <b>Save</b>, top right.' }
+      : { title: 'Send it to <mark>this computer</mark>', screen: 'share', aim: 'mail', next: 'toast', go: 'toast', body: 'Email it to yourself, or AirDrop it to a Mac.' },
+    { title: 'Pick <mark>the file</mark>', screen: 'files', next: 'yap', go: 'pop', finish: true,
+      body: app ? 'If you saved it to Files, pick it below.' : phone ? 'Tap below and choose the .zip you just saved.' : 'Click below and choose the .zip you sent here.' },
+  ].map(step => ({ ...step, os, whatsapp: phone && !step.finish }));
 }
-
-const guide = { at: 0, steps: [], away: false };
-function stepView(step, index) {
-  const view = tag('div', 'gstep', '');
+// The drawn phone for one step: the screen with its control (A), the screen the tap opens (B), the spotlight and the finger.
+function mockView(step) {
   const mock = tag('div', 'mock', '');
   mock.setAttribute('aria-hidden', 'true');
-  mock.innerHTML = `<div class="mock-body"><div class="ms${step.os === 'android' ? ' android' : ''}"><div class="ms-status">9:41<i></i></div>${MOCK[step.screen](step.os)}</div></div>`; // fixed drawing, no chat data
+  const a = MOCK[step.screen](step.os, true, step.aim), b = MOCK[step.next](step.os, false, step.aim);
+  mock.innerHTML = `<div class="mock-body"><div class="ms${step.os === 'android' ? ' android' : ''}" data-go="${step.go}"${step.scroll ? ' data-scroll' : ''}${a.includes('ms-dim') ? ' data-dim' : ''}>
+    <div class="ms-cam"><div class="ms-a">${a}</div><div class="ms-b ${step.go}">${b}</div><div class="ms-status">9:41<i></i></div></div>
+    <i class="ms-spot"></i><i class="ms-tap"></i><i class="ms-finger">${FINGER}</i></div></div>`; // fixed drawing, no chat data
+  return mock;
+}
+// Point the camera, the spotlight and the finger at the control (measured in em, so it holds at any size), then roll
+// the film, or hold the lit frame still with reduced motion. Returns false while the phone isn't laid out.
+function aimMock(mock, still = reducedMotion.matches) {
+  const ms = mock.querySelector('.ms'), target = ms.querySelector('.ms-a .t');
+  const box = ms.getBoundingClientRect();
+  if (!target || !box.width) return false;
+  const scale = ms.offsetWidth / parseFloat(getComputedStyle(ms).fontSize) / box.width; // screen px (through any transform) to em
+  const icon = target.matches('.ms-app'), label = icon ? target.firstElementChild : target.querySelector('b') || target.querySelector(':scope > span') || target;
+  const r = target.getBoundingClientRect(), l = label.getBoundingClientRect();
+  const fx = l.left + l.width / 2 - box.left, fy = icon ? l.top + l.height * .6 - box.top : l.bottom - box.top; // on an app icon; under words, so they stay readable
+  const z = Math.min(1.7, Math.max(1.25, 1.25 + (1 - r.width / box.width) * .6));
+  // The camera zooms about a point inside the screen (so the screen stays covered), picked to bring the control
+  // towards the middle: near an edge it still moves in instead of sliding off.
+  const origin = (centre, size) => Math.min(size, Math.max(0, (z * centre - size / 2) / (z - 1)));
+  const ox = origin(r.left + r.width / 2 - box.left, box.width), oy = origin(r.top + r.height / 2 - box.top, box.height);
+  const em = (name, px) => ms.style.setProperty(name, `${(px * scale).toFixed(2)}em`);
+  em('--fx', fx); em('--fy', fy); em('--px', ox + z * (fx - ox)); em('--py', oy + z * (fy - oy)); em('--ox', ox); em('--oy', oy);
+  em('--sl', r.left - box.left); em('--st', r.top - box.top); em('--sw', r.width); em('--sh', r.height);
+  ms.style.setProperty('--z', z.toFixed(2));
+  ms.classList.toggle('still', still);
+  ms.classList.toggle('play', !still);
+  return true;
+}
+
+const guide = { at: 0, steps: [], away: false, awayAt: 0, backAt: -1, press: 0 };
+function stepView(step, index) {
+  const view = tag('div', 'gstep', '');
   const copy = tag('div', 'gcopy', '');
-  const title = tag('h2', '', step.title);
+  const last = index === guide.steps.length - 1;
+  const kicker = tag('p', `kicker${index === guide.backAt ? ' back' : ''}`, index === guide.backAt ? 'Welcome back' : last ? 'Last step' : `Step ${index + 1} of ${guide.steps.length}`);
+  const title = tag('h2', '', '');
+  title.innerHTML = step.title; // our own copy, never anything from a chat
   title.id = 'guideTitle';
   title.tabIndex = -1;
-  const body = tag('p', '', '');
-  body.innerHTML = step.body; // our own copy, never anything from a chat
-  copy.append(tag('p', 'kicker', guide.back && index === guide.steps.length - 1 ? 'Welcome back' : step.kicker), title, body);
+  copy.append(kicker, title);
+  if (step.body) {
+    const body = tag('p', 'gbody', '');
+    body.innerHTML = step.body;
+    copy.append(body);
+  }
   if (step.other) {
     const other = tag('button', 'glink', step.other);
     other.type = 'button';
@@ -5553,7 +5683,7 @@ function stepView(step, index) {
     note.innerHTML = `${LOCK_ICON}<span>It’s read on this device. Nothing is uploaded.</span>`;
     copy.append(note);
   }
-  view.append(mock, copy);
+  view.append(copy, mockView(step));
   return view;
 }
 function showStep(index, direction) {
@@ -5567,6 +5697,9 @@ function showStep(index, direction) {
   const view = stepView(step, index);
   stage.append(view);
   const still = reducedMotion.matches;
+  aimMock(view.querySelector('.mock'));
+  clearTimeout(guide.press); // the finger's first press is felt, once, as a soft tick
+  if (!still) guide.press = setTimeout(() => { if ($('guide').open && guide.at === index) feel('soft'); }, 5600 * .285);
   if (old) {
     old.style.pointerEvents = 'none';
     old.animate(still ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-direction * 44}px) scale(.97)` }],
@@ -5575,15 +5708,27 @@ function showStep(index, direction) {
   if (direction) view.animate(still ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: `translateX(${direction * 70}px) scale(.96)` }, { opacity: 1, transform: 'none' }],
     { duration: still ? 200 : 640, delay: still ? 0 : 70, easing: still ? 'linear' : SPRING, fill: 'backwards' });
   const bar = $('guideBar');
-  bar.style.setProperty('--p', (index + 1) / guide.steps.length);
+  if (bar.children.length !== guide.steps.length) bar.replaceChildren(...guide.steps.map(() => document.createElement('i')));
+  [...bar.children].forEach((seg, i) => {
+    seg.classList.toggle('on', i <= index);
+    seg.classList.toggle('now', i === index && direction > 0);
+  });
   bar.setAttribute('aria-valuenow', index + 1);
   bar.setAttribute('aria-valuemax', guide.steps.length);
   bar.setAttribute('aria-valuetext', `Step ${index + 1} of ${guide.steps.length}`);
-  if (direction > 0 && !still) bar.firstElementChild.animate([{ transform: 'scaleY(1)' }, { transform: 'scaleY(1.35)' }, { transform: 'scaleY(1)' }], { duration: 420, delay: 120, easing: SPRING });
   $('guideBack').setAttribute('aria-label', index ? 'Back' : 'Close');
-  $('guideWhatsApp').hidden = !step.whatsapp; // phones only: on a computer the save step says to use the phone instead
-  $('guideSkip').hidden = last || Boolean(step.whatsapp); // room for Open WhatsApp, so the phone keeps its size
+  $('guideWhatsApp').hidden = GUIDE_OS === 'desktop'; // phones only: a computer is told to use the phone
+  $('guideWhatsApp').classList.toggle('gone', !step.whatsapp);
+  $('guideSkip').classList.toggle('gone', last);
   $('guideNext').textContent = last ? 'Choose my export' : 'Continue';
+}
+function guideStep(by) {
+  const to = guide.at + by;
+  if (to < 0 || to >= guide.steps.length) return;
+  guide.backAt = -1;
+  feel(by > 0 ? 'pop' : 'tap');
+  sfx.play(by > 0 ? 'pop' : 'tap');
+  showStep(to, by);
 }
 function openGuide(at = 0) {
   const dialog = $('guide');
@@ -5591,8 +5736,9 @@ function openGuide(at = 0) {
   if ($('infoSheet').open) $('infoSheet').close();
   track('guide');
   guide.steps = guideSteps();
-  guide.back = false;
+  guide.backAt = -1;
   $('guideStage').replaceChildren();
+  $('guideBar').replaceChildren();
   dialog.showModal();
   showStep(at, 0);
   feel('pop');
@@ -5604,6 +5750,7 @@ function closeGuide() {
   const dialog = $('guide');
   if (!dialog.open || dialog.dataset.closing) return;
   guide.away = false;
+  clearTimeout(guide.press);
   if (reducedMotion.matches) { dialog.close(); return; }
   dialog.dataset.closing = '1';
   dialog.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(40px)', opacity: 0 }], { duration: 220, easing: 'cubic-bezier(.4,0,.7,.2)', fill: 'forwards' })
@@ -5616,24 +5763,26 @@ function otherGuide() {
   else $('export-guide').scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth' });
 }
 $('guideNext').addEventListener('click', () => {
-  if (guide.at === guide.steps.length - 1) {
-    markGuideDone();
-    feel('success');
-    sfx.play('correct');
-    $('file').click(); // the picker opens over the page; the guide is closed by the time it comes back
-    closeGuide();
-    return;
-  }
-  feel('pop');
-  sfx.play('pop');
-  showStep(guide.at + 1, 1);
+  if (guide.at < guide.steps.length - 1) return guideStep(1);
+  markGuideDone();
+  feel('success');
+  sfx.play('correct');
+  $('file').click(); // the picker opens over the page; the guide is closed by the time it comes back
+  closeGuide();
 });
 $('guideBack').addEventListener('click', () => {
+  if (guide.at) return guideStep(-1);
   feel('tap');
   sfx.play('tap');
-  if (guide.at) showStep(guide.at - 1, -1);
-  else closeGuide();
+  closeGuide();
 });
+// A swipe across the step goes forward or back, like turning a page.
+const guideSwipe = { x: 0, y: 0 };
+$('guideStage').addEventListener('touchstart', event => { guideSwipe.x = event.touches[0].clientX; guideSwipe.y = event.touches[0].clientY; }, { passive: true });
+$('guideStage').addEventListener('touchend', event => {
+  const dx = event.changedTouches[0].clientX - guideSwipe.x, dy = event.changedTouches[0].clientY - guideSwipe.y;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) guideStep(dx < 0 ? 1 : -1);
+}, { passive: true });
 $('guideClose').addEventListener('click', () => { feel('tap'); sfx.play('tap'); closeGuide(); });
 $('guide').addEventListener('cancel', event => { event.preventDefault(); closeGuide(); });
 $('guideSkip').addEventListener('click', () => {
@@ -5643,17 +5792,55 @@ $('guideSkip').addEventListener('click', () => {
   $('file').click();
   closeGuide();
 });
-// "Open WhatsApp": when the person comes back to this page, the guide is waiting on its last step.
-$('guideWhatsApp').addEventListener('click', () => { guide.away = true; feel('tap'); sfx.play('tap'); });
+// "Open WhatsApp" sits under every step on a phone: do the tap there, come back, and the next step is waiting.
+$('guideWhatsApp').addEventListener('click', () => { guide.away = true; guide.awayAt = guide.at; feel('tap'); sfx.play('tap'); });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden || !guide.away || !$('guide').open) return;
   guide.away = false;
-  guide.back = true;
-  showStep(guide.steps.length - 1, 1);
+  guide.backAt = Math.min(guide.awayAt + 1, guide.steps.length - 1);
+  showStep(guide.backAt, 1);
   feel('success');
   sfx.play('pop');
 });
 $('guideWhatsApp').insertAdjacentHTML('afterbegin', '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-4.5 3.5v-3.5H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/></svg>');
+addEventListener('resize', () => { if ($('guide').open) $('guideStage').querySelectorAll('.mock').forEach(mock => aimMock(mock)); });
+
+// The full guide (website section, and the app's guide screen): each phone panel plays the same films beside its list,
+// one step after another while it's on screen. Tap a step to play that one.
+function guideFilm(panel) {
+  const steps = guideSteps(panel.dataset.os), items = [...panel.querySelectorAll('ol > li')];
+  if (steps.length !== items.length) return;
+  const film = { at: 0, timer: 0, seen: false, screen: tag('div', 'howto-film', '') };
+  const play = (at, user) => {
+    clearTimeout(film.timer);
+    film.at = at;
+    items.forEach((item, i) => {
+      item.classList.toggle('on', i === at);
+      item.firstElementChild.setAttribute('aria-current', i === at ? 'step' : 'false');
+    });
+    const mock = mockView(steps[at]);
+    film.screen.replaceChildren(mock);
+    aimMock(mock, reducedMotion.matches || !film.seen);
+    if (user) enter(mock, 0);
+    if (film.seen && !reducedMotion.matches) film.timer = setTimeout(() => play((at + 1) % steps.length), 5600);
+  };
+  items.forEach((item, i) => {
+    const button = tag('button', 'howto-step', '');
+    button.type = 'button';
+    button.append(...item.childNodes);
+    button.addEventListener('click', () => { feel('select'); play(i, true); });
+    item.append(button);
+  });
+  const row = tag('div', 'howto-play', '');
+  panel.querySelector('ol').before(row);
+  row.append(film.screen, panel.querySelector('ol'));
+  new IntersectionObserver(([entry]) => {
+    film.seen = entry.isIntersecting;
+    play(film.at);
+  }, { threshold: .35 }).observe(film.screen);
+}
+document.querySelectorAll('.howto .panel[data-os]').forEach(guideFilm);
+
 
 // Leaving home (a chat opening, from a file or from the share sheet) closes the guide and the settings sheet.
 new MutationObserver(() => {

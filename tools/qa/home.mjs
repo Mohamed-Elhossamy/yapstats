@@ -44,14 +44,15 @@ const haptics = page => page.evaluate(() => globalThis.__sent.filter(m => m.type
   assert.match(await title(page), /Open your group chat/);
   assert.equal(await page.getAttribute('#guideBar', 'aria-valuenow'), '1'); assert.equal(await page.getAttribute('#guideBar', 'aria-valuemax'), '6');
   await page.waitForTimeout(300); assert.ok(beacons.includes('/e/guide'), beacons.join()); ok('the main button opens the lesson at step 1 of 6 and counts a guide view');
-  const expected = [/Tap the group’s name/, /Scroll down, tap Export chat/, /Tap Without media/, /Tap Save to Files/, /Come back and pick the file/];
+  const expected = [/Tap the group name/, /Tap Export chat/, /Tap Without media/, /Tap Save to Files/, /Pick the file/];
   for (const [i, want] of expected.entries()) {
     await next(page);
     assert.match(await title(page), want);
     assert.equal(await page.getAttribute('#guideBar', 'aria-valuenow'), String(i + 2));
-    assert.equal(await page.locator('#guideStage .gstep').last().locator('.mock .t .touch').count(), 1, `step ${i + 2} shows one tap`);
+    assert.equal(await page.locator('#guideStage .gstep').last().locator('.mock .ms-a .t').count(), 1, `step ${i + 2} shows one control to tap`);
+    assert.equal(await page.locator('#guideStage .gstep').last().locator('.mock .ms-finger').count(), 1, `step ${i + 2} shows one finger`);
   }
-  ok('iPhone steps in order: name, Export chat, Without media, Save to Files, come back; each phone shows one tap on the control');
+  ok('iPhone steps in order: name, Export chat, Without media, Save to Files, pick the file; each phone points one finger at one control');
   assert.equal(await page.evaluate(() => [...document.querySelectorAll('.mock')].every(m => !m.textContent.includes('WhatsApp') || m.querySelector('.ms-file'))), true);
   assert.equal(await page.evaluate(() => [...document.querySelectorAll('.mock *')].some(el => /rgb\(37, 211, 102\)|rgb\(0, 168, 132\)|rgb\(18, 140, 126\)/.test(getComputedStyle(el).backgroundColor))), false);
   ok('the phone drawings are a generic chat app: no brand green, the name only in the exported file’s name');
@@ -59,8 +60,8 @@ const haptics = page => page.evaluate(() => globalThis.__sent.filter(m => m.type
   assert.match(await page.textContent('#guideStage .gstep:last-child'), /Nothing is uploaded/);
   await page.click('#guideBack'); await page.waitForTimeout(350);
   assert.match(await title(page), /Tap Save to Files/); assert.equal(await page.isVisible('#guideWhatsApp'), true);
-  assert.equal(await page.getAttribute('#guideWhatsApp', 'href'), 'whatsapp://app'); assert.equal(await page.isVisible('#guideSkip'), false);
-  ok('the last step offers Choose my export and says nothing is uploaded; Back returns to the save step with Open WhatsApp');
+  assert.equal(await page.getAttribute('#guideWhatsApp', 'href'), 'whatsapp://app'); assert.equal(await page.isVisible('#guideSkip'), true);
+  ok('the last step offers Choose my export and says nothing is uploaded; Back returns to the save step with Open WhatsApp beside the skip');
   // Back from WhatsApp: the page becomes visible again and the lesson moves to its last step.
   await page.evaluate(() => {
     document.getElementById('guideWhatsApp').addEventListener('click', e => e.preventDefault());
@@ -69,7 +70,7 @@ const haptics = page => page.evaluate(() => globalThis.__sent.filter(m => m.type
     document.dispatchEvent(new Event('visibilitychange'));
   });
   await page.waitForTimeout(350);
-  assert.match(await title(page), /Come back and pick the file/); assert.match(await page.textContent('#guideStage .gstep:last-child .kicker'), /Welcome back/);
+  assert.match(await title(page), /Pick the file/); assert.match(await page.textContent('#guideStage .gstep:last-child .kicker'), /Welcome back/);
   ok('coming back from WhatsApp lands on the last step with a welcome back');
   const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('#guideNext')]);
   assert.ok(chooser); await page.waitForTimeout(500);
@@ -92,9 +93,9 @@ const haptics = page => page.evaluate(() => globalThis.__sent.filter(m => m.type
   const page = await open(ctx);
   await page.click('#pick'); await page.waitForSelector('#guide[open]');
   const titles = [await title(page)];
-  for (let i = 0; i < 5; i++) { await next(page); titles.push(await title(page)); }
-  assert.deepEqual(titles, ['Open your group chat', 'Tap the dots, then More', 'Tap Export chat', 'Tap Without media', 'Save the file', 'Come back and pick the file']);
-  ok('Android steps: the dots, then More, Export chat, Without media, save the file');
+  for (let i = 0; i < 6; i++) { await next(page); titles.push(await title(page)); }
+  assert.deepEqual(titles, ['Open your group chat', 'Tap the three dots', 'Tap More', 'Tap Export chat', 'Tap Without media', 'Tap Files', 'Pick the file']);
+  ok('Android steps, one tap each: the three dots, More, Export chat, Without media, Files, pick the file');
   await ctx.close();
 }
 
@@ -103,9 +104,9 @@ const haptics = page => page.evaluate(() => globalThis.__sent.filter(m => m.type
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const page = await open(ctx);
   await page.click('#pick'); await page.waitForSelector('#guide[open]');
-  assert.match(await page.textContent('#guideStage'), /Do this on your phone/);
+  assert.match(await page.textContent('#guideStage'), /On your phone, open WhatsApp/);
   for (let i = 0; i < 4; i++) await next(page);
-  assert.match(await title(page), /Get the file to this computer/); assert.equal(await page.isVisible('#guideWhatsApp'), false);
+  assert.match(await title(page), /Send it to this computer/); assert.equal(await page.isVisible('#guideWhatsApp'), false);
   ok('computer: told to export on the phone, no Open WhatsApp button');
   await page.click('#guideClose'); await page.waitForTimeout(500);
   assert.equal(await page.evaluate(() => document.getElementById('guide').open), false);
@@ -147,7 +148,7 @@ for (const [width, height] of [[393, 852], [375, 667]]) {
     await page.click('#pick'); await page.waitForSelector('#guide[open]');
     for (let i = 0; i < 4; i++) await next(page);
     assert.match(await title(page), /Tap Yapstats/); assert.match(await page.textContent('#guideStage .gstep:last-child'), /Save to Files/);
-    assert.ok(await page.locator('#guideStage .gstep:last-child .ms-app.t').count() === 1, 'the tap is on Yapstats in the share sheet');
+    assert.ok(await page.locator('#guideStage .gstep:last-child .ms-a .ms-app.t').count() === 1, 'the tap is on Yapstats in the share sheet');
     const felt = await haptics(page);
     assert.ok(felt.filter(s => s === 'pop').length >= 5 && felt[0] === 'tap', felt.join()); ok(`app lesson: Yapstats in the share sheet, Save to Files as the fallback, a haptic on every step (${felt.join(', ')})`);
     const sizes = await page.evaluate(() => [...document.querySelectorAll('#guide button:not([hidden]), #guide a:not([hidden])')].filter(b => b.offsetParent).map(b => Math.round(Math.min(b.getBoundingClientRect().height, b.getBoundingClientRect().width))));
@@ -186,12 +187,13 @@ for (const [width, height] of [[393, 852], [375, 667]]) {
   const ctx = await phone({ reducedMotion: 'reduce', userAgent: IPHONE });
   const page = await open(ctx);
   await page.click('#pick'); await page.waitForSelector('#guide[open]'); await next(page);
-  assert.match(await title(page), /Tap the group’s name/);
-  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#guideStage .gstep:last-child .touch')).animationName), 'none');
+  assert.match(await title(page), /Tap the group name/);
+  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#guideStage .gstep:last-child .ms-finger')).animationName), 'none');
+  assert.equal(await page.evaluate(() => document.querySelector('#guideStage .gstep:last-child .ms').classList.contains('still')), true);
   await page.keyboard.press('Escape'); await page.waitForTimeout(100);
   await page.setInputFiles('#file', 'flat7-chat.txt'); await page.waitForTimeout(150);
   assert.equal(await page.evaluate(() => document.querySelector('.eq b').style.getPropertyValue('--s')), '');
-  ok('reduced motion: steps change without animation, the tap and the bars stay still');
+  ok('reduced motion: steps change without animation, the finger and spotlight hold still, the bars stay still');
   await ctx.close();
 }
 
