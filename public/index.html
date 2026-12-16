@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="google-site-verification" content="FoYI_OkL-LZCcm1XIKG5K9ccwXiT-C5OTZuSLFCnlmQ">
 <meta name="apple-itunes-app" content="app-id=6839611903">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FQ2mhasmDlzuEYTfoLWFUPuWE8d7YmnP8LBRkMZfIJw='; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-znpzye17Lr/VTFIo64MeqQTDTSADms62GkTdd0loDnw='; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Free WhatsApp chat analyser for groups: see who sends the most messages, busiest hour and top emojis as cards to share. Your chat stays on your device.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='y' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffe45c'/%3E%3Cstop offset='1' stop-color='%23ffc62a'/%3E%3C/linearGradient%3E%3Cg id='b'%3E%3Crect x='22.5' y='23.5' width='58' height='40' rx='10'/%3E%3Cpath d='M28.5 59.5V79.5L46.5 61.5z'/%3E%3C/g%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23y)'/%3E%3Cuse href='%23b' x='4' y='4' fill='%23c4961e'/%3E%3Cuse href='%23b' fill='%2317171c'/%3E%3Cg fill='%23ffd633'%3E%3Crect x='33.9' y='36.5' width='7.2' height='16' rx='3.6'/%3E%3Crect x='47.9' y='30.5' width='7.2' height='22' rx='3.6'/%3E%3Crect x='61.9' y='38.5' width='7.2' height='14' rx='3.6'/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
@@ -1284,6 +1284,139 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
   .gem-twinkle { scale: 1; }
 }
 /* ===== end LIBRARY, FAVOURITES, BADGES, REFERRALS ===== */
+/* ===== REWARDS: QUESTS, CHESTS, CARD LOOKS (worker: rewards) ===== */
+/* The quest strip: three pips at the end of the progress bar. Done ones fill with their colour and get a tick. */
+.rw-top { display: flex; align-items: center; gap: 10px; width: min(100%, 420px); margin: 0 auto 8px; }
+.rw-top .progress { flex: 1; width: auto; margin: 0; }
+.is-app .rw-top { width: 100%; margin-bottom: 9px; }
+.rw-strip { flex: none; display: flex; align-items: center; gap: 4px; min-height: 44px; margin-block: -10px; padding: 0 2px; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.rw-strip[hidden] { display: none; }
+.rw-strip:active .rw-pip { scale: .9; }
+.rw-strip:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; border-radius: 999px; }
+.rw-pip { position: relative; display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--muted); transition: scale var(--ys-fast) var(--ys-pop), background-color 200ms, border-color 200ms; }
+.rw-icon { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.rw-icon .fill { fill: currentColor; stroke: none; }
+.rw-pip.done { border-color: #17171c; background: var(--q); color: #17171c; }
+.rw-pip-tick { position: absolute; right: -5px; bottom: -5px; display: none; width: 14px; height: 14px; padding: 2px; border-radius: 50%; background: #17171c; fill: none; stroke: #fffbf1; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.rw-pip.done .rw-pip-tick { display: block; }
+.rw-pip-ring { position: absolute; inset: -2px; border: 2px solid var(--q); border-radius: 50%; pointer-events: none; }
+.rw-strip.all .rw-pip { box-shadow: 0 0 0 2px var(--surface), 0 0 10px color-mix(in srgb, var(--q) 70%, transparent); }
+.rw-toast { position: absolute; z-index: 12; top: 24px; right: 0; display: flex; align-items: center; gap: 7px; max-width: calc(100% - 16px); margin: 0; padding: 7px 13px 7px 7px; border-radius: 999px; background: #17171c; color: #fffbf1; font-size: .84rem; font-weight: 800; letter-spacing: -.01em; box-shadow: 0 8px 22px #0005; pointer-events: none; }
+.rw-toast[hidden] { display: none; }
+.rw-toast .rw-icon { flex: none; width: 22px; height: 22px; padding: 4px; border-radius: 50%; background: var(--ys-yellow); stroke: #17171c; stroke-width: 3.4; }
+/* The finish screen, the unlock and the paid chest: the gem reveal's dark screen and colour pool, laid out top to bottom. */
+.rw-sheet[open] { display: grid; place-content: stretch; justify-items: stretch; grid-template-rows: minmax(0, 1fr); overflow: hidden auto; }
+.rw-sheet .gem-rays { position: fixed; } /* fixed: the rays never make the screen scroll */
+.rw-body { display: grid; justify-items: center; align-content: center; gap: 12px; min-height: 100%; margin-inline: -22px; padding: 34px 22px 6px; overflow: clip; }
+.rw-x { position: absolute; z-index: 2; top: max(14px, env(safe-area-inset-top)); right: 14px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: #fffbf11f; color: #fffbf1; cursor: pointer; }
+.rw-x .icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.rw-x.rw-skip { width: auto; padding-inline: 18px; border-radius: 999px; font-size: .92rem; font-weight: 800; }
+.rw-title { max-width: 14ch; font-size: clamp(2rem, 9.6vw, 2.8rem); font-weight: 900; letter-spacing: -.055em; line-height: .98; overflow-wrap: anywhere; }
+.rw-line { max-width: 30ch; color: #fffbf1c7; font-size: .98rem; font-weight: 650; line-height: 1.4; }
+.rw-line b { color: #fffbf1; font-weight: 850; }
+.rw-quests { display: grid; gap: 8px; width: min(100%, 350px); margin: 4px 0 0; padding: 0; list-style: none; text-align: left; }
+.rw-q { display: grid; grid-template-columns: 42px minmax(0, 1fr) 28px; align-items: center; gap: 12px; min-height: 60px; padding: 8px 12px 8px 9px; border: 2px solid #fffbf11a; border-radius: 18px; background: #fffbf10b; transition: background-color 260ms, border-color 260ms; }
+.rw-qi { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 14px; background: #fffbf114; color: #fffbf180; transition: background-color 260ms, color 260ms; }
+.rw-qi .rw-icon { width: 21px; height: 21px; stroke-width: 2.2; }
+.rw-qt { display: grid; gap: 1px; min-width: 0; }
+.rw-qt b { font-size: 1rem; font-weight: 850; letter-spacing: -.02em; color: #fffbf1d9; }
+.rw-qt small { color: #fffbf194; font-size: .8rem; font-weight: 650; }
+.rw-qc { display: grid; place-items: center; width: 28px; height: 28px; border: 2px dashed #fffbf13d; border-radius: 50%; }
+.rw-qc .rw-icon { width: 16px; height: 16px; stroke-width: 3.4; stroke: transparent; }
+.rw-q.done { border-color: color-mix(in srgb, var(--q) 70%, transparent); background: color-mix(in srgb, var(--q) 16%, transparent); }
+.rw-q.done .rw-qi { background: var(--q); color: #17171c; }
+.rw-q.done .rw-qt b { color: #fffbf1; }
+.rw-q.done .rw-qt small { color: var(--q); font-weight: 800; }
+.rw-q.done .rw-qc { border: 0; background: var(--q); }
+.rw-q.done .rw-qc .rw-icon { stroke: #17171c; }
+/* The chest: chestSvg and the card back's chest CSS (.hook-chest: lid, seam, shine, rays all follow --charge). */
+.rw-stage { position: relative; display: grid; place-items: center; width: min(58vw, 230px); margin-top: 6px; }
+.rw-sheet .hook-go.hook-chest { width: 100%; }
+.rw-sheet .hook-chest:focus-visible { outline: 3px dashed #fffbf180; outline-offset: 2px; }
+.rw-sheet.opened .hook-chest .lid { transform: translateY(-20%) rotate(-16deg); transition: transform 260ms cubic-bezier(.2,1.6,.4,1); }
+.rw-sheet.opened .hook-chest .seam { opacity: 1; }
+.rw-sheet.opened .hook-chest::before { opacity: 1; scale: 1.3; }
+.rw-sheet.charging:not(:has(.hook-pips .on)) .rw-chest svg { animation: chest-wiggle 1600ms 1800ms var(--ease) infinite; }
+.rw-sheet .hook-pips i:not(.on) { border-color: #fffbf1; background: transparent; }
+.rw-sheet .hook-pips i.on { border-color: #17171c; }
+.rw-sheet .hook-how { padding: 6px 16px; background: #fffbf11f; color: #fffbf1; font-size: 1rem; }
+.rw-sheet.charging .hook-how { background: var(--ys-yellow); color: #17171c; }
+/* After the chest: the gems in a row, and the bar to the next card look with a mark at each unlock. */
+.rw-gems { display: grid; grid-template-columns: repeat(var(--count), minmax(0, 1fr)); gap: 4px; width: min(100%, 350px); margin: 2px 0 0; padding: 0; list-style: none; --lock: #3a3b46; --lock-edge: #0b0b0f; }
+.rw-gems li { display: grid; }
+.rw-gems svg { display: block; width: 100%; height: auto; overflow: visible; }
+.rw-gems .gem-glow { display: none; }
+.rw-track { position: relative; width: min(calc(100% - 48px), 300px); margin: 12px 0 44px; }
+.rw-bar { height: 14px; overflow: hidden; border-radius: 99px; background: #fffbf11f; box-shadow: inset 0 2px 0 #0003; }
+.rw-fill { display: block; width: calc(var(--n) * 100%); min-width: 14px; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ffd92e, #ff9b4a 55%, #ff7eb6); box-shadow: inset 0 3px 0 #fff6; transform-origin: left center; }
+.rw-marks { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+.rw-marks li { position: absolute; top: -9px; left: calc(var(--at) * 100%); display: grid; justify-items: center; gap: 2px; transform: translateX(-50%); }
+.rw-marks .rw-swatch { width: 18px; box-shadow: 0 2px 0 #0006; filter: grayscale(.9) brightness(.6); transition: filter 300ms; }
+.rw-marks li.on .rw-swatch { filter: none; }
+.rw-marks b { margin-top: 3px; font-size: .74rem; font-weight: 850; line-height: 1; color: #fffbf180; }
+.rw-marks small { font-size: .66rem; font-weight: 750; line-height: 1; color: #fffbf166; }
+.rw-marks li.on b { color: #fffbf1; }
+.rw-closest { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 12px; width: min(100%, 350px); padding: 10px 14px 10px 10px; border: 2px dashed #fffbf126; border-radius: 18px; background: none; color: #fffbf1; text-align: left; font: inherit; cursor: default; --lock: #4a4b57; --lock-edge: #0b0b0f; }
+.rw-closest .gem-art svg { display: block; width: 100%; height: auto; overflow: visible; }
+.rw-closest > span:last-child { display: grid; gap: 1px; }
+.rw-closest small { color: #fffbf180; font-size: .72rem; font-weight: 800; }
+.rw-closest b { font-size: .98rem; font-weight: 850; letter-spacing: -.02em; }
+.rw-closest span span { color: #fffbf1b3; font-size: .82rem; font-weight: 650; line-height: 1.3; }
+.rw-later { min-height: 44px; margin-top: -6px; padding: 0 18px; border: 0; border-radius: 999px; background: none; color: #fffbf1b3; font-size: .95rem; font-weight: 800; cursor: pointer; }
+/* A new card look: a real card, drawn in it, tilted and bobbing. */
+.rw-look-stage { width: min(44vw, 176px); aspect-ratio: 9 / 16; margin-block: 8px 12px; }
+.rw-look-card { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 16px; background: #fffbf11a; box-shadow: 0 0 0 2px #fffbf133, 0 22px 50px #000b; rotate: -4deg; animation: gem-bob 3.4s 1.2s ease-in-out infinite; }
+.rw-look-card img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.rw-holo .rw-look-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, #fff8 48%, #ffe9f6aa 52%, transparent 65%) 0 0 / 300% 100%; mix-blend-mode: screen; animation: rw-sheen 2.8s .8s ease-in-out infinite; }
+.rw-gold .rw-look-card { box-shadow: 0 0 0 2px #ffcf3d, 0 0 40px #ffcf3d55, 0 22px 50px #000b; }
+@keyframes rw-sheen { 0% { background-position: 100% 0; } 60%, 100% { background-position: 0 0; } }
+/* Mini cards that stand for each look: a cream card with a yellow block, then foil, dark, or a gold frame. */
+.rw-swatch { position: relative; display: block; aspect-ratio: 9 / 16; border: 2px solid #17171c; border-radius: 4px; background: linear-gradient(#ffd92e, #ffd92e) 50% 42% / 68% 30% no-repeat, #fffbf1; }
+.rw-swatch.rw-holo { background: linear-gradient(#ffd92e, #ffd92e) 50% 42% / 68% 30% no-repeat, linear-gradient(135deg, #ffc2e2, #fff0a3 30%, #bdf3e0 55%, #c3dcff 78%, #ffd0b8) 0 0 / 200% 200%; animation: rw-foil 4s ease-in-out infinite alternate; }
+.rw-swatch.rw-midnight { background: linear-gradient(#ffd92e, #ffd92e) 50% 42% / 68% 30% no-repeat, #24242d; }
+.rw-swatch.rw-gold { border-color: #9a6a06; background: linear-gradient(#ffd92e, #ffd92e) 50% 42% / 60% 26% no-repeat, #fffbf1; box-shadow: inset 0 0 0 2.5px #f2b81f; }
+@keyframes rw-foil { to { background-position: 50% 42%, 100% 100%; } }
+/* The chooser in Settings. */
+.rw-pick { display: grid; gap: 8px; }
+.rw-pick-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.rw-pick-head b { font-weight: 800; }
+.rw-pick-head span { color: var(--muted); font-size: .8rem; font-weight: 700; }
+.rw-pick-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.rw-opt { position: relative; display: grid; justify-items: center; align-content: start; gap: 3px; min-height: 96px; padding: 9px 4px 8px; border: 2px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--text); font: inherit; cursor: pointer; transition: translate 90ms var(--ease), box-shadow 90ms var(--ease), border-color 160ms; }
+.rw-opt .rw-swatch { width: 28px; margin-bottom: 3px; }
+.rw-opt b { font-size: .8rem; font-weight: 850; letter-spacing: -.02em; }
+.rw-opt small { color: var(--muted); font-size: .68rem; font-weight: 700; }
+.rw-opt[aria-checked="true"] { border-color: var(--text); box-shadow: 0 3px 0 var(--text); }
+.rw-opt[aria-checked="true"] small { color: var(--text); font-weight: 850; }
+.rw-opt:active { translate: 0 2px; box-shadow: none; }
+.rw-lock { position: absolute; top: 50%; left: 50%; display: none; width: 16px; height: 16px; translate: -50% -50%; padding: 2px; border-radius: 50%; background: #17171c; fill: none; stroke: #fffbf1; stroke-width: 2.6; stroke-linecap: round; }
+.rw-opt.locked .rw-swatch { filter: grayscale(1) opacity(.45); }
+.rw-opt.locked .rw-lock { display: block; }
+.rw-opt.locked { border-style: dashed; }
+.info-sheet .rw-pick { margin: 14px 0 4px; }
+/* Paid: the gold chest, and the new cards fanning up out of it. */
+.rw-paid-stage { margin-top: 150px; }
+.rw-fan { position: absolute; z-index: 0; left: 50%; top: 52%; width: 0; height: 0; }
+.rw-fan img { position: absolute; left: 0; top: 0; width: 92px; aspect-ratio: 9 / 16; border-radius: 10px; box-shadow: 0 0 0 2px #fffbf140, 0 14px 30px #000a; opacity: 0; transform: translate(-50%, 40%) scale(.2); }
+.rw-paid-stage .rw-chest { z-index: 1; }
+/* Home: the cabinet's bar says what gems are for, and each kept chat whose chest is still shut shows it. */
+.rw-track.rw-home { width: calc(100% - 26px); margin: 8px auto 38px; }
+.rw-home .rw-bar { height: 12px; background: var(--line); box-shadow: none; }
+.rw-home .rw-marks b { color: var(--muted); }
+.rw-home .rw-marks small { color: var(--muted); opacity: .8; }
+.rw-home .rw-marks li.on b { color: var(--text); }
+.rw-home .rw-marks .rw-swatch { filter: grayscale(.85) opacity(.6); box-shadow: none; }
+.rw-home .rw-marks li.on .rw-swatch { filter: none; }
+.rw-home-line { margin-top: -6px; color: var(--muted); font-size: .88rem; font-weight: 650; line-height: 1.4; }
+.rw-home-line b { color: var(--text); font-weight: 850; }
+.rw-tile-chest { position: absolute; top: 52px; right: 10px; width: 42px; pointer-events: none; }
+.rw-tile-chest svg { display: block; width: 100%; height: auto; overflow: visible; animation: chest-wiggle 2600ms 1s var(--ease) infinite; }
+.rw-tile-chest .seam, .rw-tile-chest .shine { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .rw-look-card, .rw-holo .rw-look-card::after, .rw-swatch.rw-holo, .rw-tile-chest svg, .rw-sheet .rw-chest svg { animation: none !important; }
+  .rw-sheet.opened .hook-chest .lid { transition: none; }
+}
+/* ===== end REWARDS: QUESTS, CHESTS, CARD LOOKS ===== */
 </style>
 </head>
 <body>
@@ -3563,6 +3696,7 @@ const sfx = (() => {
     combo: level => { const base = 523 * 2 ** ((Math.min(level, 6) - 1) / 12 * 2); notes([base, base * 1.26, base * 1.5], .055, { length: .3, type: 'sine', peak: .17 }); if (level >= 3) rush({ at: .12, length: .3, peak: .1, from: 2000, to: 7000, q: 1 }); }, // the streak climbing
     lightning: () => { rush({ length: .09, peak: .28, from: 7000, q: .5 }); rush({ at: .06, length: .25, peak: .14, from: 3000, to: 900, q: .7 }); thump({ at: .03, peak: .4, from: 120, to: 45 }); }, // a combo milestone
     badge: () => { notes([659, 880, 1109, 1319, 1760], .06, { length: .5, type: 'sine', peak: .16 }); thump({ peak: .25 }); }, // a badge earned
+    quest: step => { const f = [784, 988, 1175][Math.min(Math.max(step || 1, 1), 3) - 1]; bell(f, { length: .14, peak: .1 }); bell(f * 1.5, { at: .07, length: .3, peak: .09 }); }, // a quest ticked (REWARDS), higher for each one
   };
   function play(name, arg) {
     if (!on || !ctx || ctx.state === 'closed' || document.hidden) return;
@@ -3646,8 +3780,8 @@ async function loadLicence(announce = false) {
   if (licence && await licenceValid(licence)) unlockPack(announce);
 }
 
-function paint(card) {
-  card.draw(canvas.getContext('2d'));
+function paint(card, look = state.chat ? cardLook() : 'classic') {
+  drawLooked(card, canvas.getContext('2d'), look); // REWARDS: the card look picked (Classic draws exactly as before)
   return new Promise((resolve, reject) => {
     canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Could not draw card')), 'image/png');
   });
@@ -5051,6 +5185,7 @@ function redraw(unlockedNow) {
     for (const i of seen) viewedCards.add(i);
     go(firstNew, false);
     layoutDeck();
+    rewardsPaid(firstNew); // REWARDS: the gold chest the new cards fly out of
   });
 }
 function buyStatus(message) {
@@ -6428,8 +6563,8 @@ function chargeHow(n) {
     : matchMedia('(hover: hover) and (pointer: fine)').matches ? 'Click it 3 times' : 'Tap it 3 times';
 }
 // The chest, drawn: body, lid (its own group, so it can lift), lock, a light seam between them and a passing shine.
-function chestSvg(rare) {
-  const [body, band, lid, lock] = rare ? ['#ff7eb6', '#74c5ff', '#ffa3cd', '#ffd92e'] : ['#4fb0f5', '#ff9b4a', '#86cbff', '#ffd92e'];
+function chestSvg(rare, gold = cardLook() === 'gold') { // gold: the Gold card look (REWARDS), and the paid chest
+  const [body, band, lid, lock] = gold ? ['#f5b81f', '#fff1a8', '#ffd447', rare ? '#ff7eb6' : '#fffbf1'] : rare ? ['#ff7eb6', '#74c5ff', '#ffa3cd', '#ffd92e'] : ['#4fb0f5', '#ff9b4a', '#86cbff', '#ffd92e'];
   const k = '#17171c';
   return `<svg viewBox="0 0 120 104" aria-hidden="true">
     <ellipse cx="60" cy="99" rx="44" ry="5" fill="#17171c33"/>
@@ -7305,6 +7440,7 @@ function isCalm() {
   if (document.hidden || document.querySelector('dialog[open]') || !$('rewind').hidden || !$('loading').hidden || !$('threads').hidden) return false;
   if ((IN_APP && $('intro')) || !$('hook').hidden || stripView.classList.contains('dragging') || stripView.classList.contains('settling')) return false;
   if (!$('landing').hidden) return !document.documentElement.classList.contains('guide-open');
+  if (rewardsHold()) return false; // REWARDS: the last card's chest is still shut, and the gems come out of it
   return !$('result').hidden && $('gallery').hidden && state.index >= 0 && state.index === finaleSlide();
 }
 function waitForCalm() {
@@ -7738,7 +7874,7 @@ function drawLibrary() {
     // First visit: one compact card. The start button above stays the only thing to do.
     const teaser = tag('div', 'lib-teaser', '');
     const copy = document.createElement('div');
-    copy.append(tag('h2', '', 'Your chats will live here'), tag('p', '', `Every recap waits here to reopen. Gems mark your milestones, like a perfect quiz or a 10,000-message chat: tap one to see how to earn it.`));
+    copy.append(tag('h2', '', 'Your chats will live here'), tag('p', '', `Every recap waits here to reopen. Finish one to open its chest of gems. Gems unlock card looks: Holo at 3, Midnight at 6, Gold for all ${GEMS.length}. Tap a gem to see how to earn it.`));
     const row = tag('ul', 'gem-row', '');
     row.style.setProperty('--count', GEMS.length);
     row.setAttribute('aria-label', `Gems: 0 of ${GEMS.length}`);
@@ -7802,6 +7938,7 @@ function drawLibrary() {
         meta.append(tag('span', '', `${peopleCount(chat.people)} · ${names.get(chat.top) || chat.top} leads`), tag('span', '', range));
         open.append(tag('span', 'lib-name', group), big, tag('span', 'lib-unit', chat.messages === 1 ? 'message' : 'messages'), meta);
         open.addEventListener('click', () => openChat(chat.id));
+        rewardsTile(chat, open); // REWARDS: a chest still shut at its last card
         const remove = tag('button', 'lib-remove', '');
         remove.type = 'button';
         remove.setAttribute('aria-label', `Remove ${group}`);
@@ -7851,6 +7988,7 @@ function drawLibrary() {
     const grid = tag('ul', 'gem-grid', '');
     for (const item of list) { const li = document.createElement('li'); li.append(gemButton(item, 'gem-cell', true)); grid.append(li); }
     cabinet.append(ghead, meter, grid);
+    rewardsCabinet(meter); // REWARDS: the bar says what gems unlock
     blocks.push(cabinet);
     // Invite your group
     const invite = tag('div', 'invite', '');
@@ -7898,10 +8036,12 @@ function libraryRendered(fromUpload) {
 // shared(): a card was shared or saved (from the deck, or from a favourite in the app).
 function libraryShared() {
   if (fromFile || faveDialog?.open) earn('shared');
+  rewardsShared(); // REWARDS: the share quest
 }
 // The quiz worker calls this when the quiz ends; the deck worker each time a card comes to the front.
 globalThis.yapstatsQuizDone = ({ score, total } = {}) => {
   if (fromFile && total >= 3 && score === total) earn('quiz');
+  rewardsQuiz(); // REWARDS: the quiz quest
 };
 const deckSeen = { cards: null, seen: new Set() };
 globalThis.yapstatsCardShown = index => {
@@ -7910,6 +8050,7 @@ globalThis.yapstatsCardShown = index => {
   if (Number.isInteger(index) && index >= 0 && index < state.cards.length) deckSeen.seen.add(index);
   if (fromFile && state.cards.length && deckSeen.seen.size === state.cards.length) earn('allcards');
   waitForCalm();
+  rewardsCardShown(index); // REWARDS: quests and the finish chest
 };
 
 Promise.all([libAll('chats'), libAll('faves')]).then(([chats, faves]) => {
@@ -7923,6 +8064,895 @@ Promise.all([libAll('chats'), libAll('faves')]).then(([chats, faves]) => {
   countFriends();
 });
 /* ===== end LIBRARY, FAVOURITES, BADGES, REFERRALS ===== */
+/* ===== REWARDS: QUESTS, CHESTS, CARD LOOKS (worker: rewards) ===== */
+// Finishing a recap pays. Each recap of your own chat has three quests (play the quiz, see every card, share or save
+// one); its last card opens a "Recap complete" chest that holds the gems earned on the way and shows how close the
+// next card look is. Gems unlock card looks: Holo at 3, Midnight at 6, Gold for all of them. A purchase opens a gold
+// chest that the new cards fly out of. Nothing is random, nothing expires, nothing is for sale, and it all stays on
+// this device (localStorage). `var`s and function declarations: paint, isCalm and chestSvg can call in before this runs.
+var QUESTS_KEY = 'yapstats-quests', LOOK_KEY = 'yapstats-look';
+var rw = { quests: null, demo: {}, look: null, sheet: null, flow: '', key: null, waited: new Set(), timer: 0, beats: 0, checking: false, paid: null, toastTimer: 0 };
+var LOOKS = [
+  { key: 'classic', name: 'Classic', at: 0, line: 'The original cards.' },
+  { key: 'holo', name: 'Holo', at: 3, line: 'A foil sheen on every card you share and save.' },
+  { key: 'midnight', name: 'Midnight', at: 6, line: 'Dark cards, same bright colours. Easy on the eyes at 3am.' },
+  { key: 'gold', name: 'Gold', at: GEMS.length, line: 'A gold frame on every card, and every chest turns gold.' },
+];
+const RW_ICONS = {
+  quiz: '<path class="fill" d="M13.5 2 4 13.5h6.5L9.5 22 20 9.5h-6.5z"/>',
+  cards: '<rect x="8" y="3" width="12" height="16" rx="2.6"/><path d="M4.6 6.8v10.7a3.2 3.2 0 0 0 3.2 3.2h7.6"/>',
+  share: '<path d="M12 15V3m-4 4 4-4 4 4M5 12v8h14v-8"/>',
+  fave: '<path class="fill" d="M12 20.3s-7.6-4.5-9.5-9.2C1.2 7.9 3.2 4.4 6.8 4.4c2.2 0 3.7 1.3 5.2 3.1 1.5-1.8 3-3.1 5.2-3.1 3.6 0 5.6 3.5 4.3 6.7-1.9 4.7-9.5 9.2-9.5 9.2z"/>',
+  tick: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+};
+const rwIcon = (name, className = 'rw-icon') => `<svg class="${className}" viewBox="0 0 24 24" aria-hidden="true">${RW_ICONS[name]}</svg>`;
+const QUESTS = {
+  quiz: { name: 'Play the chat quiz', how: 'Tap Chat quiz on the first card.', toast: 'quiz played', color: '#ffd92e' },
+  cards: { name: 'See every card', how: 'Swipe through every card.', toast: 'every card seen', color: '#74c5ff' },
+  share: { name: 'Share or save a card', how: 'Tap Share or Save on any card.', toast: 'card shared', color: '#ff7eb6' },
+  fave: { name: 'Favourite a card', how: 'Tap the heart on any card.', toast: 'card favourited', color: '#ff9b4a' },
+};
+
+/* ---------- state ---------- */
+function rwStore() {
+  if (!rw.quests) try { rw.quests = JSON.parse(keep.get(QUESTS_KEY) || '{}') || {}; } catch { rw.quests = {}; }
+  return rw.quests;
+}
+// Keyed like the library keys a chat (its sig), worked out once per recap so renaming the group never moves it.
+function recapKey() {
+  const chat = state.chat;
+  if (!chat?.messages?.length) return null;
+  if (!chat.rewardKey) {
+    const first = chat.messages[0];
+    chat.rewardKey = lib.chats.find(item => item.id === chat.libraryId)?.sig || libHash(`${state.group}\u0000${first.t}\u0000${first.a}`);
+  }
+  return chat.rewardKey;
+}
+const ownRecap = () => fromFile && Boolean(state.chat);
+function questRecord() {
+  const key = recapKey();
+  if (!key) return {};
+  if (!ownRecap()) return rw.demo[key] ??= {}; // the sample: a demo that lives in memory and earns nothing
+  return rwStore()[key] ??= {};
+}
+const saveQuests = () => keep.set(QUESTS_KEY, JSON.stringify(rwStore()));
+// The three quests of the recap on screen. No quiz (a chat too small for one): favouriting a card stands in.
+const questKeys = () => [state.prediction ? 'quiz' : 'fave', 'cards', 'share'];
+const gemCount = () => GEMS.filter(gem => gems.earned[gem.key]).length;
+function lookState() {
+  if (!rw.look) {
+    let saved = {};
+    try { saved = JSON.parse(keep.get(LOOK_KEY) || '{}') || {}; } catch { /* unreadable: start again */ }
+    rw.look = { pick: LOOKS.some(look => look.key === saved.pick) ? saved.pick : 'classic', seen: Array.isArray(saved.seen) ? saved.seen : [] };
+  }
+  return rw.look;
+}
+const saveLook = () => keep.set(LOOK_KEY, JSON.stringify(lookState()));
+const lookOpen = look => gemCount() >= look.at;
+// The look cards are drawn in: the one picked, while it is still unlocked (it always is: gems are never lost).
+function cardLook() {
+  const look = LOOKS.find(item => item.key === lookState().pick);
+  return look && lookOpen(look) ? look.key : 'classic';
+}
+const nextLook = () => LOOKS.find(look => !lookOpen(look));
+// Looks unlocked but not yet celebrated. Classic never needs a party.
+const newLooks = () => LOOKS.filter(look => look.at && lookOpen(look) && !lookState().seen.includes(look.key));
+
+/* ---------- quests ---------- */
+function questDone(name) {
+  if (!state.chat || $('result').hidden || !questKeys().includes(name)) return;
+  const record = questRecord();
+  if (record[name]) return;
+  record[name] = Date.now();
+  if (ownRecap()) saveQuests();
+  drawStrip(name);
+  sfx.play('quest', questKeys().filter(key => record[key]).length);
+  feel('success');
+  questToast(`Quest done: ${QUESTS[name].toast}`);
+}
+// Hooks from the library (yapstatsCardShown, yapstatsQuizDone) and the deck (shared).
+function rewardsCardShown(index) {
+  if (!state.chat || $('result').hidden) return;
+  if (state.cards.length && deckSeen.cards === state.cards && deckSeen.seen.size === state.cards.length) questDone('cards');
+  drawStrip();
+  if (index === finaleSlide()) finishSoon();
+}
+function rewardsQuiz() { questDone('quiz'); }
+function rewardsShared() { if (!faveDialog?.open) questDone('share'); }
+heart.addEventListener('click', () => { if (heart.getAttribute('aria-pressed') === 'true') questDone('fave'); });
+
+// The strip: three small pips next to the progress bar. Tap it for the quest list.
+const strip = tag('button', 'rw-strip', '');
+strip.type = 'button';
+strip.addEventListener('click', () => { feel('tap'); sfx.play('tap'); openSheet('finish'); });
+{
+  const top = tag('div', 'rw-top', '');
+  $('progress').before(top);
+  top.append($('progress'), strip);
+}
+const toastBox = tag('p', 'rw-toast', '');
+toastBox.setAttribute('role', 'status');
+toastBox.hidden = true;
+$('viewer').append(toastBox);
+function questToast(message) {
+  clearTimeout(rw.toastTimer);
+  toastBox.innerHTML = `${rwIcon('tick')}<span></span>`;
+  toastBox.querySelector('span').textContent = message;
+  toastBox.hidden = false;
+  if (!reducedMotion.matches) toastBox.animate([{ opacity: 0, transform: 'translateY(-10px) scale(.9)' }, { opacity: 1, transform: 'none' }], { duration: 480, easing: SPRING });
+  rw.toastTimer = setTimeout(() => {
+    const hide = () => { toastBox.hidden = true; };
+    if (reducedMotion.matches) return hide();
+    toastBox.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(-6px)' }], { duration: 220, easing: 'ease-in' }).onfinish = hide;
+  }, 2300);
+}
+function drawStrip(popped) {
+  const record = questRecord(), keys = questKeys(), done = keys.filter(key => record[key]).length;
+  strip.hidden = !state.chat;
+  strip.classList.toggle('all', done === keys.length);
+  strip.setAttribute('aria-label', `Quests: ${done} of ${keys.length} done. Show quests`);
+  if (strip.dataset.keys !== keys.join() + done) {
+    strip.dataset.keys = keys.join() + done;
+    strip.innerHTML = keys.map(key => `<i class="rw-pip${record[key] ? ' done' : ''}" style="--q: ${QUESTS[key].color}">${rwIcon(key)}${rwIcon('tick', 'rw-pip-tick')}</i>`).join('');
+  }
+  const pip = popped && strip.children[keys.indexOf(popped)];
+  if (pip && !reducedMotion.matches) {
+    pip.animate([{ transform: 'scale(.5)' }, { transform: 'scale(1.45)', offset: .4 }, { transform: 'none' }], { duration: 700, easing: SPRING });
+    const ring = tag('b', 'rw-pip-ring', '');
+    pip.append(ring);
+    ring.animate([{ opacity: .9, transform: 'scale(.6)' }, { opacity: 0, transform: 'scale(2.1)' }], { duration: 560, easing: 'cubic-bezier(.2,.75,.25,1)' }).onfinish = () => ring.remove();
+  }
+}
+// A new recap on screen: draw its strip (render calls mountStory, which calls activate, which calls yapstatsCardShown).
+
+/* ---------- the finish chest: at the last card, once per recap ---------- */
+// Waits like the gem reveal does (isCalm, held over a second), and holds the gem reveal back until the chest is open,
+// so the gems come out of it.
+function chestWaiting() { return ownRecap() && !questRecord().chest; }
+function rewardsHold() { return !rw.checking && !$('result').hidden && state.index === finaleSlide() && chestWaiting(); }
+function finishSoon() {
+  if (rw.timer || !chestWaiting() || rw.waited.has(recapKey())) return;
+  rw.beats = 0;
+  rw.timer = setInterval(() => {
+    rw.checking = true;
+    const calm = isCalm();
+    rw.checking = false;
+    if (state.index !== finaleSlide() || !chestWaiting()) { clearInterval(rw.timer); rw.timer = 0; return; }
+    rw.beats = calm ? rw.beats + 1 : 0;
+    if (rw.beats < 3) return;
+    clearInterval(rw.timer);
+    rw.timer = 0;
+    rw.waited.add(recapKey()); // shown by itself once a visit: after that the strip opens it
+    openSheet('finish');
+  }, 520);
+}
+
+function sheetView() {
+  if (rw.sheet) return rw.sheet;
+  const sheet = rw.sheet = document.createElement('dialog');
+  sheet.className = 'gem-reveal rw-sheet';
+  sheet.setAttribute('aria-labelledby', 'rwTitle');
+  sheet.innerHTML = '<div class="gem-rays" aria-hidden="true"></div><button class="rw-x" type="button"></button><div class="rw-body"></div>';
+  sheet.querySelector('.rw-x').addEventListener('click', () => {
+    feel('tap');
+    if (rw.flow === 'paid' && !sheet.classList.contains('opened')) sfx.play('skip');
+    closeRewards();
+  });
+  sheet.addEventListener('cancel', event => { event.preventDefault(); closeRewards(); });
+  sheet.addEventListener('close', () => {
+    if (rw.flow === 'gems') return; // handing over to the gem reveal; it comes back here
+    const paid = rw.flow === 'paid';
+    rw.flow = '';
+    sheet.getAnimations({ subtree: true }).forEach(animation => animation.cancel());
+    drawStrip();
+    if (paid) { stripView.focus({ preventScroll: true }); landNewCard(); }
+    if (!$('landing').hidden) drawLibrary();
+    waitForCalm();
+    looksSoon();
+  });
+  document.body.append(sheet);
+  return sheet;
+}
+function closeRewards() {
+  const sheet = rw.sheet;
+  if (!sheet?.open) return;
+  if (reducedMotion.matches) return sheet.close();
+  sheet.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: 'ease-in', fill: 'forwards' }).onfinish = () => sheet.close();
+}
+// The gem reveal closed: if it came out of the chest, come back to show the bar filling.
+document.addEventListener('close', event => {
+  if (event.target !== gemDialog) return;
+  if (rw.flow !== 'gems') return void looksSoon(); // a gem that crossed an unlock: its celebration follows
+  rw.flow = 'progress';
+  rw.sheet.showModal();
+  fillSheet('progress');
+}, true);
+
+function openSheet(mode, extra) {
+  const sheet = sheetView();
+  if (document.querySelector('dialog[open]') && !sheet.open) return false;
+  if (sheet.open) sheet.getAnimations().forEach(animation => animation.cancel());
+  rw.flow = mode;
+  if (!sheet.open) sheet.showModal();
+  fillSheet(mode, extra);
+  return true;
+}
+
+// One screen, four states: finish (quests, then the chest), progress (gems and the next look), look (an unlock) and paid.
+function fillSheet(mode, extra) {
+  const sheet = rw.sheet, body = sheet.querySelector('.rw-body'), close = sheet.querySelector('.rw-x');
+  sheet.dataset.mode = mode;
+  sheet.classList.remove('opened', 'charging');
+  sheet.style.setProperty('--charge', 0);
+  sheet.style.setProperty('--gem', mode === 'paid' || cardLook() === 'gold' ? '#ffcf3d' : mode === 'look' ? '#74c5ff' : '#ffd92e');
+  close.innerHTML = mode === 'paid' ? 'Skip' : CLOSE_ICON;
+  close.className = mode === 'paid' ? 'rw-x rw-skip' : 'rw-x';
+  close.setAttribute('aria-label', mode === 'paid' ? 'Skip to my new cards' : 'Close');
+  if (mode === 'finish') return fillFinish(body);
+  if (mode === 'progress') return fillProgress(body);
+  if (mode === 'look') return fillLook(body, extra);
+  if (mode === 'paid') return fillPaid(body, extra);
+}
+
+function fillFinish(body) {
+  const record = questRecord(), keys = questKeys(), opened = Boolean(record.chest), demo = !ownRecap();
+  const fresh = body.dataset.for !== `${recapKey()}:finish`;
+  body.dataset.for = `${recapKey()}:finish`;
+  const done = keys.filter(key => record[key]).length;
+  const list = tag('ul', 'rw-quests', '');
+  list.setAttribute('aria-label', `Quests, ${done} of ${keys.length} done`);
+  for (const key of keys) {
+    const quest = QUESTS[key], li = tag('li', record[key] ? 'rw-q done' : 'rw-q', '');
+    li.style.setProperty('--q', quest.color);
+    li.innerHTML = `<span class="rw-qi">${rwIcon(key)}</span><span class="rw-qt"><b></b><small></small></span><span class="rw-qc">${rwIcon('tick')}</span>`;
+    li.querySelector('b').textContent = quest.name;
+    li.querySelector('small').textContent = record[key] ? 'Done' : quest.how;
+    list.append(li);
+  }
+  const kicker = tag('p', 'gem-kicker', demo ? 'Sample recap' : done === keys.length ? 'Recap complete · every quest done' : 'Recap complete');
+  const title = tag('h2', 'rw-title', demo ? 'Quests' : `${state.group || 'Your group chat'}, done.`);
+  title.id = 'rwTitle';
+  const parts = [kicker, title, list];
+  if (demo) {
+    parts.push(tag('p', 'rw-line', 'In your own recaps, each quest helps earn gems, and the last card opens a chest of them.'));
+  } else if (opened) {
+    const again = tag('button', 'gem-go', 'See my gems');
+    again.type = 'button';
+    again.addEventListener('click', () => { feel('tap'); fillSheet('progress'); });
+    parts.push(tag('p', 'rw-line', 'Chest opened. Gems still to earn wait in the cabinet on the home screen.'), again);
+  } else {
+    const stage = tag('div', 'rw-stage', '');
+    const chest = tag('button', 'hook-go hook-chest rw-chest', '');
+    chest.type = 'button';
+    chest.setAttribute('aria-label', 'Open the chest: 0 of 3 taps');
+    chest.innerHTML = rwChest();
+    const pips = tag('span', 'hook-pips', '');
+    pips.setAttribute('aria-hidden', 'true');
+    pips.append(tag('i', '', ''), tag('i', '', ''), tag('i', '', ''));
+    stage.append(chest);
+    parts.push(stage, pips, tag('span', 'hook-how', chargeHow(0)));
+    chest.addEventListener('click', () => tapChest('finish'));
+    rw.sheet.classList.add('charging');
+  }
+  body.replaceChildren(...parts);
+  (body.querySelector('.rw-chest, .gem-go') || rw.sheet.querySelector('.rw-x')).focus({ preventScroll: true });
+  if (!fresh) return;
+  sfx.play('finale');
+  if (reducedMotion.matches) { parts.forEach(part => enter(part)); return; }
+  // In order: the words, each quest (the done ones tick with a rising note), then the chest drops in.
+  enter(kicker, 60); enter(title, 140);
+  [...list.children].forEach((li, i) => {
+    enter(li, 300 + i * 260);
+    if (!li.classList.contains('done')) return;
+    li.classList.remove('done');
+    setTimeout(() => {
+      if (!li.isConnected) return;
+      li.classList.add('done');
+      sfx.play('quest', i + 1);
+      feel('pop');
+      li.querySelector('.rw-qc').animate([{ transform: 'scale(0) rotate(-40deg)' }, { transform: 'scale(1.35)', offset: .45 }, { transform: 'none' }], { duration: 560, easing: SPRING });
+    }, 520 + i * 260);
+  });
+  parts.slice(3).forEach((part, i) => part.animate(i ? [{ opacity: 0 }, { opacity: 1 }]
+    : [{ opacity: 0, transform: 'translateY(-60%) scale(.6) rotate(-8deg)' }, { opacity: 1, transform: 'none' }],
+  { duration: i ? 400 : 900, delay: 1150 + keys.length * 120 + i * 120, easing: SPRING, fill: 'backwards' }));
+}
+
+// The chest: three taps, each a bigger jolt, more light from the seam, a higher note and a harder tap. The third
+// throws the lid open (the paid chest's lid blows off), with a burst. What's inside is always the same: never random.
+function rwChest(gold = false) {
+  rw.ids = (rw.ids || 0) + 1;
+  return chestSvg(false, gold || cardLook() === 'gold').replaceAll('chestLid', `rwLid${rw.ids}x`);
+}
+function tapChest(mode) {
+  const sheet = rw.sheet, chest = sheet.querySelector('.rw-chest');
+  if (!chest || sheet.classList.contains('opened')) return;
+  const n = Number(sheet.style.getPropertyValue('--charge') || 0) + 1;
+  if (n > 3) return;
+  sheet.style.setProperty('--charge', n);
+  sheet.querySelectorAll('.hook-pips i')[n - 1]?.classList.add('on');
+  sheet.querySelector('.hook-how').textContent = chargeHow(n);
+  chest.setAttribute('aria-label', `Open the chest: ${n} of 3 taps`);
+  sfx.play('charge', n);
+  feel(n === 1 ? 'rigid' : 'heavy', n);
+  if (n === 3) {
+    sheet.classList.add('opened');
+    sheet.classList.remove('charging');
+    sfx.play('lightning');
+  }
+  if (!reducedMotion.matches) {
+    const svg = chest.querySelector('svg'), a = [5, 9, 14][n - 1];
+    svg.animate([{ transform: 'none' }, { transform: `translateY(-${5 + n * 4}%) scale(${1.05 + n * .04}, ${.95 - n * .025})` }, { transform: 'none' }], { duration: 340, easing: SPRING });
+    chest.animate([0, -1, 1, -.7, .45, -.2, 0].map(k => ({ transform: `translateX(${(k * a).toFixed(1)}px) rotate(${(k * n * 1.6).toFixed(2)}deg)` })), { duration: 300 + n * 50, easing: 'ease-out' });
+  }
+  if (n < 3) return;
+  setTimeout(() => {
+    if (!sheet.open) return;
+    sfx.play('burst');
+    feel('success');
+    chestBurst(chest, mode === 'paid');
+    if (mode === 'paid') return paidOpen();
+    finishOpen();
+  }, reducedMotion.matches ? 120 : 360);
+}
+function chestBurst(chest, blowLid) {
+  if (reducedMotion.matches) return;
+  const stage = chest.parentElement, layer = tag('div', 'burst', '');
+  layer.setAttribute('aria-hidden', 'true');
+  Object.assign(layer.style, { left: '50%', top: '42%' });
+  const colours = ['#ffd92e', '#ff7eb6', '#74c5ff', '#ff9b4a', '#3fd6c0', '#fffbf1'];
+  const ring = tag('b', '', '');
+  layer.append(ring);
+  ring.animate([{ transform: 'scale(.3)', opacity: 1 }, { transform: 'scale(4.4)', opacity: 0 }], { duration: 620, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' });
+  for (let i = 0; i < 44; i++) { // evenly round the chest, never random: the same burst every time
+    const bit = tag('i', ['bar', 'dot', 'bubble'][i % 3], '');
+    bit.style.background = colours[i % colours.length];
+    layer.append(bit);
+    const angle = i / 44 * Math.PI * 2, dist = 110 + (i * 37 % 5) * 26, x = Math.cos(angle) * dist * 1.2, y = Math.sin(angle) * dist - 50, spin = (i % 2 ? 1 : -1) * (180 + i * 11);
+    bit.animate([
+      { transform: 'translate(0, 0) scale(.3) rotate(0deg)', opacity: 1 },
+      { transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(1) rotate(${(spin * .7).toFixed(0)}deg)`, opacity: 1, offset: .6 },
+      { transform: `translate(${(x * 1.1).toFixed(1)}px, ${(y * 1.1 + 90).toFixed(1)}px) scale(.8) rotate(${spin}deg)`, opacity: 0 },
+    ], { duration: 1000 + (i % 5) * 90, easing: 'cubic-bezier(.12,.75,.3,1)', fill: 'forwards' });
+  }
+  stage.append(layer);
+  Promise.all(layer.getAnimations({ subtree: true }).map(a => a.finished)).then(() => layer.remove(), () => layer.remove());
+  const lid = chest.querySelector('.lid');
+  if (blowLid) lid.animate([{ transform: 'translateY(-20%) rotate(-16deg)' }, { transform: 'translate(-30%, -420%) rotate(-75deg)', opacity: 0 }], { duration: 700, easing: 'cubic-bezier(.2,.6,.3,1)', fill: 'forwards' });
+}
+function finishOpen() {
+  const record = questRecord();
+  record.chest = Date.now();
+  saveQuests();
+  rw.before = gemCount() - gemQueue.length; // gems held in the queue are the ones in the chest
+  rw.found = gemQueue.length;
+  drawLibrary();
+  setTimeout(() => {
+    if (!rw.sheet.open) return;
+    if (gemQueue.length) { // out of the chest: the gem reveal, one gem at a time, then back here
+      rw.flow = 'gems';
+      rw.sheet.close();
+      showGem(null);
+      return;
+    }
+    rw.flow = 'progress';
+    fillSheet('progress');
+  }, reducedMotion.matches ? 300 : 900);
+}
+
+// After the chest: every gem in a row, the bar to the next look, and the closest gem still to earn.
+const CLOSEST = ['shared', 'fave', 'allcards', 'quiz', 'three', 'crowd', 'big', 'first', 'friend', 'friends'];
+function fillProgress(body) {
+  const total = GEMS.length, have = gemCount(), from = Math.max(0, Math.min(have, rw.before ?? have)), found = rw.found || 0;
+  rw.before = rw.found = undefined;
+  body.dataset.for = '';
+  const kicker = tag('p', 'gem-kicker', found ? `+${found} ${found === 1 ? 'gem' : 'gems'} from this chest` : 'Your gems');
+  const title = tag('h2', 'rw-title', `${have} of ${total} gems`);
+  title.id = 'rwTitle';
+  const row = tag('ul', 'rw-gems', '');
+  row.style.setProperty('--count', total);
+  row.setAttribute('aria-label', `${have} of ${total} gems earned`);
+  const earnedOrder = GEMS.filter(gem => gems.earned[gem.key]).sort((a, b) => gems.earned[a.key] - gems.earned[b.key]).map(gem => gem.key);
+  for (const gem of GEMS) {
+    const li = document.createElement('li'), rank = earnedOrder.indexOf(gem.key);
+    li.append(gemSvg(gem, rank >= 0, GEMS.indexOf(gem)));
+    if (rank >= from) li.className = 'new';
+    row.append(li);
+  }
+  const track = lookTrack(have, from);
+  const next = nextLook(), line = tag('p', 'rw-line', '');
+  if (next) line.innerHTML = `<b>${next.at - have} more ${next.at - have === 1 ? 'gem' : 'gems'}</b> to unlock <b>${next.name}</b> cards.`;
+  else line.innerHTML = '<b>Every gem.</b> Gold cards and gold chests are yours.';
+  const parts = [kicker, title, row, track, line];
+  const closest = CLOSEST.map(key => GEMS.find(gem => gem.key === key)).find(gem => gem && !gems.earned[gem.key]);
+  if (closest) {
+    const hint = tag('button', 'rw-closest', '');
+    hint.type = 'button';
+    const art = tag('span', 'gem-art', '');
+    art.append(gemSvg(closest, false));
+    const words = tag('span', '', '');
+    const progress = closest.key === 'three' ? ` (${Math.min(2, gems.chats.length)} of 3 so far)` : '';
+    words.append(tag('small', '', 'Closest gem'), tag('b', '', closest.name), tag('span', '', `${closest.hint}${progress}.`));
+    hint.append(art, words);
+    hint.setAttribute('aria-label', `Closest gem: ${closest.name}. ${closest.hint}${progress}.`);
+    hint.addEventListener('click', () => { feel('tap'); sfx.play('tap'); }); // nothing to open: it is the instruction
+    parts.push(hint);
+  }
+  // A look unlocked by this chest: the button leads to its celebration, at the reader's pace.
+  const fresh = newLooks().at(-1);
+  const go = tag('button', 'gem-go', fresh ? `See ${fresh.name} cards` : $('result').hidden ? 'Done' : 'Back to my recap');
+  go.type = 'button';
+  go.addEventListener('click', () => { feel('tap'); if (fresh && newLooks().length) showLook(); else closeRewards(); });
+  parts.push(go);
+  body.replaceChildren(...parts);
+  go.focus({ preventScroll: true });
+  if (reducedMotion.matches) { parts.forEach(part => enter(part)); return; }
+  parts.forEach((part, i) => enter(part, 60 + i * 70));
+  [...row.querySelectorAll('li.new')].forEach((li, i) => li.animate([{ transform: 'scale(0) rotate(-30deg)', opacity: 0 }, { transform: 'scale(1.4)', opacity: 1, offset: .5 }, { transform: 'none', opacity: 1 }],
+    { duration: 700, delay: 380 + i * 160, easing: SPRING, fill: 'backwards' }));
+  fillTrack(track, from, have, 700 + found * 160);
+}
+// The bar: gems so far, marked where each look unlocks. Used on the chest screen and in the home cabinet.
+function lookTrack(have, from = have) {
+  const total = GEMS.length, track = tag('div', 'rw-track', '');
+  track.setAttribute('aria-hidden', 'true');
+  track.style.setProperty('--n', from / total);
+  const bar = tag('div', 'rw-bar', '');
+  bar.append(tag('span', 'rw-fill', ''));
+  const marks = tag('ol', 'rw-marks', '');
+  for (const look of LOOKS.slice(1)) {
+    const mark = tag('li', from >= look.at ? 'on' : '', '');
+    mark.dataset.at = look.at;
+    mark.style.setProperty('--at', look.at / total);
+    mark.innerHTML = `<i class="rw-swatch rw-${look.key}"></i><b>${look.name}</b><small>${look.at}</small>`;
+    marks.append(mark);
+  }
+  track.append(bar, marks);
+  return track;
+}
+function fillTrack(track, from, to, delay = 0, done = () => {}) {
+  const total = GEMS.length;
+  if (from === to || reducedMotion.matches) {
+    track.style.setProperty('--n', to / total);
+    track.querySelectorAll('.rw-marks li').forEach(mark => mark.classList.toggle('on', to >= Number(mark.dataset.at)));
+    return void done();
+  }
+  setTimeout(() => {
+    if (!track.isConnected) return;
+    const fill = track.querySelector('.rw-fill'), steps = to - from;
+    track.style.setProperty('--n', to / total);
+    fill.animate([{ transform: `scaleX(${from / to})` }, { transform: 'none' }], { duration: 500 + steps * 220, easing: 'cubic-bezier(.3,.7,.2,1)' });
+    for (let g = from + 1; g <= to; g++) setTimeout(() => {
+      if (!track.isConnected) return;
+      sfx.play('tick', g * 3);
+      feel('combo', Math.min(5, g - from));
+      const mark = track.querySelector(`.rw-marks li[data-at="${g}"]`);
+      if (!mark) return;
+      mark.classList.add('on');
+      sfx.play('badge');
+      feel('success');
+      mark.animate([{ transform: 'translateX(-50%) scale(.6)' }, { transform: 'translateX(-50%) scale(1.35)', offset: .45 }, { transform: 'translateX(-50%)' }], { duration: 640, easing: SPRING });
+    }, (g - from) * (500 + steps * 220) / steps);
+    setTimeout(done, 520 + steps * 220);
+  }, delay);
+}
+
+/* ---------- card looks: the celebration and the chooser ---------- */
+function looksSoon() {
+  if (!newLooks().length || rw.looksTimer) return;
+  let beats = 0;
+  rw.looksTimer = setInterval(() => {
+    beats = isCalm() && !gemQueue.length && !rewardsHold() ? beats + 1 : 0;
+    if (!newLooks().length) { clearInterval(rw.looksTimer); rw.looksTimer = 0; return; }
+    if (beats < 3) return;
+    clearInterval(rw.looksTimer);
+    rw.looksTimer = 0;
+    showLook();
+  }, 520);
+}
+async function showLook() {
+  const fresh = newLooks();
+  if (!fresh.length || rw.showing) return;
+  const look = fresh.at(-1); // the newest; any earlier ones arrive with it
+  rw.showing = true;
+  const url = await previewCard(look.key); // painted first, so the card lands whole
+  rw.showing = false;
+  if (!newLooks().length) return;
+  const extra = { look, also: fresh.slice(0, -1), url };
+  if (rw.sheet?.open) { rw.flow = 'look'; fillSheet('look', extra); }
+  else if (!openSheet('look', extra)) return void looksSoon(); // something else is open: try again when calm
+  lookState().seen.push(...fresh.map(item => item.key));
+  saveLook();
+}
+function fillLook(body, { look, also = [], url }) {
+  body.dataset.for = '';
+  const kicker = tag('p', 'gem-kicker', 'New card look unlocked');
+  const stage = tag('div', `rw-look-stage rw-${look.key}`, '');
+  const card = tag('div', 'rw-look-card', '');
+  stage.append(card);
+  if (url) card.append(Object.assign(new Image(), { src: url, alt: '' }));
+  const title = tag('h2', 'rw-title', `${look.name} cards`);
+  title.id = 'rwTitle';
+  const line = tag('p', 'gem-how', `${look.line} Unlocked with ${look.at === GEMS.length ? 'every gem' : `${look.at} gems`}.${also.length ? ` ${new Intl.ListFormat('en-GB').format(also.map(item => item.name))} unlocked too.` : ''}`);
+  const use = tag('button', 'gem-go', `Use ${look.name}`);
+  use.type = 'button';
+  use.addEventListener('click', () => { feel('success'); sfx.play('select'); pickLook(look.key); closeRewards(); });
+  const later = tag('button', 'rw-later', 'Not now');
+  later.type = 'button';
+  later.addEventListener('click', () => { feel('tap'); closeRewards(); });
+  const parts = [kicker, stage, title, line, use, later];
+  body.replaceChildren(...parts);
+  use.focus({ preventScroll: true });
+  if (reducedMotion.matches) { sfx.play('unlocked'); parts.forEach(part => enter(part)); return; }
+  feel('soft');
+  stage.animate([{ transform: 'translateY(-40%) scale(.4) rotate(-14deg)', opacity: 0 }, { opacity: 1, offset: .2 }, { transform: 'none', opacity: 1 }], { duration: 1000, easing: SPRING, fill: 'backwards' });
+  setTimeout(() => { if (stage.isConnected) { sfx.play('unlocked'); feel('success'); } }, 320);
+  [kicker, title, line, use, later].forEach((part, i) => enter(part, 280 + i * 80));
+}
+// A real card in the new look: the first card of the open recap, or the sample chat's.
+async function previewCard(look) {
+  try {
+    const card = state.cards[0] || recapFor(parseChat(demoChat()), 2026, 'Flat 12', name => name).cards[0];
+    return URL.createObjectURL(await paint(card, look));
+  } catch { return null; }
+}
+async function pickLook(key) {
+  const before = cardLook();
+  lookState().pick = key;
+  saveLook();
+  drawPickers();
+  document.documentElement.dataset.look = cardLook();
+  if (cardLook() === before || !state.chat || $('result').hidden) return;
+  // Redraw the open recap in the new look, on the same card, with the cards already seen still seen.
+  const at = state.index, seen = [...viewedCards], hooked = [...hookedCards];
+  await render();
+  for (const title of hooked) hookedCards.add(title);
+  for (const i of seen) viewedCards.add(i);
+  if (at > 0) { go(Math.min(at, lastSlide()), false); layoutDeck(); }
+}
+// The chooser, where the settings live (the recap's Settings, and the app's settings sheet).
+const pickers = [];
+function lookPicker() {
+  const box = tag('div', 'rw-pick', '');
+  box.setAttribute('role', 'radiogroup');
+  box.setAttribute('aria-labelledby', `rwPick${pickers.length}`);
+  const head = tag('p', 'rw-pick-head', '');
+  head.innerHTML = `<b id="rwPick${pickers.length}">Card look</b><span></span>`;
+  const row = tag('div', 'rw-pick-row', '');
+  for (const look of LOOKS) {
+    const option = tag('button', 'rw-opt', '');
+    option.type = 'button';
+    option.dataset.look = look.key;
+    option.setAttribute('role', 'radio');
+    option.innerHTML = `<span class="rw-swatch rw-${look.key}">${rwIcon('lock', 'rw-lock')}</span><b>${look.name}</b><small></small>`;
+    option.addEventListener('click', () => {
+      if (!lookOpen(look)) {
+        feel('warning');
+        sfx.play('oops');
+        head.querySelector('span').textContent = `${look.at - gemCount()} more ${look.at - gemCount() === 1 ? 'gem' : 'gems'} for ${look.name}`;
+        if (!reducedMotion.matches) option.animate([0, -6, 6, -4, 3, 0].map(x => ({ transform: `translateX(${x}px)` })), { duration: 360 });
+        return;
+      }
+      if (lookState().pick === look.key) return;
+      feel('select');
+      sfx.play('select');
+      pickLook(look.key);
+    });
+    row.append(option);
+  }
+  box.append(head, row);
+  pickers.push(box);
+  drawPickers();
+  return box;
+}
+function drawPickers() {
+  const have = gemCount(), pick = cardLook();
+  for (const box of pickers) {
+    box.querySelector('.rw-pick-head span').textContent = `${have} of ${GEMS.length} gems`;
+    for (const option of box.querySelectorAll('.rw-opt')) {
+      const look = LOOKS.find(item => item.key === option.dataset.look), open = lookOpen(look);
+      option.classList.toggle('locked', !open);
+      option.setAttribute('aria-checked', String(pick === look.key));
+      option.querySelector('small').textContent = open ? (pick === look.key ? 'On' : look.at ? `${look.at} gems` : 'Default') : `${look.at - have} more`;
+      option.setAttribute('aria-label', open ? `${look.name}${pick === look.key ? ', in use' : ''}` : `${look.name}, locked: ${look.at - have} more ${look.at - have === 1 ? 'gem' : 'gems'}`);
+    }
+  }
+}
+$('again').before(lookPicker());
+$('sheetGuide').closest('.sheet-rows').after(lookPicker());
+for (const toggle of [$('settings'), $('infoBtn')]) toggle?.addEventListener(toggle.tagName === 'DETAILS' ? 'toggle' : 'click', drawPickers);
+
+/* ---------- drawing a card in its look ---------- */
+// Classic draws exactly as before. Holo and Gold are a last pass over the finished card; Midnight swaps the palette as it
+// draws (background dark, words on it light, accents as they were). Every number, word and position stays the same.
+function drawLooked(card, c, look) {
+  if (look === 'midnight') drawMidnight(card, c);
+  else card.draw(c);
+  if (look !== 'holo' && look !== 'gold') return;
+  c.save();
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.globalAlpha = 1;
+  if (look === 'holo') holoPass(c);
+  else goldPass(c);
+  c.restore();
+}
+// Holo: a pale rainbow foil laid over the card (multiply keeps dark words dark), fine diagonal foil lines, a faint sheen
+// and a few glints in the margins, never over the words.
+function holoPass(c) {
+  c.globalCompositeOperation = 'multiply';
+  const foil = c.createLinearGradient(0, 0, W, H);
+  [['#ffe0f0', 0], ['#fff5c9', .18], ['#d9f9ec', .38], ['#dde9ff', .58], ['#ffe4d8', .8], ['#ffe0f0', 1]].forEach(([colour, at]) => foil.addColorStop(at, colour));
+  c.fillStyle = foil;
+  c.fillRect(0, 0, W, H);
+  c.globalCompositeOperation = 'soft-light';
+  for (let i = -H, k = 0; i < W; i += 96, k++) { // foil bands, cycling through the rainbow, soft at both edges
+    const band = c.createLinearGradient(i, 0, i + 96, 0), colour = ['#ff7eb6', '#ffd92e', '#3fd6c0', '#74c5ff'][k % 4];
+    band.addColorStop(0, colour + '00'); band.addColorStop(.5, colour + 'aa'); band.addColorStop(1, colour + '00');
+    c.setTransform(1, 0, -.6, 1, H * .6, 0); // sheared, so the bands run up to the right
+    c.fillStyle = band;
+    c.fillRect(i, 0, 96, H);
+  }
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.globalAlpha = 1;
+  c.globalCompositeOperation = 'screen';
+  const sheen = c.createLinearGradient(0, H * .25, W, H * .62);
+  [[0, 0], [.45, .12], [.5, .16], [.55, .12], [1, 0]].forEach(([at, alpha]) => sheen.addColorStop(at, `rgba(255,255,255,${alpha})`));
+  c.fillStyle = sheen;
+  c.fillRect(0, 0, W, H);
+  c.globalCompositeOperation = 'source-over';
+  for (const [x, y, r] of [[38, 260, 16], [W - 36, 520, 12], [36, 1120, 10], [W - 38, 1500, 16], [W - 60, 40, 9], [60, H - 40, 9]]) {
+    c.fillStyle = '#fffbf1';
+    c.beginPath();
+    for (let i = 0; i < 8; i++) { const a = -Math.PI / 2 + i * Math.PI / 4, d = i % 2 ? r * .28 : r; c.lineTo(x + d * Math.cos(a), y + d * Math.sin(a)); }
+    c.fill();
+  }
+}
+// Gold: a gold frame round the edge, outside the margins, with a stud at each corner.
+function goldPass(c) {
+  const gold = c.createLinearGradient(0, 0, W, H);
+  [['#fff3b0', 0], ['#f2b81f', .22], ['#ffe27a', .45], ['#c98f0e', .7], ['#ffe9a0', .86], ['#e0a417', 1]].forEach(([colour, at]) => gold.addColorStop(at, colour));
+  const frame = (inset, radius, width, style) => {
+    c.lineWidth = width;
+    c.strokeStyle = style;
+    c.beginPath();
+    c.roundRect(inset, inset, W - 2 * inset, H - 2 * inset, radius);
+    c.stroke();
+  };
+  frame(29, 50, 24, gold);
+  frame(16, 62, 3, '#7a5208');
+  frame(42, 38, 3, '#7a5208');
+  frame(35, 44, 2, 'rgba(255,255,255,.6)');
+  for (const [x, y] of [[29, 29], [W - 29, 29], [29, H - 29], [W - 29, H - 29], [W / 2, 29], [W / 2, H - 29]]) {
+    c.fillStyle = '#7a5208';
+    c.beginPath(); c.moveTo(x, y - 24); c.lineTo(x + 24, y); c.lineTo(x, y + 24); c.lineTo(x - 24, y); c.fill();
+    c.fillStyle = '#fff6c8';
+    c.beginPath(); c.moveTo(x, y - 17); c.lineTo(x + 17, y); c.lineTo(x, y + 17); c.lineTo(x - 17, y); c.fill();
+    c.fillStyle = '#e8a90f';
+    c.beginPath(); c.moveTo(x, y); c.lineTo(x + 17, y); c.lineTo(x, y + 17); c.lineTo(x - 17, y); c.fill();
+  }
+}
+// Midnight: draw the card twice. First its surfaces only, small, with the background in a key colour: that map says
+// what lies under each word and line. Then the card itself, with the background dark, words and strokes that sit on it
+// light, dividers and the background's own pattern dimmed, and every other colour (posters, art, accents) as it was.
+var midnightMap = null;
+const hexRgb = hex => {
+  const h = String(hex).trim().toLowerCase();
+  if (!/^#[0-9a-f]{6}([0-9a-f]{2})?$/.test(h)) return null;
+  return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+};
+const rgbHex = rgb => '#' + rgb.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+const mixRgb = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t);
+const lum = ([r, g, b]) => [r, g, b].map(v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }).reduce((s, v, k) => s + v * [.2126, .7152, .0722][k], 0);
+function drawMidnight(card, c) {
+  midnightMap ??= Object.assign(document.createElement('canvas'), { width: W / 4, height: H / 4 });
+  const m = midnightMap.getContext('2d', { willReadFrequently: true });
+  let back = null;
+  m.setTransform(.25, 0, 0, .25, 0, 0);
+  m.clearRect(0, 0, W, H);
+  card.draw(ctxProxy(m, {
+    fillRect(x, y, w, h) {
+      if (x <= 0 && y <= 0 && w >= W && h >= H) { back ??= m.fillStyle; m.fillStyle = '#00ff00'; }
+      m.fillRect(x, y, w, h);
+    },
+    fillText() {}, stroke() {}, strokeRect() {},
+  }));
+  const backRgb = hexRgb(back);
+  if (!backRgb || lum(backRgb) < .2) { card.draw(c); return; } // already a dark card
+  const map = m.getImageData(0, 0, W / 4, H / 4).data;
+  const keyed = (x, y) => {
+    const i = (Math.min(H / 4 - 1, Math.max(0, y / 4 | 0)) * W / 4 + Math.min(W / 4 - 1, Math.max(0, x / 4 | 0))) * 4;
+    return map[i] < 90 && map[i + 1] > 180 && map[i + 2] < 90;
+  };
+  const onBack = ([x0, y0, x1, y1]) => { // most of the points across the box are background
+    let yes = 0;
+    for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) yes += keyed(x0 + (x1 - x0) * (.1 + i * .2), y0 + (y1 - y0) * (.2 + j * .3));
+    return yes > 7;
+  };
+  const dark = mixRgb(backRgb, [24, 24, 31], .88), light = [255, 251, 241], soft = mixRgb(light, backRgb, .3);
+  const near = rgb => Math.hypot(...rgb.map((v, k) => v - backRgb[k])) < 90;
+  const ink = (colour, box) => { // a word or a stroke: light if it sits on the background
+    const rgb = hexRgb(colour);
+    if (!rgb || !onBack(box)) return colour;
+    if (lum(rgb) < .02) return rgbHex(light);
+    if (near(rgb)) return rgbHex(mixRgb(dark, rgb, .3)); // the background's own pattern, dimmed
+    return lum(rgb) < .25 ? rgbHex(soft) : colour;
+  };
+  const shape = (colour, box) => { // a shape: the background colour goes dark; small marks in its hue (pattern, dividers) dim
+    const rgb = hexRgb(colour);
+    if (!rgb || !onBack(box)) return colour;
+    if (Math.hypot(...rgb.map((v, k) => v - backRgb[k])) < 4) return rgbHex(dark);
+    const w = box[2] - box[0], h = box[3] - box[1];
+    return near(rgb) && (w * h < 24000 || Math.min(w, h) < 10) ? rgbHex(mixRgb(dark, rgb, .3)) : colour;
+  };
+  let path = null, fill = INK, line = INK;
+  const stack = [];
+  const grow = (x, y, r = 0) => {
+    const t = c.getTransform(), p = t.transformPoint(new DOMPoint(x, y)), s = Math.hypot(t.a, t.b) * r;
+    path ??= [Infinity, Infinity, -Infinity, -Infinity];
+    path = [Math.min(path[0], p.x - s), Math.min(path[1], p.y - s), Math.max(path[2], p.x + s), Math.max(path[3], p.y + s)];
+  };
+  const pad = (box, d) => [box[0] - d, box[1] - d, box[2] + d, box[3] + d];
+  card.draw(ctxProxy(c, {
+    set fillStyle(value) { fill = value; c.fillStyle = value; },
+    get fillStyle() { return fill; },
+    set strokeStyle(value) { line = value; c.strokeStyle = value; },
+    get strokeStyle() { return line; },
+    save() { stack.push([fill, line]); c.save(); },
+    restore() { [fill, line] = stack.pop() || [fill, line]; c.restore(); },
+    beginPath() { path = null; c.beginPath(); },
+    moveTo(x, y) { grow(x, y); c.moveTo(x, y); },
+    lineTo(x, y) { grow(x, y); c.lineTo(x, y); },
+    arc(x, y, r, ...rest) { grow(x, y, r); c.arc(x, y, r, ...rest); },
+    rect(x, y, w, h) { grow(x, y); grow(x + w, y + h); c.rect(x, y, w, h); },
+    roundRect(x, y, w, h, r) { grow(x, y); grow(x + w, y + h); c.roundRect(x, y, w, h, r); },
+    fillRect(x, y, w, h) {
+      if (x <= 0 && y <= 0 && w >= W && h >= H) c.fillStyle = rgbHex(dark);
+      else if (typeof fill === 'string') c.fillStyle = shape(fill, [x, y, x + w, y + h]);
+      c.fillRect(x, y, w, h);
+      c.fillStyle = fill;
+    },
+    fill(...args) {
+      if (typeof fill === 'string' && path) c.fillStyle = shape(fill, path);
+      c.fill(...args);
+      c.fillStyle = fill;
+    },
+    stroke(...args) {
+      if (typeof line === 'string' && path) c.strokeStyle = ink(line, pad(path, c.lineWidth / 2));
+      c.stroke(...args);
+      c.strokeStyle = line;
+    },
+    fillText(value, x, y, max) {
+      if (typeof fill === 'string') {
+        const size = Number(/(\d+(?:\.\d+)?)px/.exec(c.font)?.[1] || 40), width = Math.min(c.measureText(value).width, max ?? Infinity);
+        const left = c.textAlign === 'right' || c.textAlign === 'end' ? x - width : c.textAlign === 'center' ? x - width / 2 : x;
+        const p = c.getTransform().transformPoint(new DOMPoint(left, y));
+        c.fillStyle = ink(fill, [p.x, p.y - size * .7, p.x + width, p.y - size * .05]);
+      }
+      c.fillText(value, x, y, max);
+      c.fillStyle = fill;
+    },
+  }));
+}
+// A drawing context that runs the given overrides and passes everything else to the real one.
+function ctxProxy(real, overrides) {
+  return new Proxy(real, {
+    get(target, prop) {
+      const own = Object.getOwnPropertyDescriptor(overrides, prop);
+      if (own?.get) return own.get();
+      if (own) return own.value;
+      const value = target[prop];
+      return typeof value === 'function' ? value.bind(target) : value;
+    },
+    set(target, prop, value) {
+      const own = Object.getOwnPropertyDescriptor(overrides, prop);
+      if (own?.set) own.set(value);
+      else target[prop] = value;
+      return true;
+    },
+  });
+}
+
+/* ---------- the paid moment: a gold chest the new cards fly out of ---------- */
+// Called by redraw once a purchase (or a restore) has drawn the paid cards and the deck is on the first new one.
+function rewardsPaid(firstNew) {
+  const cards = state.cards.slice(firstNew, firstNew + 5);
+  if (!cards.length) return;
+  rw.paid = { firstNew, cards };
+  if (!openSheet('paid', rw.paid)) { // something else is open (the email question): wait for it
+    const retry = setInterval(() => {
+      if (!rw.paid || $('result').hidden) return clearInterval(retry);
+      if (!document.querySelector('dialog[open]')) { clearInterval(retry); openSheet('paid', rw.paid); }
+    }, 400);
+  }
+}
+function fillPaid(body, { cards }) {
+  body.dataset.for = '';
+  const kicker = tag('p', 'gem-kicker', 'Full recap unlocked');
+  const title = tag('h2', 'rw-title', 'Your new cards are in here');
+  title.id = 'rwTitle';
+  const stage = tag('div', 'rw-stage rw-paid-stage', '');
+  const chest = tag('button', 'hook-go hook-chest rw-chest', '');
+  chest.type = 'button';
+  chest.setAttribute('aria-label', 'Open the chest: 0 of 3 taps');
+  chest.innerHTML = rwChest(true);
+  chest.addEventListener('click', () => tapChest('paid'));
+  const fan = tag('div', 'rw-fan', '');
+  fan.setAttribute('aria-hidden', 'true');
+  for (const card of cards) fan.append(Object.assign(new Image(), { src: card.url, alt: '', decoding: 'async' }));
+  stage.append(fan, chest);
+  const pips = tag('span', 'hook-pips', '');
+  pips.setAttribute('aria-hidden', 'true');
+  pips.append(tag('i', '', ''), tag('i', '', ''), tag('i', '', ''));
+  const how = tag('span', 'hook-how', chargeHow(0));
+  const go = tag('button', 'gem-go', 'See my new cards');
+  go.type = 'button';
+  go.hidden = true;
+  go.addEventListener('click', () => { feel('tap'); closeRewards(); });
+  body.replaceChildren(kicker, title, stage, pips, how, go);
+  rw.sheet.classList.add('charging');
+  chest.focus({ preventScroll: true });
+  sfx.play('reveal');
+  if (reducedMotion.matches) { [kicker, title, stage, pips, how].forEach(part => enter(part)); return; }
+  enter(kicker, 60); enter(title, 140);
+  stage.animate([{ opacity: 0, transform: 'translateY(-50%) scale(.5) rotate(-10deg)' }, { opacity: 1, transform: 'none' }], { duration: 950, delay: 260, easing: SPRING, fill: 'backwards' });
+  setTimeout(() => { if (stage.isConnected) { feel('heavy'); sfx.play('pop'); } }, 520);
+  enter(pips, 700); enter(how, 760);
+}
+function paidOpen() {
+  const sheet = rw.sheet, body = sheet.querySelector('.rw-body'), count = rw.paid?.cards.length || 0;
+  const fan = body.querySelector('.rw-fan'), images = [...fan.children];
+  body.querySelector('.rw-title').textContent = state.cards.length - rw.paid.firstNew > 1 ? `${state.cards.length - rw.paid.firstNew} new cards` : 'Your new card';
+  body.querySelector('.hook-how').textContent = 'Unlocked';
+  const close = sheet.querySelector('.rw-x');
+  close.className = 'rw-x';
+  close.innerHTML = CLOSE_ICON;
+  close.setAttribute('aria-label', 'Close');
+  const go = body.querySelector('.gem-go');
+  go.hidden = false;
+  go.focus({ preventScroll: true });
+  images.forEach((image, i) => { // out of the chest, up into a fan: thrown in order, each a beat after the last
+    const spread = count > 1 ? i / (count - 1) - .5 : 0, x = spread * 230, rot = spread * 34, y = -150 - (1 - Math.abs(spread) * 2) * 40;
+    const out = `translate(calc(-50% + ${x.toFixed(0)}px), ${y.toFixed(0)}px) scale(1) rotate(${rot.toFixed(1)}deg)`;
+    if (reducedMotion.matches) return Object.assign(image.style, { transform: out, opacity: 1 });
+    image.animate([{ transform: 'translate(-50%, 40%) scale(.2) rotate(0deg)', opacity: 0 }, { opacity: 1, offset: .15 }, { transform: out, opacity: 1 }],
+      { duration: 900, delay: 120 + i * 110, easing: SPRING, fill: 'both' });
+    setTimeout(() => { if (sheet.open) { sfx.play('swipe'); feel('soft'); } }, 160 + i * 110);
+  });
+  if (reducedMotion.matches) return void enter(go);
+  enter(go, 600 + count * 110);
+}
+// Back on the deck: the first new card lands with a little bounce.
+function landNewCard() {
+  const paid = rw.paid;
+  rw.paid = null;
+  if (!paid || reducedMotion.matches) return;
+  stripView.children[state.index]?.firstElementChild?.animate([{ transform: 'translateY(-30px) scale(.9)', opacity: .4 }, { transform: 'none', opacity: 1 }], { duration: 700, easing: SPRING });
+  sfx.play('reveal');
+  feel('success');
+}
+
+/* ---------- home: the cabinet says what gems are for ---------- */
+function rewardsCabinet(meter) {
+  const have = gemCount(), next = nextLook();
+  const track = lookTrack(have);
+  track.classList.add('rw-home');
+  meter.replaceWith(track);
+  const line = tag('p', 'rw-home-line', '');
+  line.innerHTML = next ? `Gems unlock card looks. <b>${next.at - have} more</b> for <b>${next.name}</b>.` : 'Every gem: <b>Gold cards</b> are yours. Pick a look in Settings.';
+  track.after(line);
+}
+function rewardsTile(chat, open) {
+  if (rwStore()[chat.sig]?.chest) return;
+  const badge = tag('span', 'rw-tile-chest', '');
+  badge.innerHTML = rwChest();
+  badge.setAttribute('aria-hidden', 'true');
+  open.append(badge);
+  open.setAttribute('aria-label', `${open.getAttribute('aria-label')}. A chest waits at its last card`);
+}
+document.documentElement.dataset.look = cardLook();
+looksSoon();
+/* ===== end REWARDS: QUESTS, CHESTS, CARD LOOKS ===== */
 })();</script>
 </body>
 </html>
