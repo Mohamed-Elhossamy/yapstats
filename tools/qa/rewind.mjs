@@ -181,7 +181,6 @@ for (const [width, height, mobile] of [[390, 844, true], [375, 812, true], [1280
   // the main button (first visit: Get my chat, which opens the guided export), then the sample link under it
   assert.ok(spots[0][1] <= spots[1][0] && spots[1][1] <= height, JSON.stringify(spots));
   ok(`${width}px: the main button, then the sample link, all above the fold`);
-  if (!mobile) { assert.equal(await page.isVisible('#desktopNote'), true); ok('desktop: the on-a-computer hint is still there'); }
   if (!mobile) {
     await page.setInputFiles('#file', 'flat7-chat.txt'); await page.waitForSelector('#rewind:not([hidden])'); await page.keyboard.press('Escape');
     await page.waitForSelector('#prediction[open]'); await page.click('#guessClose');

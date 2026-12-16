@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="google-site-verification" content="FoYI_OkL-LZCcm1XIKG5K9ccwXiT-C5OTZuSLFCnlmQ">
 <meta name="apple-itunes-app" content="app-id=6839611903">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+5hETmLK/WibckUAhcAbJARGe7dtjRPZXox2606SRuo='; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FQ2mhasmDlzuEYTfoLWFUPuWE8d7YmnP8LBRkMZfIJw='; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Free WhatsApp chat analyser for groups: see who sends the most messages, busiest hour and top emojis as cards to share. Your chat stays on your device.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='y' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffe45c'/%3E%3Cstop offset='1' stop-color='%23ffc62a'/%3E%3C/linearGradient%3E%3Cg id='b'%3E%3Crect x='22.5' y='23.5' width='58' height='40' rx='10'/%3E%3Cpath d='M28.5 59.5V79.5L46.5 61.5z'/%3E%3C/g%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23y)'/%3E%3Cuse href='%23b' x='4' y='4' fill='%23c4961e'/%3E%3Cuse href='%23b' fill='%2317171c'/%3E%3Cg fill='%23ffd633'%3E%3Crect x='33.9' y='36.5' width='7.2' height='16' rx='3.6'/%3E%3Crect x='47.9' y='30.5' width='7.2' height='22' rx='3.6'/%3E%3Crect x='61.9' y='38.5' width='7.2' height='14' rx='3.6'/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
@@ -1100,6 +1100,27 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 .settings-panel .sound-setting[aria-pressed="true"]::after { background: #2fa957 radial-gradient(circle at 29px 50%, #fff 9px, transparent 9.5px); }
 .deck-setting .icon { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 @media (prefers-reduced-motion: reduce) { .hook-go svg { animation: none !important; } }
+/* The chest: the biggest cards open from a chest you tap three times. Each tap jolts it, the lid lifts a little and more
+   light leaks from the seam; the third throws the lid open in a flash, then the card turns over. The top talker's own card
+   is the rarer chest (pink and blue, a gem on the lock). Everything is drawn; what's inside is the card, never random. */
+.hook.charging .hook-logo { display: none; }
+.hook.charging { justify-content: space-evenly; }
+.hook-go.hook-chest { position: relative; width: min(58cqi, 240px); aspect-ratio: 1.15; border: 0; border-radius: 22%; background: none; box-shadow: none; overflow: visible; }
+.hook-go.hook-chest:active { translate: 0 2px; box-shadow: none; }
+.hook-chest svg { position: relative; width: 100%; height: 100%; overflow: visible; fill: initial; stroke: none; }
+.hook-chest::before { content: ""; position: absolute; left: 50%; top: 46%; width: 190%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none;
+  background: repeating-conic-gradient(#fff6 0 7deg, transparent 7deg 22deg); -webkit-mask: radial-gradient(closest-side, #000 18%, transparent 70%); mask: radial-gradient(closest-side, #000 18%, transparent 70%);
+  opacity: calc(var(--charge) / 3); scale: calc(.5 + var(--charge) * .2); animation: gem-rays 14s linear infinite; transition: opacity 260ms, scale 360ms var(--ys-pop); }
+.hook-chest .lid { transform-box: fill-box; transform-origin: 6% 100%; transform: translateY(calc(var(--charge) * -3%)) rotate(calc(var(--charge) * -2.6deg)); transition: transform 300ms var(--ys-pop); }
+.hook-chest .seam { opacity: calc(var(--charge) / 3); transition: opacity 200ms; }
+.hook-chest .shine { animation: chest-shine 2.4s 1s ease-in-out infinite; }
+@keyframes chest-shine { 0%, 60% { translate: -120px 0; } 100% { translate: 220px 0; } }
+.hook.open .hook-chest .lid { transform: translateY(-20%) rotate(-16deg); transition: transform 260ms cubic-bezier(.2,1.6,.4,1); }
+.hook.open .hook-chest .seam { opacity: 1; }
+.hook.open .hook-chest::before { opacity: 1; scale: 1.3; }
+.hook.charging:not(:has(.hook-pips .on)) .hook-chest svg { animation: chest-wiggle 1600ms 600ms var(--ease) infinite; } /* until the first tap, it hints */
+@keyframes chest-wiggle { 0%, 70%, 100% { rotate: 0deg; } 76% { rotate: -5deg; } 82% { rotate: 4deg; } 88% { rotate: -2deg; } 94% { rotate: 1deg; } }
+@media (prefers-reduced-motion: reduce) { .hook-chest::before, .hook-chest .shine { animation: none; } .hook-chest .lid { transition: none; } }
 /* ===== end DECK & REVEALS ===== */
 /* ===== CARD ART (worker: cards) ===== */
 /* ===== end CARD ART ===== */
@@ -6400,11 +6421,30 @@ function markCharges(cards, recap) {
   const talkers = cards.find(card => card.title === 'Top talkers');
   if (talkers) talkers.charge = 'Who runs this chat?';
   const own = recap?.people?.[0] ? cards.findLast?.(card => card.title === recap.people[0] && !card.teaser) : null;
-  if (own) own.charge = 'Who’s the main character?';
+  if (own) Object.assign(own, { charge: 'Who’s the main character?', rare: true });
 }
 function chargeHow(n) {
   return n === 1 ? 'Again!' : n === 2 ? 'One more…' : n >= 3 ? 'Here it comes'
-    : isVertical() ? 'Tap 3 times' : matchMedia('(hover: hover) and (pointer: fine)').matches ? 'Click 3 times' : 'Swipe up 3 times';
+    : matchMedia('(hover: hover) and (pointer: fine)').matches ? 'Click it 3 times' : 'Tap it 3 times';
+}
+// The chest, drawn: body, lid (its own group, so it can lift), lock, a light seam between them and a passing shine.
+function chestSvg(rare) {
+  const [body, band, lid, lock] = rare ? ['#ff7eb6', '#74c5ff', '#ffa3cd', '#ffd92e'] : ['#4fb0f5', '#ff9b4a', '#86cbff', '#ffd92e'];
+  const k = '#17171c';
+  return `<svg viewBox="0 0 120 104" aria-hidden="true">
+    <ellipse cx="60" cy="99" rx="44" ry="5" fill="#17171c33"/>
+    <path class="seam" d="M14 50h92" stroke="#fff6c8" stroke-width="9" stroke-linecap="round" style="filter: drop-shadow(0 0 6px #fff3a0) drop-shadow(0 0 14px #ffd92e)"/>
+    <g><rect x="12" y="48" width="96" height="48" rx="9" fill="${body}" stroke="${k}" stroke-width="4"/>
+      <rect x="28" y="48" width="12" height="48" fill="${band}" stroke="${k}" stroke-width="3"/><rect x="80" y="48" width="12" height="48" fill="${band}" stroke="${k}" stroke-width="3"/>
+      <path d="M18 88h84" stroke="#0002" stroke-width="5" stroke-linecap="round"/></g>
+    <g class="lid"><path d="M10 50V36c0-14 12-25 26-25h48c14 0 26 11 26 25v14z" fill="${lid}" stroke="${k}" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M28 12.5V50M80 12.5V50" stroke="${k}" stroke-width="3"/><path d="M29.5 14v34.5h9V13z M81.5 13v35.5h9V16z" fill="${band}"/>
+      <path d="M22 24c4-6 10-8 18-8" stroke="#fff9" stroke-width="4" stroke-linecap="round" fill="none"/>
+      <clipPath id="chestLid${rare ? 'R' : 'C'}"><path d="M10 50V36c0-14 12-25 26-25h48c14 0 26 11 26 25v14z"/></clipPath>
+      <rect class="shine" x="0" y="0" width="16" height="60" fill="#fff8" transform="skewX(-20)" clip-path="url(#chestLid${rare ? 'R' : 'C'})"/></g>
+    <rect x="50" y="40" width="20" height="24" rx="6" fill="${lock}" stroke="${k}" stroke-width="4"/>
+    ${rare ? '<path d="M60 45l5 5-5 8-5-8z" fill="#74c5ff" stroke="#17171c" stroke-width="2.5" stroke-linejoin="round"/>' : '<circle cx="60" cy="51" r="3.6" fill="#17171c"/><path d="M60 53v5" stroke="#17171c" stroke-width="3.4" stroke-linecap="round"/>'}
+  </svg>`;
 }
 
 // The hook screen is the card's back, laid exactly over it. A plain hook turns over by itself after a moment (or at a tap);
@@ -6425,17 +6465,18 @@ function showHook(card) {
     const pips = tag('span', 'hook-pips', '');
     pips.setAttribute('aria-hidden', 'true');
     pips.append(tag('i', '', ''), tag('i', '', ''), tag('i', '', ''));
-    const button = tag('button', 'hook-go', '');
+    const button = tag('button', 'hook-go hook-chest', '');
     button.type = 'button';
-    button.setAttribute('aria-label', 'Charge the reveal: 0 of 3');
-    button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6.5 6.5L12 5l6.5 6.5"/></svg>';
+    button.setAttribute('aria-label', 'Open the chest: 0 of 3 taps');
+    button.innerHTML = chestSvg(card.rare);
     const skip = tag('button', 'hook-skip', 'Skip');
     skip.type = 'button';
-    foot.append(pips, button, tag('span', 'hook-how', chargeHow(0)));
+    foot.append(button, pips, tag('span', 'hook-how', chargeHow(0)));
     hook.append(skip);
   } else foot.append(tag('span', 'hook-how', 'Tap to flip'));
   hook.append(foot);
   hook.classList.toggle('charging', charge);
+  hook.classList.remove('open');
   hook.style.setProperty('--charge', 0);
   hook.style.setProperty('--back', `url("${cardBack(false)}")`);
   slide?.classList.add('hooked');
@@ -6484,7 +6525,7 @@ function chargeHook() {
   hook.style.setProperty('--charge', n);
   hook.querySelectorAll('.hook-pips i')[n - 1]?.classList.add('on');
   hook.querySelector('.hook-how').textContent = chargeHow(n);
-  hook.querySelector('.hook-go').setAttribute('aria-label', `Charge the reveal: ${n} of 3`);
+  hook.querySelector('.hook-go').setAttribute('aria-label', `Open the chest: ${n} of 3 taps`);
   sfx.play('charge', n);
   feel(n === 1 ? 'rigid' : 'heavy', n);
   if (reducedMotion.matches) {
@@ -6493,6 +6534,9 @@ function chargeHook() {
   }
   const a = [4, 8, 12][n - 1], r = [1.2, 2.5, 4][n - 1], grow = n === 3 ? 1.09 : 1;
   cover.shake?.cancel();
+  if (n < 3) hook.querySelector('.hook-chest svg').animate([{ transform: 'none' }, { transform: `translateY(-${4 + n * 3}%) scale(${1.04 + n * .03}, ${.96 - n * .02})` }, { transform: 'none' }],
+    { duration: 320, easing: SPRING });
+  else { hook.classList.add('open'); sfx.play('lightning'); }
   cover.shake = hook.animate([0, -1, 1, -.7, .45, -.2, 0].map((k, i, all) => ({
     transform: `translateX(${(k * a).toFixed(1)}px) rotate(${(k * r).toFixed(2)}deg) scale(${(1 + (grow - 1) * i / (all.length - 1)).toFixed(3)})` })),
   { duration: n === 3 ? 380 : 300 + n * 40, easing: 'ease-out', fill: n === 3 ? 'forwards' : 'none' });
@@ -6587,7 +6631,7 @@ function burstFrom(image) {
 {
   const hook = $('hook');
   hook.addEventListener('pointerdown', event => {
-    if (!hookState || event.button > 0 || event.target.closest('button')) return;
+    if (!hookState || event.button > 0 || event.target.closest('.hook-skip')) return; // a swipe may start on the chest
     hookPress = { id: event.pointerId, x: event.clientX, y: event.clientY };
     hook.classList.add('held');
     hook.setPointerCapture?.(event.pointerId);
