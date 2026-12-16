@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="google-site-verification" content="FoYI_OkL-LZCcm1XIKG5K9ccwXiT-C5OTZuSLFCnlmQ">
 <meta name="apple-itunes-app" content="app-id=6839611903">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p8Z1agfIEUSCLE9uQYG5oSlT6xd9BGs8iVbEwi8nv+U='; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2ZxRiVYph/Ztbb6P4DlUjExS28Wh+3YvIbxnN5K7QIY='; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Free WhatsApp chat analyser for groups: see who sends the most messages, busiest hour and top emojis as cards to share. Your chat stays on your device.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='y' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffe45c'/%3E%3Cstop offset='1' stop-color='%23ffc62a'/%3E%3C/linearGradient%3E%3Cg id='b'%3E%3Crect x='22.5' y='23.5' width='58' height='40' rx='10'/%3E%3Cpath d='M28.5 59.5V79.5L46.5 61.5z'/%3E%3C/g%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23y)'/%3E%3Cuse href='%23b' x='4' y='4' fill='%23c4961e'/%3E%3Cuse href='%23b' fill='%2317171c'/%3E%3Cg fill='%23ffd633'%3E%3Crect x='33.9' y='36.5' width='7.2' height='16' rx='3.6'/%3E%3Crect x='47.9' y='30.5' width='7.2' height='22' rx='3.6'/%3E%3Crect x='61.9' y='38.5' width='7.2' height='14' rx='3.6'/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
@@ -272,9 +272,6 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 .prediction .actions .btn { min-height: 48px; padding-inline: 16px; }
 .prediction::backdrop { background: #17171c85; }
 .prediction h3 { font-size: clamp(1.5rem, 6vw, 2.15rem); line-height: 1.08; }
-.guess-choices { display: grid; gap: 8px; }
-.guess-choices .btn { justify-content: flex-start; text-align: left; overflow-wrap: anywhere; }
-.guess-choices .btn.selected { color: var(--on-accent); background: var(--accent); border-color: transparent; opacity: 1; }
 .story-tools, .result-actions { display: flex; justify-content: center; gap: 4px; margin: 5px auto 0; width: min(100%, 420px); }
 .story-tools { padding: 3px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
 .story-tools .btn { flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 5px 6px; border: 0; border-radius: 12px; background: transparent; font-size: clamp(.72rem, 2.8vw, .84rem); white-space: nowrap; }
@@ -361,11 +358,6 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 .rewind.is-done { cursor: default; pointer-events: none; }
 .rewind-skip, .rewind-tap { transition: opacity 200ms ease; }
 .rewind.is-done .rewind-skip, .rewind.is-done .rewind-tap { opacity: 0; }
-.prediction.from-intro::backdrop { background: transparent; }
-/* The intro's screens are always light, whatever the device theme, so the quiz on top of them is too:
-   light tokens here keep its buttons and names readable in dark mode. */
-.prediction.from-intro { --surface: #fffbf1; --surface-raised: #ece7d9; --text: #17171c; --muted: #575a63; --line: #d6d1c4; --action: #17171c; --on-action: #fff;
-  color-scheme: light; animation: none; margin: auto; border: 3px solid #17171c; background: var(--surface); color: var(--text); box-shadow: 9px 9px 0 #17171c; }
 .vh:focus { outline: none; } /* the hidden recap heading takes focus for screen readers; a ring there is a stray speck */
 /* Hook screens: one line before a key card. */
 .viewer { position: relative; }
@@ -702,6 +694,94 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 /* ===== HOME & GUIDED EXPORT (worker: home) ===== */
 /* ===== end HOME & GUIDED EXPORT ===== */
 /* ===== QUIZ (worker: quiz) ===== */
+/* The chat quiz: a full-screen lesson on cream, always light. Chunky tiles sink into their edge; a bottom sheet gives the verdict. */
+.quiz { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: var(--ys-cream); color: var(--ys-black); color-scheme: light; }
+.quiz[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.quiz::backdrop { background: var(--ys-cream); }
+.quiz-top { position: relative; z-index: 6; display: flex; align-items: center; gap: 10px; width: min(100%, 600px); margin-inline: auto; padding: max(12px, env(safe-area-inset-top)) 14px 0 8px; }
+.quiz-x { flex: none; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #17171c8c; cursor: pointer; transition: scale var(--ys-fast) var(--ys-pop), color var(--ys-fast); -webkit-tap-highlight-color: transparent; }
+.quiz-x:hover { color: var(--ys-black); }
+.quiz-x:active { scale: .86; }
+.quiz-x svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; }
+.quiz-bar { position: relative; flex: 1; height: 22px; border: 2.5px solid var(--ys-black); border-radius: 999px; background: #fff; overflow: hidden; isolation: isolate; }
+.quiz-fill { position: absolute; inset: 0; border-radius: inherit; background: var(--ys-yellow); box-shadow: inset 0 -4px 0 #0000001c, 2px 0 0 var(--ys-black); transform: translateX(calc(-100% + 22px)); transition: background-color var(--ys-mid); }
+.quiz-fill::after { content: ""; position: absolute; top: 4px; left: 12px; right: 9px; height: 4px; border-radius: 4px; background: #ffffffa6; } /* the shine */
+.quiz[data-combo] .quiz-fill { background: var(--ys-orange); }
+.quiz-bar.is-charged::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(100deg, transparent 35%, #fff 50%, transparent 65%); animation: quiz-spark 620ms ease-out both; pointer-events: none; }
+@keyframes quiz-spark { from { transform: translateX(-100%); } to { transform: translateX(100%); opacity: 0; } }
+.quiz-combo { flex: none; display: flex; align-items: center; justify-content: center; width: 64px; height: 44px; opacity: 0; font-size: 1.2rem; font-weight: 900; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.quiz-combo.is-on { opacity: 1; }
+.quiz-combo svg { position: relative; z-index: 3; width: 30px; height: 30px; margin-right: -2px; fill: var(--ys-yellow); stroke: var(--ys-black); stroke-width: 1.8; stroke-linejoin: round; rotate: 8deg; }
+.quiz-body { display: flex; flex-direction: column; gap: 12px; width: min(100%, 600px); min-height: 0; margin-inline: auto; padding: clamp(18px, 5svh, 44px) 20px calc(290px + env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; }
+.quiz-step { color: #17171c99; font-size: .92rem; font-weight: 820; font-variant-numeric: tabular-nums; }
+.quiz h3 { margin-bottom: clamp(10px, 3svh, 26px); font-size: clamp(2rem, 9vw, 2.75rem); font-weight: 900; }
+.quiz-tiles { display: grid; gap: 14px; }
+.quiz-tiles.is-emoji { grid-template-columns: 1fr 1fr; }
+.quiz-tile { position: relative; display: flex; align-items: center; gap: 14px; min-height: 66px; padding: 9px 14px 9px 10px; border: 2.5px solid var(--ys-black); border-radius: var(--ys-r-md); background: #fff; color: var(--ys-black); box-shadow: 0 var(--ys-edge) 0 var(--ys-black); font: inherit; font-size: 1.22rem; font-weight: 850; letter-spacing: -.025em; line-height: 1.15; text-align: left; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: translate 90ms var(--ease), box-shadow 90ms var(--ease), background-color var(--ys-mid) var(--ease), opacity var(--ys-mid); }
+.quiz-tile:hover:not(:disabled) { background: #fff8de; }
+.quiz-tile:active:not(:disabled), .quiz-tile.is-picked { translate: 0 var(--ys-edge); box-shadow: 0 0 0 var(--ys-black); }
+.quiz-tile.is-picked { background: #fff2b8; }
+.quiz-tile:focus-visible { outline: 3px solid var(--ys-blue); outline-offset: 3px; }
+.quiz-tile:disabled { cursor: default; }
+.quiz-tile.is-right { background: var(--ys-good); }
+.quiz-tile.is-wrong { background: var(--ys-bad); }
+.quiz-tile.is-dim { opacity: .42; }
+.quiz-avatar { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 2.5px solid var(--ys-black); border-radius: 50%; font-size: 1.2rem; font-weight: 900; letter-spacing: 0; }
+.quiz-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.quiz-key { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .quiz-key { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border: 2px solid #17171c2e; border-radius: 8px; color: #17171c80; font: 800 .85rem var(--sans); }
+  .quiz-tile:disabled .quiz-key { display: none; }
+}
+.quiz-tiles.is-emoji .quiz-tile { flex-direction: column; justify-content: center; min-height: 112px; padding: 12px; }
+.quiz-tiles.is-emoji .quiz-name { flex: none; font-size: 2.9rem; line-height: 1; text-align: center; }
+.quiz-tiles.is-emoji .quiz-key { position: absolute; top: 8px; left: 8px; }
+.quiz-tick { flex: none; width: 34px; height: 34px; padding: 6px; border: 2.5px solid var(--ys-black); border-radius: 50%; background: #fff; fill: none; stroke: var(--ys-black); stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
+.quiz-tiles.is-emoji .quiz-tick { position: absolute; top: 8px; right: 8px; }
+/* The verdict sheet: green for right, red for wrong, just the button on the score screen. */
+.quiz-sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: grid; gap: 8px; padding: 20px max(20px, calc((100% - 560px) / 2)) max(20px, env(safe-area-inset-bottom)); border-top: 3px solid var(--ys-black); border-radius: var(--ys-r-lg) var(--ys-r-lg) 0 0; }
+.quiz-sheet[data-kind="good"] { background: color-mix(in srgb, var(--ys-good) 34%, var(--ys-cream)); }
+.quiz-sheet[data-kind="bad"] { background: color-mix(in srgb, var(--ys-bad) 30%, var(--ys-cream)); }
+.quiz-sheet[data-kind="done"] { border-color: transparent; background: transparent; }
+.quiz-sheet[data-kind="done"] .quiz-verdict, .quiz-sheet[data-kind="done"] .quiz-fact { display: none; }
+.quiz-verdict { display: flex; align-items: center; gap: 12px; font-size: 1.7rem; font-weight: 900; letter-spacing: -.04em; line-height: 1; }
+.quiz-mark { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border: 2.5px solid var(--ys-black); border-radius: 50%; background: var(--ys-good); }
+.quiz-mark svg { width: 24px; height: 24px; fill: none; stroke: var(--ys-black); stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
+[data-kind="bad"] .quiz-mark { background: var(--ys-bad); }
+[data-kind="good"] .quiz-no, [data-kind="bad"] .quiz-yes { display: none; }
+.quiz-fact { display: grid; gap: 2px; margin-bottom: 8px; font-size: 1.15rem; font-weight: 780; letter-spacing: -.015em; overflow-wrap: anywhere; }
+.quiz-fact span { color: #17171ca6; font-size: .82rem; font-weight: 850; letter-spacing: .02em; }
+.quiz-fact span:empty { display: none; }
+.quiz-go { min-height: 60px; border: 2.5px solid var(--ys-black); border-radius: var(--ys-r-md); background: var(--ys-good); color: var(--ys-black); box-shadow: 0 var(--ys-edge) 0 var(--ys-black); font: inherit; font-size: 1.22rem; font-weight: 900; letter-spacing: -.02em; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: translate 90ms var(--ease), box-shadow 90ms var(--ease); }
+.quiz-go:active { translate: 0 var(--ys-edge); box-shadow: 0 0 0 var(--ys-black); }
+.quiz-go:focus-visible { outline: 3px solid var(--ys-black); outline-offset: 3px; }
+[data-kind="bad"] .quiz-go { background: var(--ys-bad); }
+[data-kind="done"] .quiz-go { background: var(--ys-yellow); }
+/* Lightning: a flash behind the top bar, a crackle along the bar. */
+.quiz-flash { position: absolute; inset: 0; z-index: 5; background: #fff6c2; pointer-events: none; }
+.quiz-crackle { position: absolute; z-index: 2; height: 44px; overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; pointer-events: none; }
+.quiz-crackle path { stroke: var(--ys-yellow); stroke-width: 3.5; }
+.quiz-crackle path:first-child { stroke: var(--ys-black); stroke-width: 7; }
+/* The score screen. */
+.quiz-body.is-done { justify-content: center; align-items: center; text-align: center; }
+.quiz-body.is-done .quiz-step, .quiz-body.is-done .quiz-tiles { display: none; }
+.quiz-body.is-done h3 { max-width: 15ch; margin: 6px 0 0; font-size: clamp(1.7rem, 7.6vw, 2.3rem); }
+.quiz-result { order: -1; display: grid; justify-items: center; gap: 18px; }
+.quiz-stars { display: flex; align-items: flex-end; gap: 4px; }
+.quiz-star { width: 58px; height: 58px; fill: #17171c14; stroke: #17171c33; stroke-width: 1.4; stroke-linejoin: round; }
+.quiz-star:nth-child(2) { width: 76px; height: 76px; translate: 0 -12px; }
+.quiz-star.is-lit { fill: var(--ys-yellow); stroke: var(--ys-black); }
+.quiz-score { display: flex; align-items: baseline; padding: 10px 30px 14px; border: 3px solid var(--ys-black); border-radius: 26px; background: var(--ys-yellow); box-shadow: 9px 9px 0 var(--ys-black); rotate: -2.5deg; font-size: clamp(4.4rem, 24vw, 6.8rem); font-weight: 900; letter-spacing: -.06em; line-height: 1; font-variant-numeric: tabular-nums; }
+.quiz-score b { display: inline-block; margin-right: .04em; transform-origin: 50% 85%; }
+.quiz-score span { font-size: .5em; color: #17171c99; }
+.quiz-best { display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; padding: 8px 18px 8px 12px; border: 2.5px solid var(--ys-black); border-radius: 999px; background: #fff; box-shadow: 0 3px 0 var(--ys-black); font-size: 1.02rem; font-weight: 850; }
+.quiz-best-bolt { width: 24px; height: 24px; fill: var(--ys-yellow); stroke: var(--ys-black); stroke-width: 1.8; stroke-linejoin: round; }
+.quiz-confetti { position: fixed; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; }
+.quiz-confetti i { position: absolute; width: 11px; height: 16px; border: 2px solid var(--ys-black); border-radius: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .quiz-tile, .quiz-go, .quiz-x, .quiz-fill { transition: none; }
+  .quiz-bar.is-charged::before { animation: none; }
+}
 /* ===== end QUIZ ===== */
 /* ===== DECK & REVEALS (worker: deck) ===== */
 /* ===== end DECK & REVEALS ===== */
@@ -919,14 +999,25 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
       <div class="gallery-grid" id="galleryGrid"></div>
     </section>
     <p class="note" id="sendNote" role="status"></p>
-    <dialog class="prediction" id="prediction" aria-labelledby="predictionTitle">
-      <h3 id="predictionTitle">Who sent the most messages?</h3>
-      <p class="note" id="guessStatus" role="status">Pick before you see it.</p>
-      <div id="guessChoices" class="guess-choices"></div>
-      <div class="actions">
-        <button class="btn primary" id="guessReveal" type="button" hidden>See the result</button>
-        <button class="btn ghost" id="guessClose" type="button">Back to recap</button>
+    <dialog class="quiz" id="prediction" aria-labelledby="predictionTitle">
+      <div class="quiz-top">
+        <button class="quiz-x" id="guessClose" type="button" aria-label="Close the quiz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        <div class="quiz-bar" id="quizBar" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><span class="quiz-fill" id="quizFill"></span></div>
+        <div class="quiz-combo" id="quizCombo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13.5 2 4 13.5h6.5L9.5 22 20 9.5h-6.5z"/></svg><b id="quizComboN">x2</b></div>
       </div>
+      <div class="quiz-body" id="quizBody">
+        <p class="quiz-step" id="guessStatus">Question 1 of 5</p>
+        <h3 id="predictionTitle">Who sent the most messages?</h3>
+        <div id="guessChoices" class="quiz-tiles"></div>
+        <div class="quiz-result" id="quizResult" hidden></div>
+        <p class="quiz-best" id="quizBest" hidden></p>
+      </div>
+      <div class="quiz-sheet" id="quizSheet" hidden>
+        <p class="quiz-verdict"><span class="quiz-mark" aria-hidden="true"><svg class="quiz-yes" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="quiz-no" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></span><strong id="quizVerdict"></strong></p>
+        <p class="quiz-fact"><span id="quizLabel"></span><b id="quizFact"></b></p>
+        <button class="quiz-go" id="guessReveal" type="button">Continue</button>
+      </div>
+      <p class="vh" id="quizSay" role="status"></p>
     </dialog>
     <dialog class="prediction" id="emailRecap" aria-labelledby="emailRecapTitle">
       <h3 id="emailRecapTitle">Unlock the full recap · <span class="offer-price">£2.99</span></h3>
@@ -3533,76 +3624,7 @@ function hideGallery(focus = false) {
   }
 }
 
-const quizState = { at: 0, score: 0 };
-function closePrediction() {
-  if ($('prediction').open) $('prediction').close();
-  $('guessChoices').replaceChildren();
-  $('guessReveal').hidden = true;
-}
-
-// The chat quiz: one question at a time, each answered from the real numbers, then a score.
-function askQuestion() {
-  const { questions } = state.prediction, item = questions[quizState.at];
-  $('predictionTitle').textContent = item.question;
-  $('guessStatus').textContent = `Question ${quizState.at + 1} of ${questions.length}. Pick before you see it.`;
-  $('guessReveal').hidden = true;
-  const choices = item.choices.map(name => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'btn ghost';
-    button.textContent = name;
-    button.addEventListener('click', () => {
-      if (choices.some(choice => choice.disabled)) return;
-      for (const choice of choices) choice.disabled = true;
-      button.classList.add('selected');
-      const right = name === item.answer;
-      if (right) quizState.score++;
-      sfx.play(right ? 'right' : 'wrong');
-      $('guessStatus').textContent = `${right ? 'You called it.' : 'Not quite.'} ${item.fact}.`;
-      if (!reducedMotion.matches) {
-        $('guessStatus').animate([{ opacity: .35, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }],
-          { duration: 230, easing: storyEase });
-      }
-      const last = quizState.at === questions.length - 1;
-      $('guessReveal').textContent = last ? 'See my score' : 'Next question';
-      $('guessReveal').hidden = false;
-      $('guessReveal').focus({ preventScroll: true });
-    });
-    return button;
-  });
-  $('guessChoices').replaceChildren(...choices);
-}
-
-function quizNext() {
-  const { questions } = state.prediction;
-  if ($('guessReveal').textContent === 'See the cards') {
-    const fromIntro = quizState.fromIntro;
-    closePrediction();
-    stripView.focus({ preventScroll: true });
-    if (!fromIntro) go(1); // from the intro, the quiz came before card 1: stay on it
-    return;
-  }
-  quizState.at++;
-  if (quizState.at < questions.length) return askQuestion();
-  const { score } = quizState, total = questions.length;
-  $('predictionTitle').textContent = `You got ${score} of ${total}`;
-  sfx.play('score');
-  $('guessStatus').textContent = score === total ? 'You know this chat inside out.' : score >= total / 2 ? 'You know this chat pretty well.' : 'Were you even in this chat?';
-  $('guessChoices').replaceChildren();
-  $('guessReveal').textContent = 'See the cards';
-  $('guessReveal').focus({ preventScroll: true });
-}
-
-function openPrediction(event, fromIntro = false) {
-  if (!state.prediction || state.index !== 0 || $('prediction').open) return false;
-  closePrediction();
-  Object.assign(quizState, { at: 0, score: 0, fromIntro });
-  askQuestion();
-  $('prediction').classList.toggle('from-intro', fromIntro); // sits on the intro's dark background, no grey haze
-  $('prediction').showModal();
-  if (fromIntro) enter($('prediction'));
-  return true;
-}
+// The chat quiz (openPrediction, closePrediction, quizNext) lives in the QUIZ section near the end of this script.
 
 
 /* ---------- Group Chat Rewind: intro before card 1, and one-line hook screens ---------- */
@@ -4338,7 +4360,6 @@ $('guessTalker').addEventListener('click', openPrediction);
 $('guessClose').addEventListener('click', closePrediction);
 // The quiz from the intro, however it is closed: show that the deck moves.
 $('prediction').addEventListener('close', () => {
-  $('prediction').classList.remove('from-intro');
   if (!quizState.fromIntro) return;
   quizState.fromIntro = false;
   revealDeck();
@@ -4923,6 +4944,352 @@ loadLicence().then(() => {
 /* ===== HOME & GUIDED EXPORT (worker: home) ===== */
 /* ===== end HOME & GUIDED EXPORT ===== */
 /* ===== QUIZ (worker: quiz) ===== */
+// The chat quiz before the cards, played like a lesson: one question at a time, checked on tap, a combo streak
+// that builds to a lightning strike, then a score. Every fact shown is exactly the one chatQuiz() worked out.
+const quizState = { at: 0, score: 0, streak: 0, best: 0, fromIntro: false, picked: false, answered: false, done: false, token: 0, colours: new Map() };
+const QUIZ_COLOURS = ['var(--ys-yellow)', 'var(--ys-pink)', 'var(--ys-blue)', 'var(--ys-orange)', 'var(--ys-teal)'];
+const QUIZ_PRAISE = ['Nailed it', 'Knew it', 'Chat expert', 'Spot on', 'Called it'];
+const BOLT = 'M13.5 2 4 13.5h6.5L9.5 22 20 9.5h-6.5z';
+function quizSvg(path, className) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('class', className);
+  const shape = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  shape.setAttribute('d', path);
+  svg.append(shape);
+  return svg;
+}
+const quizMotion = () => !reducedMotion.matches;
+const quizLater = (ms, fn) => { const token = quizState.token; setTimeout(() => { if (token === quizState.token && $('prediction').open) fn(); }, ms); };
+
+// The bar fills one step per question answered, on a spring; a stub always shows so the bar reads as a bar.
+function quizProgress(done, total, animate = true) {
+  const fill = $('quizFill'), to = `translateX(calc(${done / total - 1} * (100% - 22px)))`, from = getComputedStyle(fill).transform;
+  fill.style.transform = to;
+  $('quizBar').setAttribute('aria-valuemax', total);
+  $('quizBar').setAttribute('aria-valuenow', done);
+  if (animate && quizMotion()) fill.animate([{ transform: from }, { transform: to }], { duration: 760, easing: SPRING });
+}
+
+// The combo meter: from two right in a row a bolt shows the streak. A wrong answer lets it fizzle out, nothing more.
+function quizCombo(streak) {
+  const meter = $('quizCombo'), was = meter.classList.contains('is-on');
+  $('prediction').toggleAttribute('data-combo', streak >= 2);
+  if (streak >= 2) {
+    $('quizComboN').textContent = `x${streak}`;
+    meter.classList.add('is-on');
+    if (quizMotion()) {
+      meter.animate([{ transform: was ? 'scale(1.45) rotate(-8deg)' : 'scale(.2) rotate(-30deg)', opacity: was ? 1 : 0 }, { transform: 'none', opacity: 1 }], { duration: 620, easing: SPRING });
+    }
+  } else if (was) {
+    meter.classList.remove('is-on');
+    if (quizMotion()) {
+      meter.animate([{ opacity: 1, transform: 'none', filter: 'none' },
+        { opacity: 1, transform: 'translateY(1px) rotate(-14deg) scale(.92)', filter: 'grayscale(1)', offset: .35 },
+        { opacity: 0, transform: 'translateY(12px) rotate(10deg) scale(.5)', filter: 'grayscale(1)' }], { duration: 650, easing: 'ease-in' });
+    }
+  }
+}
+
+// Three (and five) in a row: a flash, the bolt swells and a crackle of lightning runs along the bar.
+function quizLightning() {
+  sfx.play('lightning');
+  feel('heavy');
+  if (!quizMotion()) return;
+  const dialog = $('prediction'), bar = $('quizBar'), flash = tag('div', 'quiz-flash', '');
+  const crackle = quizSvg('M0 20 L12 9 L24 29 L38 11 L50 27 L64 6 L78 25 L92 12 L106 31 L120 9 L134 24 L148 7 L162 28 L176 12 L190 26 L200 20', 'quiz-crackle');
+  crackle.setAttribute('viewBox', '0 0 200 40');
+  crackle.setAttribute('preserveAspectRatio', 'none');
+  const line = crackle.firstChild;
+  line.setAttribute('pathLength', '1');
+  line.setAttribute('vector-effect', 'non-scaling-stroke');
+  crackle.prepend(line.cloneNode()); // a black outline under the white bolt
+  Object.assign(crackle.style, { left: `${bar.offsetLeft - 6}px`, width: `${bar.offsetWidth + 12}px`, top: `${bar.offsetTop + bar.offsetHeight / 2 - 22}px` });
+  dialog.append(flash);
+  document.querySelector('.quiz-top').append(crackle);
+  const gone = element => () => element.remove();
+  flash.animate([{ opacity: .7 }, { opacity: 0 }], { duration: 460, easing: 'ease-out' }).finished.then(gone(flash), gone(flash));
+  for (const path of crackle.children) path.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 170, easing: 'ease-in', fill: 'backwards' });
+  crackle.animate([{ opacity: 1 }, { opacity: 1, offset: .55 }, { opacity: 0 }], { duration: 560 }).finished.then(gone(crackle), gone(crackle));
+  $('quizCombo').firstChild.animate([{ transform: 'none' }, { transform: 'scale(2.3) rotate(-14deg)', offset: .22 }, { transform: 'none' }], { duration: 720, easing: 'cubic-bezier(.2,.8,.3,1)' });
+  bar.classList.remove('is-charged');
+  void bar.offsetWidth; // restart the spark
+  bar.classList.add('is-charged');
+  document.querySelector('.quiz-top').animate([{ transform: 'translate(0, 0)' }, { transform: 'translate(-3px, 2px)' }, { transform: 'translate(3px, -1px)' },
+    { transform: 'translate(-2px, 1px)' }, { transform: 'none' }], { duration: 260, easing: 'linear' });
+}
+
+function quizSheet(kind, verdict, label, fact, go) {
+  const sheet = $('quizSheet');
+  sheet.dataset.kind = kind;
+  $('quizVerdict').textContent = verdict;
+  $('quizLabel').textContent = label;
+  $('quizFact').textContent = fact;
+  $('guessReveal').textContent = go;
+  const opening = sheet.hidden;
+  sheet.hidden = false;
+  if (quizMotion() && opening) {
+    sheet.animate([{ transform: 'translateY(105%)' }, { transform: 'none' }], { duration: 560, easing: SPRING });
+    if (kind !== 'done') sheet.querySelector('.quiz-mark').animate([{ transform: 'scale(0) rotate(-40deg)' }, { transform: 'none' }], { duration: 600, delay: 120, easing: SPRING, fill: 'backwards' });
+  }
+  $('guessReveal').focus({ preventScroll: true });
+}
+
+function quizHideSheet() {
+  const sheet = $('quizSheet');
+  if (sheet.hidden) return;
+  if (!quizMotion()) { sheet.hidden = true; return; }
+  const token = quizState.token;
+  sheet.animate([{ transform: 'none' }, { transform: 'translateY(105%)' }], { duration: 200, easing: 'cubic-bezier(.4,0,.7,.2)' }).finished
+    .then(() => { if (token === quizState.token && !quizState.answered && !quizState.done) sheet.hidden = true; }, () => {});
+}
+
+function askQuestion() {
+  const { questions } = state.prediction, item = questions[quizState.at];
+  Object.assign(quizState, { picked: false, answered: false });
+  quizState.token++;
+  quizHideSheet();
+  $('guessStatus').textContent = `Question ${quizState.at + 1} of ${questions.length}`;
+  $('predictionTitle').textContent = item.question;
+  $('quizSay').textContent = '';
+  const emoji = item.choices.every(choice => !/\p{L}/u.test(choice)); // the emoji question: big emoji, no avatars
+  $('guessChoices').classList.toggle('is-emoji', emoji);
+  const tiles = item.choices.map((name, i) => {
+    const tile = tag('button', 'quiz-tile', '');
+    tile.type = 'button';
+    tile.dataset.name = name;
+    if (!emoji) {
+      const avatar = tag('span', 'quiz-avatar', ([...name.trim()][0] || '?').toUpperCase());
+      avatar.style.background = quizState.colours.get(name) || QUIZ_COLOURS[i % QUIZ_COLOURS.length];
+      avatar.setAttribute('aria-hidden', 'true');
+      tile.append(avatar);
+    }
+    tile.append(tag('span', 'quiz-name', name));
+    if (item.choices.length > 1) tile.append(Object.assign(tag('kbd', 'quiz-key', String(i + 1)), { ariaHidden: 'true' }));
+    tile.addEventListener('click', () => quizPick(tile));
+    return tile;
+  });
+  $('guessChoices').replaceChildren(...tiles);
+  $('quizBody').scrollTop = 0;
+  if (quizMotion()) {
+    [$('guessStatus'), $('predictionTitle'), ...tiles].forEach((element, i) => element.animate(
+      [{ opacity: 0, transform: 'translateY(22px)' }, { opacity: 1, transform: 'none' }], { duration: 620, delay: 40 + i * 55, easing: SPRING, fill: 'backwards' }));
+  }
+}
+
+// A tap picks and checks at once: the tile sinks, a short beat, then the verdict.
+function quizPick(tile) {
+  if (quizState.picked || quizState.done) return;
+  quizState.picked = true;
+  sfx.play('select');
+  feel('select');
+  tile.classList.add('is-picked');
+  quizLater(quizMotion() ? 170 : 0, () => quizVerdict(tile));
+}
+
+function quizVerdict(tile) {
+  const { questions } = state.prediction, item = questions[quizState.at], right = tile.dataset.name === item.answer;
+  quizState.answered = true;
+  const tiles = [...$('guessChoices').children];
+  for (const each of tiles) {
+    each.disabled = true;
+    each.classList.remove('is-picked');
+    if (each.dataset.name === item.answer) {
+      each.classList.add('is-right');
+      each.append(quizSvg('m5 12.5 4.5 4.5L19 7.5', 'quiz-tick'));
+    } else if (each !== tile) each.classList.add('is-dim');
+  }
+  const answerTile = tiles.find(each => each.dataset.name === item.answer);
+  if (right) {
+    quizState.score++;
+    quizState.streak++;
+    quizState.best = Math.max(quizState.best, quizState.streak);
+    sfx.play('correct');
+    feel('success');
+    if (quizMotion()) {
+      answerTile.animate([{ transform: 'scale(.96)' }, { transform: 'scale(1.04)', offset: .4 }, { transform: 'none' }], { duration: 520, easing: SPRING });
+      answerTile.lastChild.animate([{ transform: 'scale(0) rotate(-45deg)' }, { transform: 'none' }], { duration: 560, easing: SPRING });
+    }
+    const streak = quizState.streak;
+    if (streak >= 2) quizLater(260, () => { quizCombo(streak); sfx.play('combo', streak); feel('combo', Math.min(streak, 5)); });
+    if (streak === 3 || streak === 5) quizLater(560, quizLightning);
+    quizSheet('good', QUIZ_PRAISE[(quizState.score - 1) % QUIZ_PRAISE.length], '', item.fact, 'Continue');
+    $('quizSay').textContent = `Right. ${item.fact}.${streak >= 2 ? ` ${streak} in a row.` : ''}`;
+  } else {
+    quizState.streak = 0;
+    quizCombo(0);
+    tile.classList.add('is-wrong');
+    tile.append(quizSvg('M7 7l10 10M17 7 7 17', 'quiz-tick'));
+    sfx.play('incorrect');
+    feel('error');
+    if (quizMotion()) {
+      tile.animate([{ transform: 'none' }, { transform: 'translateX(-9px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(-6px)' },
+        { transform: 'translateX(4px)' }, { transform: 'none' }], { duration: 420, easing: 'ease-out' });
+      answerTile.animate([{ transform: 'none' }, { transform: 'scale(1.03)', offset: .5 }, { transform: 'none' }], { duration: 520, delay: 200, easing: SPRING });
+    }
+    quizSheet('bad', 'Not quite', 'The answer', item.fact, 'Continue');
+    $('quizSay').textContent = `Not quite. ${item.fact}.`;
+  }
+  quizProgress(quizState.at + 1, questions.length);
+  // On a short screen the sheet can cover the right answer: scroll it up into view.
+  const over = answerTile.getBoundingClientRect().bottom - $('quizSheet').offsetTop + 16;
+  if (over > 0) $('quizBody').scrollBy({ top: over, behavior: quizMotion() ? 'smooth' : 'auto' });
+}
+
+function quizNext() {
+  if (!$('prediction').open) return;
+  if (quizState.done) {
+    const fromIntro = quizState.fromIntro;
+    closePrediction();
+    stripView.focus({ preventScroll: true });
+    if (!fromIntro) go(1); // from the intro, the quiz came before card 1: stay on it
+    return;
+  }
+  if (!quizState.answered) return;
+  sfx.play('tap');
+  feel('tap');
+  quizState.at++;
+  if (quizState.at < state.prediction.questions.length) askQuestion();
+  else quizResults();
+}
+
+const quizLine = (score, total) => score === total ? 'Full marks. You basically run this chat.'
+  : score / total >= .75 ? 'You basically run this chat.'
+  : score / total >= .5 ? 'Solid. You clearly read the chat.'
+  : score ? 'Bits of it. The cards will fill you in.'
+  : 'Zero. Bold. The cards will fill you in.';
+
+function quizResults() {
+  const total = state.prediction.questions.length, { score, best } = quizState;
+  Object.assign(quizState, { done: true, answered: false });
+  quizState.token++;
+  quizCombo(0);
+  const stars = score === total ? 3 : score / total >= .6 ? 2 : 1;
+  const starRow = tag('div', 'quiz-stars', '');
+  starRow.setAttribute('role', 'img');
+  starRow.setAttribute('aria-label', `${stars} of 3 stars`);
+  for (let i = 0; i < 3; i++) {
+    const star = quizSvg('M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z', 'quiz-star');
+    if (i < stars) star.classList.add('is-lit');
+    starRow.append(star);
+  }
+  const number = tag('b', '', quizMotion() ? '0' : String(score)), poster = tag('p', 'quiz-score', '');
+  poster.append(number, tag('span', '', `/${total}`));
+  $('quizResult').replaceChildren(starRow, poster);
+  $('quizResult').hidden = false;
+  $('quizBody').classList.add('is-done');
+  $('quizBody').scrollTop = 0;
+  $('predictionTitle').textContent = quizLine(score, total);
+  $('guessStatus').textContent = '';
+  $('guessChoices').replaceChildren();
+  $('quizBest').replaceChildren(quizSvg(BOLT, 'quiz-best-bolt'), tag('span', '', `Best combo x${best}`));
+  $('quizBest').hidden = best < 2;
+  $('quizSay').textContent = `You got ${score} of ${total}. ${quizLine(score, total)}`;
+  quizSheet('done', '', '', '', 'See the cards');
+  globalThis.yapstatsQuizDone?.({ score, total });
+
+  // The score counts up a tick per point, then lands: the score sound, the stars light one by one, the verdict line.
+  const landAt = 420 + score * 150 + 120;
+  const land = () => {
+    sfx.play('score');
+    feel(score / total >= .6 ? 'success' : 'pop');
+    if (score / total >= .8) quizConfetti(poster);
+  };
+  if (!quizMotion()) { land(); return; }
+  for (const star of starRow.children) star.classList.remove('is-lit');
+  [starRow, poster].forEach((element, i) => element.animate(
+    [{ opacity: 0, transform: 'translateY(26px) scale(.92)' }, { opacity: 1, transform: 'none' }], { duration: 680, delay: i * 90, easing: SPRING, fill: 'backwards' }));
+  [$('predictionTitle'), $('quizBest')].forEach((element, i) => element.animate(
+    [{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }], { duration: 620, delay: landAt + 120 + i * 90, easing: SPRING, fill: 'backwards' }));
+  [...starRow.children].slice(0, stars).forEach((star, i) => quizLater(landAt + i * 140, () => {
+    star.classList.add('is-lit');
+    star.animate([{ transform: 'scale(.3) rotate(-50deg)' }, { transform: 'none' }], { duration: 620, easing: SPRING });
+    if (i) feel('pop');
+  }));
+  let shown = 0;
+  const step = () => {
+    if (shown >= score) return;
+    number.textContent = String(++shown);
+    sfx.play('tick', shown * 4);
+    number.animate([{ transform: 'scale(1.18)' }, { transform: 'none' }], { duration: 260, easing: SPRING });
+    quizLater(150, step);
+  };
+  quizLater(420, step);
+  quizLater(landAt, land);
+}
+
+// Brand-colour confetti out of the score, for 4 or 5 out of 5.
+function quizConfetti(from) {
+  if (!quizMotion()) return;
+  const box = from.getBoundingClientRect(), layer = tag('div', 'quiz-confetti', '');
+  layer.setAttribute('aria-hidden', 'true');
+  const pieces = Array.from({ length: 42 }, (_, i) => {
+    const piece = tag('i', '', '');
+    piece.style.background = QUIZ_COLOURS[i % QUIZ_COLOURS.length];
+    piece.style.left = `${box.left + box.width / 2}px`;
+    piece.style.top = `${box.top + box.height / 2}px`;
+    if (i % 3 === 0) piece.style.borderRadius = '50%';
+    return piece;
+  });
+  layer.append(...pieces);
+  $('prediction').append(layer);
+  pieces.forEach(piece => {
+    const angle = Math.random() * Math.PI * 2, reach = 90 + Math.random() * 150, x = Math.cos(angle) * reach, y = Math.sin(angle) * reach * .8 - 60;
+    const spin = (Math.random() - .5) * 900;
+    piece.animate([{ transform: 'translate(-50%, -50%) scale(.4)', opacity: 1 },
+      { transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) rotate(${spin / 2}deg)`, opacity: 1, offset: .3 },
+      { transform: `translate(calc(-50% + ${x * 1.15}px), calc(-50% + ${y + 280}px)) rotate(${spin * .85}deg)`, opacity: 1, offset: .8 },
+      { transform: `translate(calc(-50% + ${x * 1.2}px), calc(-50% + ${y + 380}px)) rotate(${spin}deg)`, opacity: 0 }],
+    { duration: 1500 + Math.random() * 600, easing: 'cubic-bezier(.15,.7,.4,1)', fill: 'forwards' });
+  });
+  setTimeout(() => layer.remove(), 2300);
+}
+
+function closePrediction() {
+  quizState.token++;
+  if ($('prediction').open) $('prediction').close();
+  $('guessChoices').replaceChildren();
+  $('quizSheet').hidden = true;
+  $('quizResult').hidden = $('quizBest').hidden = true;
+  $('quizBody').classList.remove('is-done');
+  $('quizCombo').classList.remove('is-on');
+  $('prediction').removeAttribute('data-combo');
+  for (const extra of $('prediction').querySelectorAll('.quiz-flash, .quiz-crackle, .quiz-confetti')) extra.remove();
+}
+
+function openPrediction(event, fromIntro = false) {
+  if (!state.prediction || state.index !== 0 || $('prediction').open) return false;
+  closePrediction();
+  const { questions } = state.prediction;
+  Object.assign(quizState, { at: 0, score: 0, streak: 0, best: 0, fromIntro, done: false, colours: new Map() });
+  // Each person keeps one avatar colour through the whole quiz.
+  for (const name of questions.flatMap(item => item.choices)) {
+    if (!quizState.colours.has(name)) quizState.colours.set(name, QUIZ_COLOURS[quizState.colours.size % QUIZ_COLOURS.length]);
+  }
+  quizProgress(0, questions.length, false);
+  askQuestion();
+  $('prediction').showModal();
+  if (quizMotion()) $('prediction').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
+  return true;
+}
+
+// Keys: 1 to 4 pick, arrows move between answers, Enter goes on, Escape closes (the dialog's own).
+$('prediction').addEventListener('keydown', event => {
+  if (event.metaKey || event.ctrlKey || event.altKey) return;
+  const tiles = [...$('guessChoices').children];
+  if (!quizState.picked && !quizState.done && /^[1-9]$/.test(event.key) && tiles[event.key - 1]) {
+    event.preventDefault();
+    tiles[event.key - 1].click();
+  } else if (!quizState.picked && tiles.length && /^Arrow(Up|Down|Left|Right)$/.test(event.key)) {
+    event.preventDefault();
+    const at = tiles.indexOf(document.activeElement), step = /Down|Right/.test(event.key) ? 1 : -1;
+    tiles[at < 0 ? (step > 0 ? 0 : tiles.length - 1) : (at + step + tiles.length) % tiles.length].focus();
+  } else if (event.key === 'Enter' && (quizState.answered || quizState.done) && !(document.activeElement instanceof HTMLButtonElement)) {
+    event.preventDefault();
+    quizNext();
+  }
+});
 /* ===== end QUIZ ===== */
 /* ===== DECK & REVEALS (worker: deck) ===== */
 /* ===== end DECK & REVEALS ===== */
