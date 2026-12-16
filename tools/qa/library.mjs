@@ -41,7 +41,7 @@ const count = (page, store) => page.evaluate(name => new Promise(resolve => {
   request.onsuccess = () => { const db = request.result; const all = db.transaction(name).objectStore(name).count(); all.onsuccess = () => { resolve(all.result); db.close(); }; };
 }), store);
 const gems = page => page.evaluate(() => JSON.parse(localStorage.getItem('yapstats-gems') || '{"earned":{}}'));
-const revealOpen = page => page.evaluate(() => Boolean(document.querySelector('.gem-reveal')?.open));
+const revealOpen = page => page.evaluate(() => Boolean(document.querySelector('.gem-reveal:not(.rw-sheet)')?.open)); // .rw-sheet: the rewards screens (rewards.mjs)
 const tiles = page => page.$$eval('.lib-name', names => names.map(name => name.textContent));
 async function upload(page, file, { app = false } = {}) {
   await page.setInputFiles('#file', file);
@@ -57,8 +57,18 @@ async function toFinale(page) {
 async function takeGems(page) { // click through every gem in the reveal; returns their names
   const names = [];
   await page.waitForSelector('.gem-reveal[open]', { timeout: 6000 });
-  while (await revealOpen(page)) { names.push(await page.textContent('#gemName')); await page.click('.gem-go'); await page.waitForTimeout(250); }
+  // On a recap's last card the gems come out of its finish chest (rewards.mjs): open it with three taps first.
+  if (await page.isVisible('.rw-sheet .rw-chest')) for (let i = 0; i < 3; i++) { await page.click('.rw-sheet .rw-chest'); await page.waitForTimeout(150); }
+  await page.waitForSelector('.gem-reveal:not(.rw-sheet)[open]', { timeout: 6000 });
+  while (await revealOpen(page)) { names.push(await page.textContent('#gemName')); await page.click('.gem-reveal:not(.rw-sheet) .gem-go'); await page.waitForTimeout(250); }
+  await closeRewards(page);
   return names;
+}
+async function closeRewards(page) { // the chest's gem bar, then any card look the gems unlocked (rewards.mjs)
+  for (let i = 0; i < 2; i++) {
+    await page.waitForTimeout(i ? 2200 : 400);
+    if (await page.isVisible('.rw-sheet[open]')) { await page.click('.rw-sheet .rw-x'); await page.waitForTimeout(400); }
+  }
 }
 const home = async page => { await page.click('#brand'); await page.waitForTimeout(500); };
 
@@ -193,7 +203,7 @@ const A = await open();
 {
   const D = await open(true);
   const { page } = D;
-  await page.evaluate(() => { localStorage.setItem('yapstats-gems', JSON.stringify({ earned: { first: 1, three: 1, big: 1, crowd: 1, shared: 1, quiz: 1, fave: 1 }, shown: ['first', 'three', 'big', 'crowd', 'shared', 'quiz', 'fave'], chats: [] })); });
+  await page.evaluate(() => { localStorage.setItem('yapstats-gems', JSON.stringify({ earned: { first: 1, three: 1, big: 1, crowd: 1, shared: 1, quiz: 1, fave: 1 }, shown: ['first', 'three', 'big', 'crowd', 'shared', 'quiz', 'fave'], chats: [] })); localStorage.setItem('yapstats-look', JSON.stringify({ pick: 'classic', seen: ['holo', 'midnight'] })); }); // looks already celebrated (rewards.mjs)
   await page.reload(); await page.waitForTimeout(1500);
   const art = await page.evaluate(() => {
     const cells = [...document.querySelectorAll('.gem-grid .gem-cell')];
@@ -217,7 +227,7 @@ const A = await open();
   const R = await browser.newContext({ ...ctxOptions, reducedMotion: 'reduce' });
   await R.addInitScript(() => { globalThis.Capacitor = { isNativePlatform: () => true, Plugins: {} }; localStorage.setItem('yapstats-gems', JSON.stringify({ earned: { first: 1 }, shown: [], chats: [] })); });
   const quiet = await R.newPage(); quiet.on('pageerror', e => errors.push(String(e)));
-  await quiet.goto(base); await quiet.waitForSelector('.gem-reveal[open]', { timeout: 8000 }); await quiet.waitForTimeout(600);
+  await quiet.goto(base); await quiet.waitForSelector('.gem-reveal:not(.rw-sheet)[open]', { timeout: 8000 }); await quiet.waitForTimeout(600);
   assert.equal(await quiet.$$eval('.gem-spark, .gem-ring', nodes => nodes.length), 0);
   assert.equal(await quiet.$eval('.gem-big .gem-glint', node => getComputedStyle(node).animationName), 'none'); ok('reduced motion: the gem fades in, no burst, no glint');
   await R.close();
@@ -232,16 +242,16 @@ if (process.env.SHOTS) {
     await upload(page, file); await toFinale(page);
     await page.waitForSelector('.gem-reveal[open]', { timeout: 6000 });
     if (file === files.big) { await page.waitForTimeout(1500); await page.screenshot({ path: join(process.env.SHOTS, 'library-gem-reveal.png') }); }
-    while (await revealOpen(page)) { await page.click('.gem-go'); await page.waitForTimeout(250); }
+    while (await revealOpen(page)) { await page.click('.gem-reveal:not(.rw-sheet) .gem-go'); await page.waitForTimeout(250); }
     if (file === files.crew) {
       await page.keyboard.press('Home'); await page.waitForTimeout(600);
       for (const step of [1, 2, 1]) { for (let i = 0; i < step; i++) { await page.evaluate(() => document.getElementById('next').click()); await page.waitForTimeout(2300); } await page.click('.story-fave'); await page.waitForTimeout(300); }
     }
     await page.click('#backHome'); await page.waitForTimeout(700);
-    while (await revealOpen(page)) { await page.click('.gem-go'); await page.waitForTimeout(250); }
+    while (await revealOpen(page)) { await page.click('.gem-reveal:not(.rw-sheet) .gem-go'); await page.waitForTimeout(250); }
   }
   await page.waitForTimeout(2500);
-  while (await revealOpen(page)) { await page.click('.gem-go'); await page.waitForTimeout(250); }
+  while (await revealOpen(page)) { await page.click('.gem-reveal:not(.rw-sheet) .gem-go'); await page.waitForTimeout(250); }
   await page.evaluate(() => document.getElementById('library').scrollIntoView());
   await page.waitForTimeout(600);
   await page.screenshot({ path: join(process.env.SHOTS, 'library-home.png'), fullPage: true });
