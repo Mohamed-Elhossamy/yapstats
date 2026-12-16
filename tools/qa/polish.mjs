@@ -25,13 +25,11 @@ for (const path of ['/', '/about/', '/privacy/', '/terms/', '/export-whatsapp-ch
 ok('the website names TikTok only in the iPhone app note');
 {
   const sub = await ctx.newPage(); await sub.goto(site + '/');
-  assert.ok(await sub.isVisible('.app-note'), 'app note shows on the website');
-  assert.match(await sub.innerText('.app-note'), /iPhone/);
-  await sub.evaluate(() => document.documentElement.classList.add('is-app'));
-  assert.ok(!(await sub.isVisible('.app-note')), 'app note hidden inside the app');
+  assert.equal(await sub.locator('#hero .app-note, #hero #heroOffer, #hero #desktopNote').count(), 0, 'the hero keeps only the button, the sample and one note');
+  assert.equal(await sub.locator('#hero .file-note').count(), 1);
   await sub.close();
 }
-ok('the iPhone app note shows on the website and hides in the app');
+ok('the hero is uncluttered: no app pill, price bar or computer note, one privacy line');
 
 await page.click('.start-sample');
 for (let t = Date.now(); !(await page.evaluate(() => /\d/.test(document.querySelector('.loader-art span:last-child').dataset.count || ''))); await page.waitForTimeout(50))
