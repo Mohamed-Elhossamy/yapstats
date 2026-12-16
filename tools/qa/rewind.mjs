@@ -6,6 +6,13 @@ import assert from 'node:assert/strict';
 const require = createRequire(process.env.PW_MODULES || '/opt/npm-tools/node_modules/');
 const { chromium } = require(process.env.PW_PACKAGE || 'playwright');
 const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+// Gems (library.mjs) are revealed on the finale card, over its buttons. This suite taps those buttons, so every gem starts out earned and seen.
+const plainContext = browser.newContext.bind(browser);
+browser.newContext = async options => {
+  const ctx = await plainContext(options);
+  await ctx.addInitScript(() => { const all = ['first', 'three', 'big', 'crowd', 'shared', 'allcards', 'quiz', 'fave', 'friend', 'friends']; localStorage.setItem('yapstats-gems', JSON.stringify({ earned: Object.fromEntries(all.map(k => [k, 1])), shown: all, chats: [] })); });
+  return ctx;
+};
 const SITE = `http://127.0.0.1:${process.env.QA_PORT || 8788}/`;
 const errors = []; let n = 0; const ok = name => { n++; console.log('ok', name); };
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));

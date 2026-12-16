@@ -43,7 +43,10 @@ test('a kept recap survives the round trip through compression, and plain text s
 test('the kept recap is only ever written to session storage, and is dropped once used', () => {
   assert.equal(script.match(/KEPT_KEY/g).length, 4); // declared, written, read, removed
   assert.match(body('async function keepRecap('), /sessionStorage\.setItem\(KEPT_KEY/);
-  assert.doesNotMatch(script, /localStorage\.setItem\(KEPT_KEY|indexedDB/);
+  assert.doesNotMatch(script, /localStorage\.setItem\(KEPT_KEY/);
+  assert.doesNotMatch(body('async function keepRecap('), /indexedDB|libWrite/);
+  // IndexedDB belongs to the library section alone (My chats and Favourites, shown on the home screen and removable there).
+  assert.ok(script.indexOf('indexedDB') > script.indexOf('/* ===== LIBRARY, FAVOURITES, BADGES, REFERRALS'));
   const back = body('async function returnFromCheckout(');
   assert.match(back, /const reopened = await reopenKeptRecap\(\);/);
   assert.match(back, /if \(unlocked !== null\) \{\n    history\.replaceState\(null, '', location\.pathname\);\n    forgetKeptRecap\(\);/);
