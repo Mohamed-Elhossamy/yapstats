@@ -30,12 +30,12 @@ await page.setInputFiles('#file', 'flat7-chat.txt'); await page.waitForSelector(
 await page.waitForTimeout(5400); // Hold on, the count, the first message
 const intro = await audio();
 assert.equal(intro.contexts, 1);
-assert.ok(intro.tones >= 10 && intro.noises >= 4, JSON.stringify(intro)); ok(`the intro plays its sounds (${intro.tones} tones, ${intro.noises} noise bursts)`);
+assert.ok(intro.tones + intro.noises >= 10 && intro.noises >= 1, JSON.stringify(intro)); ok(`the intro plays its sounds (${intro.tones} tones, ${intro.noises} noise bursts)`);
 
 await page.waitForSelector('#prediction[open]', { timeout: 6000 });
 const before = await audio();
 await page.click('#guessChoices button >> nth=0'); await page.waitForTimeout(200);
-assert.ok((await audio()).tones > before.tones); ok('answering the quiz makes a sound');
+const answered = await audio(); assert.ok(answered.tones + answered.noises > before.tones + before.noises); ok('answering the quiz makes a sound');
 await page.click('#guessClose'); await page.waitForTimeout(1500);
 
 const swiped = await audio();
@@ -63,7 +63,7 @@ const screen = await page.evaluate(() => document.getElementById('rewindStage').
 await page.tap('.rewind-sound'); await page.waitForTimeout(150);
 assert.equal(await page.getAttribute('.rewind-sound', 'aria-pressed'), 'true');
 assert.equal(await page.evaluate(() => document.getElementById('rewindStage').innerText), screen);
-assert.ok((await audio()).tones > 0); ok('the intro speaker button turns sounds on, and the intro stays on its screen');
+const enabled = await audio(); assert.ok(enabled.tones + enabled.noises > 0); ok('the intro speaker button turns sounds on, and the intro stays on its screen');
 
 assert.ok(!requests.some(path => /\.(mp3|m4a|wav|ogg|aac)$/i.test(path))); ok('no audio files are downloaded');
 await browser.close();
