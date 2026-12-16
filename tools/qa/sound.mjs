@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 const require = createRequire(process.env.PW_MODULES || '/opt/npm-tools/node_modules/');
 const { chromium } = require(process.env.PW_PACKAGE || 'playwright');
 const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
-const SITE = 'http://127.0.0.1:8788/';
+const SITE = `http://127.0.0.1:${process.env.QA_PORT || 8788}/`;
 const errors = []; let n = 0; const ok = name => { n++; console.log('ok', name); };
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -34,7 +34,7 @@ assert.ok(intro.tones >= 10 && intro.noises >= 4, JSON.stringify(intro)); ok(`th
 
 await page.waitForSelector('#prediction[open]', { timeout: 6000 });
 const before = await audio();
-await page.click('#guessChoices .btn >> nth=0'); await page.waitForTimeout(200);
+await page.click('#guessChoices button >> nth=0'); await page.waitForTimeout(200);
 assert.ok((await audio()).tones > before.tones); ok('answering the quiz makes a sound');
 await page.click('#guessClose'); await page.waitForTimeout(1500);
 

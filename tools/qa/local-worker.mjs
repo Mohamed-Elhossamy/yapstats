@@ -106,6 +106,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const pair = generateKeyPairSync('ed25519');
   const key = pair.privateKey.export({ type: 'pkcs8', format: 'der' }).toString('base64');
   const server = await startLocalWorker({
+    port: Number(process.env.QA_PORT) || 8788,
     constants: { LICENCE_PUBLIC_KEY: pair.publicKey.export({ format: 'jwk' }).x },
     vars: { LICENCE_PRIVATE_KEY: key },
     async intercept(request) {

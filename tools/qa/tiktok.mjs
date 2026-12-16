@@ -8,7 +8,7 @@ const browser = await chromium.launch({ executablePath: process.env.CHROME || '/
 const errors = []; let n = 0; const ok = name => { n++; console.log('ok', name); };
 const ctx = await browser.newContext({ viewport: { width: 390, height: 700 }, hasTouch: true, isMobile: true });
 const page = await ctx.newPage(); page.on('pageerror', e => errors.push(String(e)));
-await page.goto('http://127.0.0.1:8788/'); await page.waitForTimeout(600);
+await page.goto(`http://127.0.0.1:${process.env.QA_PORT || 8788}/`); await page.waitForTimeout(600);
 for (const file of ['tiktok-data.json', 'tiktok-direct-messages.txt']) {
   await page.setInputFiles('#file', file); await page.waitForSelector('#error:not([hidden])');
   assert.match(await page.textContent('#error'), /TikTok chats are not read on the website/);

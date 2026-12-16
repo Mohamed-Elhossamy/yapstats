@@ -8,7 +8,7 @@ const browser = await chromium.launch({ executablePath: process.env.CHROME || '/
 const errors = []; let n = 0; const ok = name => { n++; console.log('ok', name); };
 const ctx = await browser.newContext({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true });
 const page = await ctx.newPage(); page.on('pageerror', e => errors.push(String(e)));
-const site = 'http://127.0.0.1:8788';
+const site = `http://127.0.0.1:${process.env.QA_PORT || 8788}`;
 // Store a licence for this browser, as the return from Polar would. Other open tabs pick it up through the storage event.
 const unlockHere = async () => { const d = crypto.randomUUID(); localStorage.setItem('yapstats-device', d); localStorage.setItem('yapstats-licence', await (await fetch('/__test/licence?device=' + d)).text()); };
 await page.goto(site + '/'); await page.waitForTimeout(700);

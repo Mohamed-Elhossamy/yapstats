@@ -6,7 +6,14 @@ import assert from 'node:assert/strict';
 const require = createRequire(process.env.PW_MODULES || '/opt/npm-tools/node_modules/');
 const { chromium } = require(process.env.PW_PACKAGE || 'playwright');
 const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
-const SITE = 'http://127.0.0.1:8788/';
+// Gems (library.mjs) are revealed on the finale card, over its buttons. This suite taps those buttons, so every gem starts out earned and seen.
+const plainContext = browser.newContext.bind(browser);
+browser.newContext = async options => {
+  const ctx = await plainContext(options);
+  await ctx.addInitScript(() => { const all = ['first', 'three', 'big', 'crowd', 'shared', 'allcards', 'quiz', 'fave', 'friend', 'friends']; localStorage.setItem('yapstats-gems', JSON.stringify({ earned: Object.fromEntries(all.map(k => [k, 1])), shown: all, chats: [] })); });
+  return ctx;
+};
+const SITE = `http://127.0.0.1:${process.env.QA_PORT || 8788}/`;
 const errors = []; let n = 0; const ok = name => { n++; console.log('ok', name); };
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -81,15 +88,17 @@ const count = page => page.textContent('#storyCount');
   // hook screens: one line before a few cards, the first time each is reached going forwards
   const hooks = [];
   const total = Number((await count(page)).match(/of (\d+)/)[1]);
-  // a card with a hook must not be readable before its hook: it shows a plain face while it slides in or peeks
-  const veiled = await page.evaluate(() => [...document.querySelectorAll('#cards img.card')].filter(i => i.dataset.real).map(i => i.src.startsWith('data:image/png')));
-  assert.ok(veiled.length >= 1 && veiled.every(Boolean), JSON.stringify(veiled)); ok(`${veiled.length} hook cards hidden behind a plain face until their hook`);
+  // a card with a hook must not be readable before its hook: it shows the card back (an inline SVG) while it slides in or peeks
+  const veiled = await page.evaluate(() => [...document.querySelectorAll('#cards img.card')].filter(i => i.dataset.real).map(i => i.src.startsWith('data:image/svg+xml')));
+  assert.ok(veiled.length >= 1 && veiled.every(Boolean), JSON.stringify(veiled)); ok(`${veiled.length} hook cards hidden behind the card back until their hook`);
   for (let i = 1; i < total; i++) {
     await page.click('#next'); await page.waitForTimeout(700); // hooks show once the card has landed
-    if (await page.isVisible('#hook')) hooks.push((await page.textContent('#hook')).trim());
+    if (await page.isVisible('#hook')) hooks.push((await page.textContent('#hook p')).trim() + (await page.isVisible('#hook .hook-go') ? ' [charge]' : ''));
   }
   console.log('   hooks:', hooks.join(' | '));
-  assert.ok(hooks.length >= 1 && hooks.length <= 4, String(hooks.length)); ok(`${hooks.length} hook screens, 4 at most`);
+  // 4 one-line hooks at most, plus the swipe-1-2-3 charge on the top talker's own card (Top talkers' hook becomes a charge)
+  const charges = hooks.filter(h => h.endsWith('[charge]')).length;
+  assert.ok(hooks.length >= 1 && hooks.length <= 5 && charges >= 1 && charges <= 2, String(hooks)); ok(`${hooks.length} hook screens (${charges} charge reveals), 5 at most`);
   await page.focus('#cards'); await page.keyboard.press('Home'); await page.waitForTimeout(900);
   for (let i = 1; i < total; i++) { await page.click('#next'); await page.waitForTimeout(700); assert.equal(await page.isVisible('#hook'), false, `card ${i + 1}`); }
   assert.equal(await page.isVisible('#hook'), false); ok('hooks show once, not on the way back');
@@ -163,15 +172,15 @@ const count = page => page.textContent('#storyCount');
   await ctx.close();
 }
 
-// 5. Landing at 375px and 390px, and the desktop: export steps and the sample link under the upload button, no scrolling.
+// 5. Landing at 375px and 390px, and the desktop: the sample link under the main button, no scrolling.
 for (const [width, height, mobile] of [[390, 844, true], [375, 812, true], [1280, 800, false]]) {
   const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: mobile, isMobile: mobile });
   const page = await ctx.newPage(); page.on('pageerror', e => errors.push(String(e)));
   await page.goto(SITE); await page.waitForTimeout(700);
-  const spots = await page.evaluate(() => ['label[for=file]', '.quick-guide summary', '.start-sample'].map(s => document.querySelector(s).getBoundingClientRect()).map(r => [Math.round(r.top), Math.round(r.bottom)]));
-  // on a phone they stack; on a wide screen the export steps and the sample link share a row
-  assert.ok(spots[0][1] <= spots[1][0] && spots[0][1] <= spots[2][0] && Math.max(spots[1][1], spots[2][1]) <= height, JSON.stringify(spots));
-  ok(`${width}px: upload, then export steps, then the sample link, all above the fold`);
+  const spots = await page.evaluate(() => ['#pick', '.start-sample'].map(s => document.querySelector(s).getBoundingClientRect()).map(r => [Math.round(r.top), Math.round(r.bottom)]));
+  // the main button (first visit: Get my chat, which opens the guided export), then the sample link under it
+  assert.ok(spots[0][1] <= spots[1][0] && spots[1][1] <= height, JSON.stringify(spots));
+  ok(`${width}px: the main button, then the sample link, all above the fold`);
   if (!mobile) { assert.equal(await page.isVisible('#desktopNote'), true); ok('desktop: the on-a-computer hint is still there'); }
   if (!mobile) {
     await page.setInputFiles('#file', 'flat7-chat.txt'); await page.waitForSelector('#rewind:not([hidden])'); await page.keyboard.press('Escape');
