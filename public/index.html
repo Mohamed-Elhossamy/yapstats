@@ -1022,8 +1022,8 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 /* ===== LIBRARY, FAVOURITES, BADGES, REFERRALS (worker: library) ===== */
 /* Home, under the hero: My chats, Favourites, Gems and Invite. Sticker cards (black edge, solid offset shadow) in the card
    palette's light tints, so they read as small recap cards whatever the device theme. */
-.library { display: grid; grid-template-columns: minmax(0, 1fr); gap: 34px; padding-block: 34px 52px; border-top: 1px solid var(--line); --tile-edge: #17171c; --lock: #3f4049; }
-@media (prefers-color-scheme: dark) { .library { --tile-edge: #000; --lock: #3a3b45; } }
+.library { display: grid; grid-template-columns: minmax(0, 1fr); gap: 34px; padding-block: 34px 52px; border-top: 1px solid var(--line); --tile-edge: #17171c; --lock: #d5d4cc; --lock-edge: #a9a79d; }
+@media (prefers-color-scheme: dark) { .library { --tile-edge: #000; --lock: #383944; --lock-edge: #0b0b0f; } }
 .is-app .library { gap: 30px; padding-block: 26px 30px; border-top: 0; }
 .lib-block, .invite, .lib-teaser { grid-template-columns: minmax(0, 1fr); }
 .lib-block { display: grid; gap: 12px; min-width: 0; }
@@ -1066,27 +1066,39 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 .fave-shelf li:nth-child(3n + 2) .fave-thumb { --tilt: 1.5deg; }
 .fave-thumb:active { translate: 0 3px; box-shadow: 0 1px 0 var(--tile-edge); rotate: 0deg; }
 .fave-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
-/* Gems: the collection. Earned gems sit in their colour and twinkle; locked ones are dark shapes with how to earn them. */
+/* Gems: the collection. Earned gems are the hero of a cream tile with their own glow; locked ones are frosted glass
+   with a hint of their colour, on a dashed tile that says how to earn them. */
 .gem-meter { height: 10px; overflow: hidden; border-radius: 99px; background: var(--line); }
 .gem-meter span { display: block; width: calc(var(--n) * 100%); min-width: 10px; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ffd92e, #ff7eb6); }
-.gem-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
-.gem-cell { display: grid; grid-template-columns: 50px minmax(0, 1fr); align-items: center; gap: 9px; width: 100%; min-height: 70px; padding: 8px 10px 8px 8px; border: 2px dashed var(--line); border-radius: 18px; background: transparent; color: var(--text); text-align: left; cursor: pointer; transition: translate 90ms var(--ease), box-shadow 90ms var(--ease); }
-.gem-cell b { display: block; font-size: .87rem; font-weight: 850; letter-spacing: -.02em; line-height: 1.15; }
-.gem-cell small { display: block; margin-top: 2px; color: var(--muted); font-size: .72rem; font-weight: 600; line-height: 1.25; }
-.gem-cell.earned { border: 2px solid var(--tile-edge); background: color-mix(in srgb, var(--gem) 26%, #fffbf1); color: #17171c; box-shadow: 0 3px 0 var(--tile-edge); }
-.gem-cell.earned small { color: #17171ca6; }
+.gem-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.gem-grid li { display: grid; }
+.gem-cell { display: grid; grid-template-rows: auto 1fr; justify-items: center; align-content: start; gap: 6px; width: 100%; min-height: 148px; padding: 12px 6px 12px; border: 2px dashed var(--line); border-radius: var(--ys-r-md); background: transparent; color: var(--text); text-align: center; cursor: pointer; transition: translate 90ms var(--ease), box-shadow 90ms var(--ease); }
+.gem-cell .gem-art { width: 68px; }
+.gem-cell b { display: block; font-size: .84rem; font-weight: 850; letter-spacing: -.025em; line-height: 1.15; }
+.gem-cell small { display: block; margin-top: 3px; color: var(--muted); font-size: .7rem; font-weight: 650; line-height: 1.25; }
+.gem-cell.earned { border: 2px solid var(--tile-edge); background: radial-gradient(70px 56px at 50% 44px, color-mix(in srgb, var(--gem) 42%, #fffbf1), #fffbf1); color: #17171c; box-shadow: 0 3px 0 var(--tile-edge); }
+.gem-cell.earned small { color: #17171c99; }
 .gem-cell.earned:active { translate: 0 2px; box-shadow: 0 1px 0 var(--tile-edge); }
+.gem-cell.locked .gem-art { opacity: .9; }
+.gem-art { display: block; }
 .gem-art svg, .gem-row svg { display: block; width: 100%; height: auto; overflow: visible; }
-.gem-lock-fill { fill: var(--lock); }
-.gem-lock-line { fill: none; stroke: #fffbf1; stroke-opacity: .18; stroke-width: 1.6; stroke-linejoin: round; }
+.gem-edge { stroke-width: 3.8; }
+.gem-lines { stroke-width: .45; }
+.gem-table-edge { stroke-width: .9; }
+.gem-rim { stroke-width: 1.2; }
+.gem-off .gem-edge { stroke-width: 3.4; }
 .gem-twinkle { fill: #fff; transform-box: fill-box; transform-origin: center; animation: gem-twinkle 3.6s calc(var(--i, 0) * -.7s) ease-in-out infinite; }
 @keyframes gem-twinkle { 0%, 62%, 100% { scale: 0; } 74% { scale: 1.15; rotate: 45deg; } 86% { scale: 0; rotate: 90deg; } }
+/* The glint: a band of light that crosses the stone now and then, never two neighbours at once. */
+.gem-glint { animation: gem-glint 6.4s calc(var(--i, 0) * -1.9s - 2s) cubic-bezier(.45, 0, .2, 1) infinite; }
+@keyframes gem-glint { 0%, 78% { transform: translateX(0); } 94%, 100% { transform: translateX(180px); } }
 /* First visit: one compact card, so the start button stays the only thing to do. */
 .lib-teaser { display: grid; gap: 12px; padding: 16px 16px 14px; border: 2px dashed color-mix(in srgb, var(--text) 26%, transparent); border-radius: var(--ys-r-lg); }
 .lib-teaser h2 { font-size: clamp(1.25rem, 4.8vw, 1.6rem); font-weight: 900; letter-spacing: -.05em; }
 .lib-teaser p { color: var(--muted); font-size: .88rem; line-height: 1.4; }
 .gem-row { display: grid; grid-template-columns: repeat(var(--count), minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
-.gem-row button { display: block; width: 100%; max-width: 44px; min-height: 44px; margin-inline: auto; padding: 4px 0; border: 0; background: none; cursor: pointer; }
+.gem-row button { display: block; width: 100%; max-width: 44px; min-height: 44px; margin-inline: auto; padding: 4px 0; border: 0; background: none; cursor: pointer; transition: scale var(--ys-fast) var(--ys-pop); }
+.gem-row button:active { scale: .9; }
 /* Invite your group: the yellow card. */
 .invite { display: grid; gap: 12px; max-width: 620px; padding: 18px 18px 16px; border: 2.5px solid var(--tile-edge); border-radius: var(--ys-r-lg); background: var(--ys-yellow); color: #17171c; box-shadow: 0 5px 0 var(--tile-edge); }
 .invite h2 { font-size: clamp(1.45rem, 5.4vw, 2rem); font-weight: 900; letter-spacing: -.055em; }
@@ -1106,21 +1118,35 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 .story-fave[aria-pressed=true] svg { fill: var(--ys-pink); stroke: #17171c; }
 .heart-burst { position: absolute; inset: 0; margin: auto; width: 34px; height: 34px; border: 3px solid var(--ys-pink); border-radius: 50%; pointer-events: none; opacity: 0; }
 /* Full-screen views: a gem being revealed (or looked at), and a favourite card. Always dark, whatever the theme. */
-.gem-reveal, .fave-view { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: max(20px, env(safe-area-inset-top)) 22px max(22px, env(safe-area-inset-bottom)); overflow: hidden; border: 0; background: #17171c; color: #fffbf1; color-scheme: dark; isolation: isolate; overscroll-behavior: contain; --lock: #3a3a45; --ink: #17171c; }
+.gem-reveal, .fave-view { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: max(20px, env(safe-area-inset-top)) 22px max(22px, env(safe-area-inset-bottom)); overflow: hidden; border: 0; background: #17171c; color: #fffbf1; color-scheme: dark; isolation: isolate; overscroll-behavior: contain; --lock: #3a3b46; --lock-edge: #0b0b0f; --ink: #17171c; }
 .gem-reveal::backdrop, .fave-view::backdrop { background: #17171c; }
 .gem-reveal[open] { display: grid; place-content: center; justify-items: center; gap: 14px; text-align: center; }
-.gem-rays { position: absolute; z-index: -1; left: 50%; top: 40%; width: 170vmax; aspect-ratio: 1; translate: -50% -50%; pointer-events: none;
-  background: repeating-conic-gradient(color-mix(in srgb, var(--gem) 26%, transparent) 0 8deg, transparent 8deg 18deg);
-  -webkit-mask: radial-gradient(closest-side, #000 6%, transparent 62%); mask: radial-gradient(closest-side, #000 6%, transparent 62%); animation: gem-rays 40s linear infinite; }
-.gem-reveal.locked .gem-rays { display: none; }
+/* Behind the gem: a soft pool of its colour and fine, slow rays. Nothing loud. */
+.gem-rays { position: absolute; z-index: -1; left: 50%; top: 41%; width: 150vmax; aspect-ratio: 1; translate: -50% -50%; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--gem) 34%, transparent), color-mix(in srgb, var(--gem) 10%, transparent) 30%, transparent 52%),
+    repeating-conic-gradient(color-mix(in srgb, var(--gem) 8%, transparent) 0 2.5deg, transparent 2.5deg 15deg);
+  -webkit-mask: radial-gradient(closest-side, #000 10%, transparent 58%); mask: radial-gradient(closest-side, #000 10%, transparent 58%); animation: gem-rays 70s linear infinite; }
+.gem-reveal.locked .gem-rays { background: radial-gradient(closest-side, #fffbf114, transparent 40%); animation: none; }
 .gem-reveal.locked .gem-big { animation: none; }
 @keyframes gem-rays { to { rotate: 360deg; } }
 .gem-kicker { padding: 6px 14px; border-radius: 999px; background: var(--gem); color: #17171c; font-size: .86rem; font-weight: 850; }
 .gem-reveal.locked .gem-kicker { background: #fffbf126; color: #fffbf1; }
-.gem-stage { position: relative; width: min(52vw, 200px); aspect-ratio: 1; margin-block: 8px 6px; }
+.gem-stage { position: relative; width: min(60vw, 232px); aspect-ratio: 1; margin-block: 6px 10px; }
+/* The floor: a coloured shadow that tightens as the gem bobs up. */
+.gem-stage::after { content: ""; position: absolute; z-index: -1; left: 18%; right: 18%; bottom: -2%; height: 12%; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--gem) 62%, transparent), transparent); animation: gem-floor 3.4s 1.3s ease-in-out infinite; }
+.gem-reveal.locked .gem-stage::after { background: radial-gradient(closest-side, #0008, transparent); animation: none; }
 .gem-stage > .gem-big { display: block; width: 100%; height: 100%; overflow: visible; animation: gem-bob 3.4s 1.3s ease-in-out infinite; }
-@keyframes gem-bob { 50% { translate: 0 -7px; } }
+.gem-big .gem-glow { display: none; }
+.gem-big .gem-edge { stroke-width: 2.6; }
+.gem-big .gem-lines { stroke-width: .35; }
+.gem-big .gem-rim { stroke-width: .9; }
+.gem-big .gem-glint { animation: gem-glint-big 4.2s .45s cubic-bezier(.45, 0, .2, 1) infinite; }
+@keyframes gem-glint-big { 0% { transform: translateX(0); } 24%, 100% { transform: translateX(180px); } }
+@keyframes gem-bob { 50% { translate: 0 -8px; } }
+@keyframes gem-floor { 50% { scale: .82; opacity: .7; } }
 .gem-spark { position: absolute; width: 22px; height: 22px; margin: -11px; fill: #fffbf1; pointer-events: none; opacity: 0; }
+.gem-spark.tint { fill: var(--gem); }
+.gem-ring { position: absolute; inset: 6%; border: 3px solid var(--gem); border-radius: 50%; pointer-events: none; opacity: 0; }
 .gem-reveal h2 { max-width: 12ch; font-size: clamp(2.5rem, 12vw, 3.6rem); font-weight: 900; letter-spacing: -.06em; line-height: .95; }
 .gem-how { max-width: 27ch; color: #fffbf1cc; font-size: 1.04rem; font-weight: 650; line-height: 1.4; }
 .gem-go, .fave-actions .btn { min-height: 56px; border: 0; border-radius: 20px; font-size: 1.04rem; font-weight: 850; cursor: pointer; transition: translate 90ms var(--ease), box-shadow 90ms var(--ease); }
@@ -1144,12 +1170,12 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 .fave-unheart[aria-pressed=false] svg { fill: none; }
 @media (min-width: 761px) {
   .lib-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
-  .gem-grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+  .gem-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
   .fave-shelf { margin-inline: 0; padding-inline: 2px; }
   .fave-thumb { width: 104px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .gem-rays, .gem-stage > svg, .gem-twinkle { animation: none; }
+  .gem-rays, .gem-stage > svg, .gem-stage::after, .gem-twinkle, .gem-glint, .gem-big .gem-glint { animation: none; }
   .gem-twinkle { scale: 1; }
 }
 /* ===== end LIBRARY, FAVOURITES, BADGES, REFERRALS ===== */
@@ -6763,7 +6789,7 @@ const GEMS = [
   { key: 'big', name: 'Ten Grand', hint: 'Recap a 10,000-message chat', how: 'You recapped a chat with 10,000+ messages.', color: '#74c5ff', cut: 'emerald' },
   { key: 'crowd', name: 'Full House', hint: 'Recap a chat of 5+ people', how: 'You recapped a chat with five or more people in it.', color: '#ff9b4a', cut: 'hexagon' },
   { key: 'shared', name: 'Town Crier', hint: 'Share or save a card', how: 'You shared or saved a card from your own chat.', color: '#3fd6c0', cut: 'trillion' },
-  { key: 'allcards', name: 'Completionist', hint: 'View every card in a recap', how: 'You looked at every single card in a recap.', color: '#3ccf6e', cut: 'princess' },
+  { key: 'allcards', name: 'Completionist', hint: 'View every card in a recap', how: 'You looked at every single card in a recap.', color: '#3ccf6e', cut: 'cushion' },
   { key: 'quiz', name: 'Mind Reader', hint: 'Get every quiz answer right', how: 'You got every question in the chat quiz right.', color: '#ff5a5f', cut: 'marquise' },
   { key: 'fave', name: 'Keeper', hint: 'Favourite a card', how: 'You kept your first favourite card.', color: '#dcefff', cut: 'diamond' },
   { key: 'friend', name: 'Plus One', hint: 'A friend recaps from your link', how: 'A friend made a recap from your invite link.', color: '#4d7cff', cut: 'pear', web: true },
@@ -6785,82 +6811,214 @@ function earn(key) {
   waitForCalm();
 }
 
-// Gem art: an outline (points in a 100-unit box), a table in the middle and a ring of facets between them, each lit
-// from the top left. One function draws every cut; colour and outline make each gem its own.
+// Gem art. Each gem is a small 3D stone: a girdle (its outline), a crown with a flat table on top, a band of girdle
+// thickness and a pavilion down to the culet. It is tilted towards you, the back faces are dropped, and every facet is
+// lit from the top left, so each cut catches the light its own way. Inline SVG only (no image files under the CSP).
 const GEM_NS = 'http://www.w3.org/2000/svg';
-const mixHex = (a, b, t) => {
-  const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
-  const [x, y] = [rgb(a), rgb(b)];
-  return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join('');
+const GEM_TONES = { // per stone, dark to light: shadow, deep, body, light, highlight
+  first: ['#5c2600', '#c25d00', '#ffb310', '#ffe066', '#fffbe6'],
+  three: ['#55093a', '#b81d70', '#ff4f9e', '#ffa3cc', '#fff0f7'],
+  big: ['#082f66', '#1468c4', '#3ba6ff', '#a2dbff', '#f0faff'],
+  crowd: ['#5a1a00', '#c9480a', '#ff7f24', '#ffbf80', '#fff3e3'],
+  shared: ['#003b37', '#07857a', '#1fcbb5', '#8ff0e1', '#effffc'],
+  allcards: ['#043518', '#0f7d37', '#25c25e', '#93eeae', '#f0fff4'],
+  quiz: ['#4d0012', '#ad0f2f', '#ff3049', '#ff8f9a', '#fff0f1'],
+  fave: ['#3d4f6b', '#7f98b9', '#c6dcf2', '#eef6ff', '#ffffff'],
+  friend: ['#0b1a5e', '#1f3fc0', '#4774ff', '#9fb6ff', '#f1f4ff'],
+  friends: ['#4a3d6b', '#a79cc9', '#e6e0f5', '#fbf8ff', '#ffffff'],
 };
-const gemRing = (n, rx, ry = rx, cy = 52, start = -90, radii = null) => Array.from({ length: n }, (_, i) => {
-  const a = (start + i * 360 / n) * Math.PI / 180, k = radii ? radii[i % radii.length] / rx : 1;
-  return [50 + rx * k * Math.cos(a), cy + ry * k * Math.sin(a)];
+const GEM_OPAL = [['#7a4f00', '#ffcf3a', '#ffe98f'], ['#7a1a4d', '#ff7eb6', '#ffc4de'], ['#0f4b80', '#74c5ff', '#c7e9ff'], ['#0b5c52', '#3fd6c0', '#b5f4ea'], ['#7a3300', '#ff9b4a', '#ffd2ad']];
+const gemPoly = (n, rx, ry = rx, start = -90) => Array.from({ length: n }, (_, j) => {
+  const a = (start + j * 360 / n) * Math.PI / 180;
+  return [rx * Math.cos(a), ry * Math.sin(a)];
 });
-function gemLens(w, h) { // a pointed oval: two circle arcs meeting at the tips
-  const r = (h * h + w * w) / (2 * w), d = r - w, end = Math.asin(h / r), points = [];
-  for (let i = 0; i <= 6; i++) { const a = -end + i * end / 3; points.push([50 - d + r * Math.cos(a), 52 + r * Math.sin(a)]); }
-  for (let i = 1; i < 6; i++) { const a = Math.PI - end + i * end / 3; points.push([50 + d + r * Math.cos(a), 52 - r * Math.sin(a - Math.PI)]); }
-  return points;
-}
+const gemSides = (corners, steps, bulge = 0) => corners.flatMap(([x, y], k) => { // corners joined by straight or bulging sides
+  const [qx, qy] = corners[(k + 1) % corners.length], len = Math.hypot(qx - x, qy - y);
+  return Array.from({ length: steps }, (_, s) => {
+    const t = s / steps, b = bulge * Math.sin(Math.PI * t);
+    return [x + (qx - x) * t + (qy - y) / len * b, y + (qy - y) * t - (qx - x) / len * b];
+  });
+});
+// girdle: an even number of points, clockwise from the top. Brilliant cuts put the table's corners on the even ones.
 const GEM_CUTS = {
-  round: () => gemRing(10, 40),
-  heart: () => Array.from({ length: 18 }, (_, i) => {
-    const t = i / 18 * 2 * Math.PI;
-    return [50 + 2.5 * 16 * Math.sin(t) ** 3, 46 - 2.5 * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))];
-  }),
-  emerald: () => [[37, 11], [63, 11], [76, 24], [76, 80], [63, 93], [37, 93], [24, 80], [24, 24]],
-  hexagon: () => gemRing(6, 42),
-  trillion: () => gemRing(6, 46, 46, 58, -90, [46, 27]),
-  princess: () => [[15, 17], [50, 17], [85, 17], [85, 52], [85, 87], [50, 87], [15, 87], [15, 52]],
-  marquise: () => gemLens(25, 46),
-  diamond: () => [[15, 38], [30, 17], [50, 17], [70, 17], [85, 38], [67, 64], [50, 91], [33, 64]],
-  pear: () => [...Array.from({ length: 11 }, (_, i) => { const a = (-28 + i * 23.6) * Math.PI / 180; return [50 + 32 * Math.cos(a), 62 + 32 * Math.sin(a)]; }), [50, 9]],
-  oval: () => gemRing(14, 34, 42),
+  round: { girdle: () => gemPoly(16, 1), tilt: 18, crown: .24, table: .6 },
+  heart: { girdle: () => Array.from({ length: 16 }, (_, j) => {
+    const t = j / 16 * 2 * Math.PI;
+    return [16 * Math.sin(t) ** 3 / 16.5, -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 16.5 + .1];
+  }), tilt: 24, crown: .28, table: .5 },
+  emerald: { girdle: () => [[-.42, -1], [.42, -1], [.7, -.72], [.7, .72], [.42, 1], [-.42, 1], [-.7, .72], [-.7, -.72]], step: true, tilt: 26, crown: .26 },
+  hexagon: { girdle: () => gemSides(gemPoly(6, 1, 1, -90), 2), tilt: 24, crown: .3 },
+  trillion: { girdle: () => gemSides(gemPoly(3, 1.08, 1.08, -90), 4, .13), tilt: 24, crown: .28, table: .5 },
+  cushion: { girdle: () => gemPoly(16, 1).map(([x, y]) => [Math.sign(x) * Math.abs(x) ** .55 * .9, Math.sign(y) * Math.abs(y) ** .55 * .9]), tilt: 24, crown: .3 },
+  marquise: { girdle: () => {
+    const w = .56, r = (1 + w * w) / (2 * w), d = r - w, right = Array.from({ length: 9 }, (_, j) => { const y = -1 + j / 4; return [Math.sqrt(r * r - y * y) - d, y]; });
+    return [...right, ...right.slice(1, 8).reverse().map(([x, y]) => [-x, y])];
+  }, tilt: 22, crown: .28, table: .5 },
+  diamond: { girdle: () => gemPoly(16, 1), tilt: 74, crown: .42, depth: 1.05, table: .58 },
+  pear: { girdle: () => Array.from({ length: 16 }, (_, j) => {
+    const t = j / 16 * 2 * Math.PI;
+    return [.8 * Math.sin(t) * Math.abs(Math.sin(t / 2)) ** 1.2, -Math.cos(t) * 1.04 + .04];
+  }), tilt: 22, crown: .28, table: .52 },
+  oval: { girdle: () => gemPoly(16, .8, 1), tilt: 24, crown: .3 },
 };
-const OPAL = ['#ffd92e', '#ff7eb6', '#74c5ff', '#3fd6c0', '#ff9b4a'];
+
+function gemModel(spec) {
+  const girdle = spec.girdle(), n = girdle.length;
+  const cx = girdle.reduce((s, p) => s + p[0], 0) / n, cy = girdle.reduce((s, p) => s + p[1], 0) / n;
+  const crown = spec.crown ?? .2, band = spec.band ?? .2, depth = spec.depth ?? .7, ts = spec.table ?? .56;
+  let ids = 0;
+  const ring = (k, z, keep = () => true) => girdle.map(([x, y], j) => keep(j) ? { x: cx + (x - cx) * k, y: cy + (y - cy) * k, z, id: ids++ } : null);
+  const at = (list, j) => list[(j + n) % n];
+  const facets = [], add = (kind, ...v) => facets.push({ kind, v });
+  const top = ring(1, 0), low = ring(1, -band);
+  for (let j = 0; j < n; j++) add('band', top[j], at(top, j + 1), at(low, j + 1), low[j]);
+  let table;
+  if (spec.step) { // step cut: rows of long facets, like stairs
+    const rings = [top, ring(.86, crown * .55), ring(.7, crown)];
+    for (let r = 0; r < 2; r++) for (let j = 0; j < n; j++) add(r ? 'step2' : 'step', rings[r][j], at(rings[r], j + 1), at(rings[r + 1], j + 1), rings[r + 1][j]);
+    table = rings[2];
+    const pav = [low, ring(.68, -band - depth * .42), ring(.36, -band - depth * .78)], culet = { x: cx, y: cy, z: -band - depth, id: ids++ };
+    for (let r = 0; r < 2; r++) for (let j = 0; j < n; j++) add('pav', pav[r][j], at(pav[r], j + 1), at(pav[r + 1], j + 1), pav[r + 1][j]);
+    for (let j = 0; j < n; j++) add('pav', pav[2][j], at(pav[2], j + 1), culet);
+  } else { // brilliant: table, stars, kites and upper girdle facets; the pavilion mirrors it down to the culet
+    const T = ring(ts, crown, j => j % 2 === 0), S = ring((ts + 1) / 2 + .04, crown * .5, j => j % 2 === 1);
+    const L = ring(.5, -band - depth * .55, j => j % 2 === 1), culet = { x: cx, y: cy, z: -band - depth, id: ids++ };
+    for (let a = 0; a < n; a += 2) {
+      const b = a + 1, c = a + 2;
+      add('star', T[a], at(T, c), S[b]);
+      add('kite', T[a], at(S, a - 1), top[a], S[b]);
+      add('upper', S[b], top[a], top[b]);
+      add('upper2', S[b], top[b], at(top, c));
+      add('main', culet, at(L, a - 1), low[a], L[b]);
+      add('lower', L[b], low[a], low[b]);
+      add('lower2', L[b], low[b], at(low, c));
+    }
+    table = T.filter(Boolean);
+  }
+  add('table', ...table);
+  const mid = { x: cx, y: cy, z: (crown - band - depth) / 2 };
+  for (const f of facets) { // outward normal (Newell)
+    let nx = 0, ny = 0, nz = 0;
+    f.v.forEach((p, k) => { const q = f.v[(k + 1) % f.v.length]; nx += (p.y - q.y) * (p.z + q.z); ny += (p.z - q.z) * (p.x + q.x); nz += (p.x - q.x) * (p.y + q.y); });
+    const len = Math.hypot(nx, ny, nz) || 1, m = f.v.length;
+    const ox = f.v.reduce((s, p) => s + p.x, 0) / m - mid.x, oy = f.v.reduce((s, p) => s + p.y, 0) / m - mid.y, oz = f.v.reduce((s, p) => s + p.z, 0) / m - mid.z;
+    const sign = nx * ox + ny * oy + nz * oz < 0 ? -1 : 1;
+    f.n = [sign * nx / len, sign * ny / len, sign * nz / len];
+  }
+  return { facets, table, centre: { x: cx, y: cy, z: crown } };
+}
+
+const gemHex = (stops, t) => { // a colour t (0 to 1) of the way along a list of stops
+  const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  t = Math.min(1, Math.max(0, t)) * (stops.length - 1);
+  const i = Math.min(Math.floor(t), stops.length - 2), f = t - i, a = rgb(stops[i]), b = rgb(stops[i + 1]);
+  return '#' + a.map((v, k) => Math.round(v + (b[k] - v) * f).toString(16).padStart(2, '0')).join('');
+};
+let gemIds = 0;
 function gemSvg(gem, earned, i = 0) {
+  const spec = GEM_CUTS[gem.cut], model = gemModel(spec), uid = `gem${++gemIds}`;
+  const tilt = spec.tilt * Math.PI / 180, sin = Math.sin(tilt), cos = Math.cos(tilt);
+  const view = [0, sin, cos];
+  const unit = v => { const l = Math.hypot(...v); return v.map(x => x / l); };
+  const light = unit([-.55, -.42, .72]), half = unit(light.map((x, k) => x + view[k]));
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const shown = model.facets.filter(f => dot(f.n, view) > .015);
+  // Fit the stone into the 100-unit box, the same size whatever its shape.
+  const flat = v => [v.x, v.y * cos - v.z * sin];
+  const all = shown.flatMap(f => f.v.map(flat));
+  const [x0, x1, y0, y1] = [Math.min(...all.map(p => p[0])), Math.max(...all.map(p => p[0])), Math.min(...all.map(p => p[1])), Math.max(...all.map(p => p[1]))];
+  const k = Math.min(86 / (x1 - x0), 84 / (y1 - y0), 76 / Math.sqrt((x1 - x0) * (y1 - y0))), ox = 50 - (x0 + x1) / 2 * k, oy = 47 - (y0 + y1) / 2 * k;
+  const xy = v => { const [x, y] = flat(v); return [ox + x * k, oy + y * k]; };
+  const pts = list => list.map(v => xy(v).map(c => c.toFixed(2)).join(',')).join(' ');
   const svg = document.createElementNS(GEM_NS, 'svg');
-  svg.setAttribute('viewBox', '-4 -4 112 112');
+  svg.setAttribute('viewBox', '0 0 100 100');
   svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('class', earned ? 'gem-svg' : 'gem-svg gem-off');
   svg.style.setProperty('--i', i);
-  const outline = GEM_CUTS[gem.cut]();
-  const cx = outline.reduce((s, p) => s + p[0], 0) / outline.length;
-  const cy = outline.reduce((s, p) => s + p[1], 0) / outline.length + (gem.cut === 'diamond' ? -16 : 0);
-  const table = outline.map(([x, y]) => [cx - 2 + (x - cx) * .5, cy - 3 + (y - cy) * (gem.cut === 'diamond' ? .3 : .5)]);
-  const pts = list => list.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ');
-  const shape = (name, attrs) => {
+  const shape = (name, attrs, parent = svg) => {
     const node = document.createElementNS(GEM_NS, name);
     for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
-    return svg.appendChild(node);
+    return parent.appendChild(node);
   };
-  if (!earned) {
-    shape('polygon', { points: pts(outline), class: 'gem-lock-fill' });
-    shape('polygon', { points: pts(table), class: 'gem-lock-line' });
-    outline.forEach((p, k) => { if (k % 2 === 0) shape('line', { x1: p[0], y1: p[1], x2: table[k][0], y2: table[k][1], class: 'gem-lock-line' }); });
-    return svg;
+  const defs = shape('defs', {});
+  const tones = GEM_TONES[gem.key] || GEM_TONES.first;
+  // Shade: how much each facet faces the light, with a little jitter so neighbours never match (that's the sparkle).
+  // Each kind of facet has its own pitch, so brightness alternates in a pattern, like a real brilliant's.
+  const lits = shown.map(f => dot(f.n, light)), order = [...lits].sort((a, b) => a - b);
+  const rank = n => order.indexOf(lits[n]) / (order.length - 1 || 1); // spread over the whole ramp, darkest to brightest
+  const lift = { star: .16, kite: 0, upper: -.14, upper2: .08, step: .04, step2: -.06, main: -.04, lower: .08, lower2: -.12, pav: 0, band: -.1 };
+  const shade = (f, n) => {
+    const t = .04 + rank(n) ** 1.1 * .84 + (lift[f.kind] || 0);
+    return f.kind === 'band' ? t * .8 : t;
+  };
+  const glow = earned ? shape('radialGradient', { id: `${uid}g` }, defs) : null;
+  if (glow) {
+    shape('stop', { offset: 0, 'stop-color': tones[2], 'stop-opacity': .55 }, glow);
+    shape('stop', { offset: 1, 'stop-color': tones[2], 'stop-opacity': 0 }, glow);
+    shape('ellipse', { cx: 50, cy: oy + y1 * k + 1, rx: (x1 - x0) * k * .46, ry: 6.5, fill: `url(#${uid}g)`, class: 'gem-glow' });
   }
-  const tone = (base, s) => s >= 0 ? mixHex(base, '#ffffff', Math.min(s, 1) * .62) : mixHex(base, '#17171c', Math.min(-s, 1) * .55);
-  let brightest = 0, best = -2;
-  shape('polygon', { points: pts(outline), fill: '#17171c', transform: 'translate(3 5)' }); // the sticker's solid shadow
-  outline.forEach((p, k) => {
-    const q = outline[(k + 1) % outline.length], tp = table[k], tq = table[(k + 1) % outline.length];
-    const mx = (p[0] + q[0]) / 2 - cx, my = (p[1] + q[1]) / 2 - cy, len = Math.hypot(mx, my) || 1;
-    const lit = (mx * -.5 + my * -.86) / len; // light from the top left
-    if (lit > best) { best = lit; brightest = k; }
-    const base = gem.opal ? OPAL[k % OPAL.length] : gem.color;
-    const edge = mixHex(base, '#17171c', .5);
-    shape('polygon', { points: pts([p, q, tq]), fill: tone(base, lit), stroke: edge, 'stroke-width': .7, 'stroke-opacity': .45, 'stroke-linejoin': 'round' });
-    shape('polygon', { points: pts([p, tq, tp]), fill: tone(base, lit * .6 + .32), stroke: edge, 'stroke-width': .7, 'stroke-opacity': .45, 'stroke-linejoin': 'round' });
+  // Outline: every visible facet drawn fat in the darkest tone, under the stone, so the edge is one clean line.
+  const edge = shape('g', { class: 'gem-edge', fill: earned ? tones[0] : 'var(--lock-edge)', stroke: earned ? tones[0] : 'var(--lock-edge)', 'stroke-linejoin': 'round' });
+  for (const f of shown) shape('polygon', { points: pts(f.v) }, edge);
+  const body = shape('g', { class: 'gem-body' });
+  const lock = `color-mix(in srgb, var(--lock) 84%, ${gem.color})`; // a locked gem is frosted glass with a hint of its colour
+  shown.forEach((f, n) => {
+    if (f.kind === 'table') return;
+    const t = shade(f, n);
+    const fill = !earned ? `color-mix(in srgb, ${lock} ${Math.round(100 - Math.abs(t - .45) * 90)}%, ${t > .45 ? '#fff' : '#000'})`
+      : gem.opal && n % 3 === 0 ? gemHex(GEM_OPAL[n / 3 % GEM_OPAL.length], .3 + t * .8) : gemHex(tones, t); // opal: milky, with flashes of colour
+    const node = shape('polygon', { points: pts(f.v) }, body);
+    node.style.fill = fill;
+    const spot = Math.max(0, dot(f.n, half)) ** 36;
+    if (earned && spot > .08) shape('polygon', { points: pts(f.v), fill: '#fff', 'fill-opacity': Math.min(.9, spot * 1.2).toFixed(2) }, body);
   });
-  const tableBase = gem.opal ? '#fff3d6' : gem.color;
-  shape('polygon', { points: pts(table), fill: tone(tableBase, .42), stroke: mixHex(tableBase, '#17171c', .45), 'stroke-width': .8, 'stroke-opacity': .5 });
-  // Shine: a white sliver on the facet that faces the light most, and a smaller one on the table.
-  const shrink = (list, k) => { const mx = list.reduce((t, p) => t + p[0], 0) / list.length, my = list.reduce((t, p) => t + p[1], 0) / list.length; return list.map(([x, y]) => [mx + (x - mx) * k, my + (y - my) * k]); };
-  shape('polygon', { points: pts(shrink([outline[brightest], outline[(brightest + 1) % outline.length], table[(brightest + 1) % outline.length]], .5)), fill: '#fff', 'fill-opacity': .9 });
-  shape('polygon', { points: pts(shrink([table[brightest], table[(brightest + 1) % table.length], [cx - 2, cy - 3]], .42)), fill: '#fff', 'fill-opacity': .55 });
-  shape('polygon', { points: pts(outline), fill: 'none', stroke: '#17171c', 'stroke-width': 3.4, 'stroke-linejoin': 'round' });
-  shape('path', { d: 'M86 6q1.6 6.4 8 8-6.4 1.6-8 8-1.6-6.4-8-8 6.4-1.6 8-8z', class: 'gem-twinkle' });
+  // The table: bright, with the pavilion's star reflected through it.
+  const table = model.table, c = model.centre;
+  if (earned) {
+    const sheen = shape('linearGradient', { id: `${uid}t`, x1: 0, y1: 0, x2: 1, y2: 1 }, defs);
+    shape('stop', { offset: 0, 'stop-color': gem.opal ? '#ffffff' : gemHex(tones, .86) }, sheen);
+    shape('stop', { offset: 1, 'stop-color': gem.opal ? '#e2dcf3' : gemHex(tones, .5) }, sheen);
+  }
+  shape('polygon', { points: pts(table), fill: earned ? `url(#${uid}t)` : 'none', class: 'gem-table' }, body).style.fill = earned ? '' : `color-mix(in srgb, ${lock} 78%, #fff)`;
+  table.forEach((p, n) => {
+    const q = table[(n + 1) % table.length], mx = (p.x + q.x) / 2 - c.x, my = (p.y + q.y) / 2 - c.y;
+    const away = (mx * .6 + my * .8) / (Math.hypot(mx, my) || 1); // reflections are bright on the side away from the light
+    const t = .66 + away * .14 + (n % 2 ? .12 : -.12);
+    const node = shape('polygon', { points: pts([c, p, q]), 'fill-opacity': earned ? .45 : .3 }, body);
+    node.style.fill = earned ? (gem.opal ? gemHex(GEM_OPAL[n % GEM_OPAL.length], t) : gemHex(tones, t)) : `color-mix(in srgb, ${lock} 70%, ${t > .5 ? '#fff' : '#000'})`;
+  });
+  // Facet lines: thin and light, like real polished edges.
+  const lines = shape('g', { class: 'gem-lines', fill: 'none', stroke: earned ? tones[4] : '#fff', 'stroke-opacity': earned ? .32 : .2, 'stroke-linejoin': 'round' });
+  for (const f of shown) shape('polygon', { points: pts(f.v) }, lines);
+  shape('polygon', { points: pts(table), class: 'gem-table-edge', fill: 'none', stroke: earned ? tones[4] : '#fff', 'stroke-opacity': earned ? .85 : .35, 'stroke-linejoin': 'round' });
+  if (!earned) return svg;
+  // Volume: one soft light from the top left and shade to the bottom right over all the facets, so it reads round.
+  const clip = shape('clipPath', { id: `${uid}c` }, defs);
+  for (const f of shown) shape('polygon', { points: pts(f.v) }, clip);
+  const vol = shape('radialGradient', { id: `${uid}v`, cx: .3, cy: .22, r: .95 }, defs);
+  [[0, '#fff', .42], [.45, '#fff', 0], [.7, tones[0], 0], [1, tones[0], .5]].forEach(([offset, color, alpha]) => shape('stop', { offset, 'stop-color': color, 'stop-opacity': alpha }, vol));
+  shape('rect', { x: ox + x0 * k, y: oy + y0 * k, width: (x1 - x0) * k, height: (y1 - y0) * k, fill: `url(#${uid}v)`, 'clip-path': `url(#${uid}c)` });
+  // Rim light on the edges that face the light, a crisp highlight on the table, a glint that sweeps, a twinkle.
+  const counts = new Map();
+  for (const f of shown) f.v.forEach((p, n) => { const q = f.v[(n + 1) % f.v.length], key = p.id < q.id ? `${p.id}:${q.id}` : `${q.id}:${p.id}`; counts.set(key, (counts.get(key) || 0) + 1); });
+  const rim = [];
+  for (const f of shown) f.v.forEach((p, n) => {
+    const q = f.v[(n + 1) % f.v.length], key = p.id < q.id ? `${p.id}:${q.id}` : `${q.id}:${p.id}`;
+    if (counts.get(key) !== 1) return;
+    const [ax, ay] = xy(p), [bx, by] = xy(q), mx = (ax + bx) / 2 - 50, my = (ay + by) / 2 - 47;
+    const facing = (-mx * .62 - my * .78) / (Math.hypot(mx, my) || 1);
+    if (facing > .1) rim.push(`<line x1="${ax.toFixed(2)}" y1="${ay.toFixed(2)}" x2="${bx.toFixed(2)}" y2="${by.toFixed(2)}" stroke-opacity="${Math.min(1, facing * 1.1).toFixed(2)}"/>`);
+  });
+  shape('g', { class: 'gem-rim', stroke: '#fff', 'stroke-linecap': 'round' }).innerHTML = rim.join('');
+  const [tx, ty] = xy(c), corner = table.map(xy).reduce((best, p) => (p[0] + p[1] < best[0] + best[1] ? p : best));
+  const hx = tx + (corner[0] - tx) * .62, hy = ty + (corner[1] - ty) * .62;
+  shape('path', { d: `M${(hx - 3.6).toFixed(2)} ${(hy + 3).toFixed(2)}l6.4-5.6`, stroke: '#fff', 'stroke-width': 3, 'stroke-linecap': 'round', class: 'gem-spec' });
+  shape('circle', { cx: (hx + 5.6).toFixed(2), cy: (hy + 3.6).toFixed(2), r: 1.4, fill: '#fff', class: 'gem-spec' });
+  const band = shape('linearGradient', { id: `${uid}s` }, defs);
+  [[0, 0], [.5, .85], [1, 0]].forEach(([offset, alpha]) => shape('stop', { offset, 'stop-color': '#fff', 'stop-opacity': alpha }, band));
+  const sweep = shape('g', { transform: 'rotate(24 50 50)' }, shape('g', { 'clip-path': `url(#${uid}c)` }));
+  shape('rect', { x: -50, y: -20, width: 18, height: 140, fill: `url(#${uid}s)`, class: 'gem-glint' }, sweep);
+  shape('path', { d: `M${Math.min(92, ox + x1 * k + 2)} ${Math.max(4, oy + y0 * k - 2)}q1.4 5.6 7 7-5.6 1.4-7 7-1.4-5.6-7-7 5.6-1.4 7-7z`, class: 'gem-twinkle' });
   return svg;
 }
 
@@ -6929,24 +7087,43 @@ function showGem(key) {
   stage.replaceChildren(art);
   if (!dialog.open) dialog.showModal();
   dialog.querySelector('.gem-go').focus({ preventScroll: true });
-  if (!earned) { feel('soft'); return; }
-  if (reveal) { sfx.play('badge'); feel('success'); } else { sfx.play('pop'); feel('pop'); }
-  if (reducedMotion.matches) { enter(art); return; }
-  art.animate([{ transform: 'perspective(500px) rotateY(-540deg) scale(.15)', opacity: 0 }, { opacity: 1, offset: .25 }, { transform: 'perspective(500px) rotateY(0) scale(1)', opacity: 1 }],
-    { duration: reveal ? 1250 : 900, easing: SPRING, fill: 'backwards' });
-  for (const [index, element] of [dialog.querySelector('.gem-kicker'), dialog.querySelector('h2'), dialog.querySelector('.gem-how'), dialog.querySelector('.gem-go')].entries()) enter(element, 260 + index * 90);
-  for (let s = 0; s < 9; s++) { // sparkles burst out from behind the gem
-    const spark = document.createElementNS(GEM_NS, 'svg');
-    spark.setAttribute('viewBox', '0 0 20 20');
-    spark.setAttribute('class', 'gem-spark');
-    spark.innerHTML = '<path d="M10 0q1.5 8.5 10 10-8.5 1.5-10 10-1.5-8.5-10-10 8.5-1.5 10-10z"/>';
-    const angle = s / 9 * 2 * Math.PI + .3, reach = stage.offsetWidth * (.5 + (s % 3) * .08);
-    Object.assign(spark.style, { left: '50%', top: '50%' });
-    stage.append(spark);
-    spark.animate([{ opacity: 0, transform: 'translate(0, 0) scale(.2)' }, { opacity: 1, offset: .35 },
-      { opacity: 0, transform: `translate(${Math.cos(angle) * reach}px, ${Math.sin(angle) * reach}px) scale(${s % 2 ? .7 : 1.1}) rotate(90deg)` }],
-    { duration: 900, delay: 380 + (s % 4) * 60, easing: 'cubic-bezier(.2,.75,.25,1)' }).onfinish = () => spark.remove();
+  const words = [dialog.querySelector('.gem-kicker'), dialog.querySelector('h2'), dialog.querySelector('.gem-how'), dialog.querySelector('.gem-go')];
+  if (!earned) {
+    feel('soft');
+    if (reducedMotion.matches) enter(art);
+    else art.animate([{ transform: 'scale(.86)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 600, easing: SPRING, fill: 'backwards' });
+    return;
   }
+  const land = () => { if (reveal) { sfx.play('badge'); feel('success'); } else { sfx.play('pop'); feel('pop'); } };
+  if (reducedMotion.matches) { land(); enter(art); return; }
+  // The gem drops in spinning, lands with a spring, and its landing sends out a ring and a burst of sparkles.
+  const hit = reveal ? 330 : 170, token = dialog.dataset.token = String(Date.now());
+  if (reveal) feel('soft');
+  art.animate(reveal
+    ? [{ transform: 'translateY(-46%) scale(.35) rotate(-28deg)', opacity: 0 }, { opacity: 1, offset: .18 }, { transform: 'none', opacity: 1 }]
+    : [{ transform: 'scale(.55) rotate(-10deg)', opacity: 0 }, { opacity: 1, offset: .3 }, { transform: 'none', opacity: 1 }],
+  { duration: reveal ? 1100 : 760, easing: SPRING, fill: 'backwards' });
+  words.forEach((element, index) => enter(element, (reveal ? 300 : 120) + index * 80));
+  setTimeout(() => {
+    if (dialog.dataset.token !== token || !dialog.open) return;
+    land();
+    const ring = tag('i', 'gem-ring', '');
+    stage.append(ring);
+    ring.animate([{ opacity: .9, transform: 'scale(.35)' }, { opacity: 0, transform: 'scale(1.45)' }], { duration: 620, easing: 'cubic-bezier(.2,.75,.25,1)' }).onfinish = () => ring.remove();
+    const count = reveal ? 14 : 8;
+    for (let s = 0; s < count; s++) {
+      const spark = document.createElementNS(GEM_NS, 'svg');
+      spark.setAttribute('viewBox', '0 0 20 20');
+      spark.setAttribute('class', s % 3 === 1 ? 'gem-spark tint' : 'gem-spark');
+      spark.innerHTML = '<path d="M10 0q1.5 8.5 10 10-8.5 1.5-10 10-1.5-8.5-10-10 8.5-1.5 10-10z"/>';
+      const angle = s / count * 2 * Math.PI + .3, reach = stage.offsetWidth * (.48 + (s % 3) * .1), size = [1.1, .7, .5][s % 3];
+      Object.assign(spark.style, { left: '50%', top: '48%' });
+      stage.append(spark);
+      spark.animate([{ opacity: 0, transform: 'translate(0, 0) scale(.2)' }, { opacity: 1, offset: .25 },
+        { opacity: 0, transform: `translate(${Math.cos(angle) * reach}px, ${Math.sin(angle) * reach}px) scale(${size}) rotate(90deg)` }],
+      { duration: 760 + (s % 4) * 90, delay: (s % 4) * 30, easing: 'cubic-bezier(.15,.8,.3,1)' }).onfinish = () => spark.remove();
+    }
+  }, hit);
 }
 
 /* ---------- My chats ---------- */
