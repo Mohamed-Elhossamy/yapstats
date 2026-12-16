@@ -77,14 +77,18 @@ test('the free recap runs in the agreed order, and Fastest replier and Longest s
   rows.push(['29/03/2026', '01:30', 'Mo', 'still up']); // a night owl, so Busiest hour gets its hook
   const S = stats(rows);
   const free = titles(S, 'sample');
-  const order = ['Messages sent', 'The day the chat lost it', 'Top talkers', 'Busiest hour', 'Favourite emojis', 'Most-used words', 'Chat status', 'Your chat’s accent', 'Group awards'];
+  const order = ['Messages sent', 'The day the chat lost it', 'Top talkers', 'Busiest hour', 'Favourite emojis', 'Most-used words', 'Chat status', 'Group awards'];
   assert.deepEqual(free.filter(t => order.includes(t)), order);
   assert.ok(!free.includes('Fastest replier') && !free.includes('Longest streak'));
   assert.ok(titles(S, 'full').includes('Fastest replier') && titles(S, 'full').includes('Longest streak'));
   const cards = Array.from(buildCards(S, meta, a => a, 'sample'));
   assert.deepEqual(cards.filter(c => c.hook).map(c => c.title), ['The day the chat lost it', 'Top talkers', 'Busiest hour', 'Group awards'], 'four hook screens at most');
   assert.ok(cards.at(-1).preview, 'the sample personal card comes last');
-  assert.match(cards.find(c => c.title === 'Your chat’s accent').alt, /A joke verdict; the numbers are real/);
+  for (const mode of ['sample','full']) {
+    for (const card of buildCards(S, meta, a => a, mode)) {
+      assert.doesNotMatch(card.title + ' ' + card.alt, /you lot|your chat’s accent/i);
+    }
+  }
 });
 
 test('the intro names who sent the first message of the latest year, and when, never what it said', () => {
