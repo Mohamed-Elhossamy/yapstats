@@ -65,6 +65,8 @@ assert.match(await count(page), /^3 of \d+/); assert.equal(await page.evaluate((
 // keyboard
 await page.focus('#cards'); await page.keyboard.press('ArrowRight'); await page.waitForTimeout(600); await idle(page);
 assert.match(await count(page), /^4 of \d+/); await page.keyboard.press('End'); await page.waitForTimeout(800); await idle(page);
+assert.equal(await count(page), 'Full recap'); assert.equal(await page.isDisabled('#next'), true); // the offer is the true last slide
+await page.keyboard.press('ArrowLeft'); await page.waitForTimeout(800); await idle(page);
 assert.equal(await count(page), 'Group Chat Rewind'); await page.keyboard.press('Home'); await page.waitForTimeout(800); await idle(page);
 assert.match(await count(page), /^1 of \d+/); ok('keyboard arrows, End, Home');
 // years

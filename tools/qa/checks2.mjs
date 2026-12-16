@@ -40,8 +40,12 @@ assert.equal((await page.textContent('#packCueText')).trim(), 'See who it is · 
 await page.click('#packCue'); await page.waitForTimeout(900);
 assert.equal(await page.textContent('#storyCount'), 'Full recap'); assert.equal(await page.isVisible('#packCue'), false); ok('cue opens the offer slide');
 assert.match(await page.textContent('#cards .pack-note'), /Polar/); assert.match(await page.textContent('#emailRecapTitle'), /£2\.99/); ok('offer names the payment company and the price');
-// the finale comes after the offer, with Send it to the chat and a way to start again
-await page.click('#next'); await page.waitForTimeout(600);
+// the offer is the true end: no card after it, and tapping its words does not skip anywhere
+assert.equal(await page.isDisabled('#next'), true);
+await page.click('#cards .slide--offer h3'); await page.waitForTimeout(600);
+assert.equal(await page.textContent('#storyCount'), 'Full recap'); ok('the offer is the last slide');
+// the finale comes just before the offer, with Send it to the chat and a way to start again
+await page.click('#prev'); await page.waitForTimeout(600);
 assert.equal(await page.textContent('#storyCount'), 'Group Chat Rewind'); assert.equal(await page.textContent('#send'), 'Send it to the chat');
 assert.equal(await page.isVisible('#another'), true); await page.click('#another'); await page.waitForTimeout(400);
 assert.equal(await page.isVisible('#hero'), true); assert.equal(await page.isVisible('#result'), false); ok('Recap another chat returns to upload');

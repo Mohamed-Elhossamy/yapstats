@@ -36,7 +36,8 @@ async function upload(page) {
 const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/rewards-${name}.png` }); };
 const quests = page => page.evaluate(() => JSON.parse(localStorage.getItem('yapstats-quests') || '{}'));
 const sheetMode = page => page.evaluate(() => { const d = document.querySelector('.rw-sheet'); return d?.open ? d.dataset.mode : null; });
-const toEnd = async page => { await page.focus('#cards'); for (let i = 0; i < 40; i++) { await page.keyboard.press('ArrowRight'); await page.waitForTimeout(60); } };
+const toEnd = async page => { await page.focus('#cards'); for (let i = 0; i < 40; i++) { await page.keyboard.press('ArrowRight'); await page.waitForTimeout(60); }
+  if (await page.textContent('#storyCount') === 'Full recap') { await page.keyboard.press('ArrowLeft'); await page.waitForTimeout(700); } }; // the finale sits just before the offer
 async function openChest(page) {
   for (let i = 1; i <= 3; i++) {
     await page.click('.rw-sheet .rw-chest');

@@ -53,6 +53,7 @@ async function toFinale(page) {
   if (await page.isVisible('#prediction')) await page.click('#guessClose');
   await page.waitForSelector('html:not(.deck-waiting)', { state: 'attached' });
   await page.focus('#cards'); await page.keyboard.press('End');
+  await page.waitForTimeout(700); if (await page.textContent('#storyCount') === 'Full recap') await page.keyboard.press('ArrowLeft'); // the finale sits just before the offer
 }
 async function takeGems(page) { // click through every gem in the reveal; returns their names
   const names = [];
