@@ -20,7 +20,7 @@ async function open(opts, chat = 'flat7-chat.txt') {
   const page = await ctx.newPage();
   page.on('pageerror', e => errors.push(String(e)));
   page.on('console', m => { if (m.type() === 'error' && !/404/.test(m.text())) errors.push(m.text()); });
-  await page.goto('http://127.0.0.1:8788/');
+  await page.goto(`http://127.0.0.1:${process.env.QA_PORT || 8788}/`);
   await page.setInputFiles('#file', chat);
   await page.waitForSelector('#result:not([hidden])', { state: 'attached', timeout: 30000 });
   await enterRecap(page);

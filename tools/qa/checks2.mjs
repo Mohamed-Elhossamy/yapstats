@@ -12,7 +12,7 @@ async function enterRecap(page) {
 const errors = []; let n = 0; const ok = name => { n++; console.log('ok', name); };
 const ctx = await browser.newContext({ viewport: { width: 390, height: 700 }, hasTouch: true, isMobile: true });
 const page = await ctx.newPage(); page.on('pageerror', e => errors.push(String(e)));
-await page.goto('http://127.0.0.1:8788/'); await page.waitForTimeout(600);
+await page.goto(`http://127.0.0.1:${process.env.QA_PORT || 8788}/`); await page.waitForTimeout(600);
 assert.equal(await page.isVisible('#inApp'), false); ok('no in-app notice in a normal browser');
 // phone order: upload button, then sample cards, then the paid offer
 const order = await page.evaluate(() => ['file', 'fan', 'heroOffer'].map(id => Math.round((id === 'file' ? document.querySelector('label[for=file]') : document.getElementById(id)).getBoundingClientRect().top)));
@@ -44,7 +44,7 @@ assert.equal(await page.textContent('#storyCount'), 'Group Chat Rewind'); assert
 assert.equal(await page.isVisible('#another'), true); await page.click('#another'); await page.waitForTimeout(400);
 assert.equal(await page.isVisible('#hero'), true); assert.equal(await page.isVisible('#result'), false); ok('Recap another chat returns to upload');
 // unlocked browser: no cue, no offer, all cards
-await page.goto('http://127.0.0.1:8788/'); await page.evaluate(async () => { const d = crypto.randomUUID(); localStorage.setItem('yapstats-device', d); localStorage.setItem('yapstats-licence', await (await fetch('/__test/licence?device=' + d)).text()); }); await page.reload(); await page.waitForTimeout(500); // needs node tools/qa/local-worker.mjs
+await page.goto(`http://127.0.0.1:${process.env.QA_PORT || 8788}/`); await page.evaluate(async () => { const d = crypto.randomUUID(); localStorage.setItem('yapstats-device', d); localStorage.setItem('yapstats-licence', await (await fetch('/__test/licence?device=' + d)).text()); }); await page.reload(); await page.waitForTimeout(500); // needs node tools/qa/local-worker.mjs
 await page.setInputFiles('#file', 'flat7-chat.txt'); await page.waitForSelector('#result:not([hidden])', { state: 'attached' }); await enterRecap(page); await page.waitForTimeout(2600);
 const full = await page.evaluate(() => ({ slides: document.getElementById('cards').children.length, pack: !document.getElementById('pack').hidden, offer: !!document.querySelector('.slide--offer') }));
 assert.ok(full.slides > total && !full.pack && !full.offer, JSON.stringify(full)); ok(`unlocked: ${full.slides} slides, no offer shown`);

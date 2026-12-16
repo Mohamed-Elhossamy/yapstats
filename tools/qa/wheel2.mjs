@@ -5,7 +5,7 @@ const { chromium } = require(process.env.PW_PACKAGE || 'playwright');
 const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
 const errors = []; page.on('pageerror', e => errors.push(String(e)));
-await page.goto('http://127.0.0.1:8788/');
+await page.goto(`http://127.0.0.1:${process.env.QA_PORT || 8788}/`);
 await page.setInputFiles('#file', 'flat7-chat.txt');
 await page.waitForSelector('#result:not([hidden])', { state: 'attached' });
 await page.addStyleTag({ content: '#hook { display: none !important; }' }); // hook screens are checked in rewind.mjs

@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 const require = createRequire(process.env.PW_MODULES || '/opt/npm-tools/node_modules/');
 const { chromium } = require(process.env.PW_PACKAGE || 'playwright');
 const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
-const SITE = 'http://127.0.0.1:8788/';
+const SITE = `http://127.0.0.1:${process.env.QA_PORT || 8788}/`;
 const errors = []; let n = 0; const ok = name => { n++; console.log('ok', name); };
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
