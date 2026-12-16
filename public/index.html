@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="google-site-verification" content="FoYI_OkL-LZCcm1XIKG5K9ccwXiT-C5OTZuSLFCnlmQ">
 <meta name="apple-itunes-app" content="app-id=6839611903">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-di5G0tV+aeEPfLLbgG9l56mQWzDHUKlSoe0nsi7Ppks='; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-j7gKclEkTtLQ7IbNHDklhmIGVnZOrLgJySak3EFfpmM='; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Free WhatsApp chat analyser for groups: see who sends the most messages, busiest hour and top emojis as cards to share. Your chat stays on your device.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='y' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffe45c'/%3E%3Cstop offset='1' stop-color='%23ffc62a'/%3E%3C/linearGradient%3E%3Cg id='b'%3E%3Crect x='22.5' y='23.5' width='58' height='40' rx='10'/%3E%3Cpath d='M28.5 59.5V79.5L46.5 61.5z'/%3E%3C/g%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23y)'/%3E%3Cuse href='%23b' x='4' y='4' fill='%23c4961e'/%3E%3Cuse href='%23b' fill='%2317171c'/%3E%3Cg fill='%23ffd633'%3E%3Crect x='33.9' y='36.5' width='7.2' height='16' rx='3.6'/%3E%3Crect x='47.9' y='30.5' width='7.2' height='22' rx='3.6'/%3E%3Crect x='61.9' y='38.5' width='7.2' height='14' rx='3.6'/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
@@ -958,6 +958,22 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 #landing #pick .pick-go { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; background: #17171c; color: var(--ys-yellow); transition: translate 260ms var(--ys-pop); }
 #landing #pick .pick-go .icon { width: 25px; height: 25px; stroke-width: 2.6; }
 #landing #pick:hover .pick-go { translate: 4px 0; }
+/* Life for the button: a light sweeps across it, and three little recap cards pop out from behind the arrow, as if dealt. */
+#landing #pick { position: relative; isolation: isolate; }
+#landing #pick .pick-shine { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
+#landing #pick .pick-shine::before { content: ""; position: absolute; top: -20%; bottom: -20%; left: 0; width: 34%; background: linear-gradient(100deg, transparent, #fff9 45%, #fff 50%, #fff9 55%, transparent); translate: -120% 0; rotate: 12deg; animation: pick-shine 4200ms 1400ms ease-in-out infinite; }
+#landing #pick .pick-go { position: relative; }
+#landing #pick .pick-go .icon { position: relative; z-index: 1; }
+#landing #pick .pick-go::before { content: ""; position: absolute; inset: 0; z-index: 0; border-radius: inherit; background: inherit; }
+.pick-cards { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.pick-cards i { position: absolute; left: 50%; top: 50%; width: 22px; height: 30px; margin: -15px 0 0 -11px; border: 2px solid #17171c; border-radius: 5px; background: linear-gradient(#17171c, #17171c) 50% 34% / 60% 3px no-repeat, var(--c); animation: pick-deal 4200ms 1400ms var(--ys-pop) infinite; }
+.pick-cards i:nth-child(1) { --c: #ff7eb6; --x: -26px; --y: -40px; --r: -24deg; }
+.pick-cards i:nth-child(2) { --c: #74c5ff; --x: 0px; --y: -48px; --r: 4deg; animation-delay: 1480ms; }
+.pick-cards i:nth-child(3) { --c: #ff9b4a; --x: 24px; --y: -38px; --r: 26deg; animation-delay: 1560ms; }
+#landing #pick:hover .pick-cards i { animation: none; transform: translate(var(--x), var(--y)) rotate(var(--r)); transition: transform 320ms var(--ys-pop); }
+@keyframes pick-deal { 0%, 8%, 40%, 100% { transform: none; } 18%, 30% { transform: translate(var(--x), var(--y)) rotate(var(--r)); } }
+@keyframes pick-shine { 0%, 6% { translate: -120% 0; } 30%, 100% { translate: 420% 0; } }
+@media (prefers-reduced-motion: reduce) { .pick-cards i, #landing #pick .pick-shine::before { animation: none; } }
 .is-app #landing #pick { justify-content: space-between; padding-left: 28px; border-radius: 24px; }
 .is-app #landing #pick .pick-go { border-radius: 16px; }
 /* ===== end HOME & GUIDED EXPORT ===== */
@@ -1198,9 +1214,34 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 .gem-glint { animation: gem-glint 6.4s calc(var(--i, 0) * -1.9s - 2s) cubic-bezier(.45, 0, .2, 1) infinite; }
 @keyframes gem-glint { 0%, 78% { transform: translateX(0); } 94%, 100% { transform: translateX(180px); } }
 /* First visit: one compact card, so the start button stays the only thing to do. */
-.lib-teaser { display: grid; gap: 12px; padding: 16px 16px 14px; border: 2px dashed color-mix(in srgb, var(--text) 26%, transparent); border-radius: var(--ys-r-lg); }
-.lib-teaser h2 { font-size: clamp(1.25rem, 4.8vw, 1.6rem); font-weight: 900; letter-spacing: -.05em; }
-.lib-teaser p { color: var(--muted); font-size: .88rem; line-height: 1.4; }
+.lib-teaser { position: relative; display: grid; gap: 16px; padding: 20px 18px 16px; overflow: hidden; border: 2px solid var(--line); border-radius: var(--ys-r-lg); background: radial-gradient(420px 260px at 100% 0, color-mix(in srgb, var(--ys-yellow) 14%, transparent), transparent), var(--surface); }
+.lib-teaser h2 { font-size: clamp(1.6rem, 6.4vw, 2.3rem); font-weight: 900; letter-spacing: -.055em; line-height: 1; }
+.lib-teaser-copy { display: grid; gap: 14px; align-content: center; }
+.lib-shelf { position: relative; height: 178px; margin-inline: auto; width: min(100%, 330px); }
+.lib-shelf em { position: absolute; left: 0; top: 0; z-index: 4; padding: 3px 9px; border-radius: 99px; background: var(--text); color: var(--ink); font-size: .68rem; font-style: normal; font-weight: 850; }
+.lib-ghost { position: absolute; top: 14px; left: 50%; display: grid; align-content: start; width: 116px; height: 150px; padding: 10px 11px; border: 2.5px solid #17171c; border-radius: 16px; background: var(--tone); color: #17171c; box-shadow: 0 4px 0 #17171c; translate: -50% 0; animation: lib-float 4.2s ease-in-out infinite; }
+.lib-ghost b { font-size: .8rem; font-weight: 850; letter-spacing: -.02em; }
+.lib-ghost strong { margin-top: 14px; font-size: 1.55rem; font-weight: 900; letter-spacing: -.06em; line-height: 1; }
+.lib-ghost small { font-size: .66rem; font-weight: 750; }
+.lib-ghost:nth-child(1) { z-index: 3; --r: -3deg; }
+.lib-ghost:nth-child(2) { z-index: 2; margin-left: -96px; --r: -12deg; animation-delay: -1.4s; }
+.lib-ghost:nth-child(3) { z-index: 1; margin-left: 96px; --r: 11deg; animation-delay: -2.8s; }
+.lib-ghost .rw-tile-chest { top: 62px; right: 6px; width: 40px; }
+.lib-ghost .rw-tile-chest::before { width: 70px; }
+@keyframes lib-float { 0%, 100% { transform: translateY(0) rotate(var(--r)); } 50% { transform: translateY(-8px) rotate(calc(var(--r) * 1.25)); } }
+.lib-perks { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.lib-perks li { display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: center; gap: 11px; font-size: .95rem; font-weight: 700; line-height: 1.3; }
+.lib-perks i { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: var(--ys-yellow); color: #17171c; rotate: -5deg; }
+.lib-perks li:nth-child(2) i { background: #ff7eb6; rotate: 4deg; }
+.lib-perks li:nth-child(3) i { background: #74c5ff; }
+.lib-perks .icon { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+.lib-gems-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: -8px; padding-top: 14px; border-top: 1px solid var(--line); }
+.lib-gems-head b { font-weight: 900; letter-spacing: -.02em; }
+.lib-gems-head span { color: var(--muted); font-size: .8rem; font-weight: 700; }
+.lib-teaser .gem-row li { animation: lib-wave 3.6s calc(var(--i) * 120ms) ease-in-out infinite; }
+@keyframes lib-wave { 0%, 26%, 100% { transform: none; } 10% { transform: translateY(-7px) scale(1.14) rotate(-6deg); } 18% { transform: translateY(0) scale(.97); } }
+@media (min-width: 760px) { .lib-teaser { grid-template-columns: 340px minmax(0, 1fr); column-gap: 32px; padding: 24px 28px 18px; } .lib-shelf { grid-row: span 1; } .lib-gems-head, .lib-teaser .gem-row, .lib-teaser .lib-note { grid-column: 1 / -1; } }
+@media (prefers-reduced-motion: reduce) { .lib-ghost, .lib-teaser .gem-row li { animation: none; } }
 .gem-row { display: grid; grid-template-columns: repeat(var(--count), minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
 .gem-row button { display: block; width: 100%; max-width: 44px; min-height: 44px; margin-inline: auto; padding: 4px 0; border: 0; background: none; cursor: pointer; transition: scale var(--ys-fast) var(--ys-pop); }
 .gem-row button:active { scale: .9; }
@@ -1254,6 +1295,12 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 .gem-ring { position: absolute; inset: 6%; border: 3px solid var(--gem); border-radius: 50%; pointer-events: none; opacity: 0; }
 .gem-reveal h2 { max-width: 12ch; font-size: clamp(2.5rem, 12vw, 3.6rem); font-weight: 900; letter-spacing: -.06em; line-height: .95; }
 .gem-how { max-width: 27ch; color: #fffbf1cc; font-size: 1.04rem; font-weight: 650; line-height: 1.4; }
+.gem-progress { display: grid; justify-items: center; width: min(100%, 340px); padding: 2px 0 12px; border-radius: 22px; background: #fffbf10d; box-shadow: inset 0 0 0 2px #fffbf114; }
+.gem-progress .rw-track { margin: 38px 0 64px; }
+.gem-why { max-width: 30ch; margin-top: -4px; padding-inline: 12px; color: #fffbf1c7; font-size: .92rem; font-weight: 650; line-height: 1.35; }
+.gem-why b { color: var(--ys-yellow); font-weight: 850; }
+.gem-reveal.locked .gem-progress { opacity: .85; }
+@media (max-height: 760px) { .gem-stage { width: min(42vw, 160px); margin-block: 0 4px; } .gem-reveal[open] { gap: 10px; } .gem-reveal h2 { font-size: clamp(2rem, 10vw, 2.8rem); } }
 .gem-go, .fave-actions .btn { min-height: 56px; border: 0; border-radius: 20px; font-size: 1.04rem; font-weight: 850; cursor: pointer; transition: translate 90ms var(--ease), box-shadow 90ms var(--ease); }
 .gem-go { --edge: var(--ys-yellow-deep); width: min(100%, 320px); margin-top: 14px; background: var(--ys-yellow); color: #17171c; box-shadow: 0 4px 0 var(--edge); }
 .gem-go:active, .fave-actions .btn:active { translate: 0 3px; box-shadow: 0 1px 0 var(--edge, #000); }
@@ -1314,23 +1361,40 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 .rw-title { max-width: 14ch; font-size: clamp(2rem, 9.6vw, 2.8rem); font-weight: 900; letter-spacing: -.055em; line-height: .98; overflow-wrap: anywhere; }
 .rw-line { max-width: 30ch; color: #fffbf1c7; font-size: .98rem; font-weight: 650; line-height: 1.4; }
 .rw-line b { color: #fffbf1; font-weight: 850; }
-.rw-quests { display: grid; gap: 8px; width: min(100%, 350px); margin: 4px 0 0; padding: 0; list-style: none; text-align: left; }
-.rw-q { display: grid; grid-template-columns: 42px minmax(0, 1fr) 28px; align-items: center; gap: 12px; min-height: 60px; padding: 8px 12px 8px 9px; border: 2px solid #fffbf11a; border-radius: 18px; background: #fffbf10b; transition: background-color 260ms, border-color 260ms; }
-.rw-qi { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 14px; background: #fffbf114; color: #fffbf180; transition: background-color 260ms, color 260ms; }
-.rw-qi .rw-icon { width: 21px; height: 21px; stroke-width: 2.2; }
-.rw-qt { display: grid; gap: 1px; min-width: 0; }
-.rw-qt b { font-size: 1rem; font-weight: 850; letter-spacing: -.02em; color: #fffbf1d9; }
-.rw-qt small { color: #fffbf194; font-size: .8rem; font-weight: 650; }
-.rw-qc { display: grid; place-items: center; width: 28px; height: 28px; border: 2px dashed #fffbf13d; border-radius: 50%; }
-.rw-qc .rw-icon { width: 16px; height: 16px; stroke-width: 3.4; stroke: transparent; }
-.rw-q.done { border-color: color-mix(in srgb, var(--q) 70%, transparent); background: color-mix(in srgb, var(--q) 16%, transparent); }
-.rw-q.done .rw-qi { background: var(--q); color: #17171c; }
-.rw-q.done .rw-qt b { color: #fffbf1; }
-.rw-q.done .rw-qt small { color: var(--q); font-weight: 800; }
-.rw-q.done .rw-qc { border: 0; background: var(--q); }
-.rw-q.done .rw-qc .rw-icon { stroke: #17171c; }
+.rw-sub { margin-top: -4px; color: #fffbf1b3; font-size: 1rem; font-weight: 750; }
+.rw-qmeter { display: flex; align-items: center; gap: 6px; width: min(100%, 300px); margin: 2px 0 4px; }
+.rw-qmeter i { flex: 1; height: 12px; border-radius: 99px; background: #fffbf11f; box-shadow: inset 0 2px 0 #0003; transform-origin: left center; }
+.rw-qmeter i.on { background: var(--q); box-shadow: inset 0 3px 0 #fff6, 0 0 12px color-mix(in srgb, var(--q) 55%, transparent); }
+.rw-qchest { flex: none; width: 40px; margin-left: 4px; filter: grayscale(.6) brightness(.8); transition: filter 300ms; }
+.rw-qchest svg { display: block; width: 100%; height: auto; overflow: visible; }
+.rw-qchest .seam, .rw-qchest .shine { display: none; }
+.rw-qmeter.full .rw-qchest { filter: drop-shadow(0 0 10px #ffd92e); }
+.rw-qmeter.full .rw-qchest svg { animation: chest-wiggle 1600ms 1200ms var(--ease) infinite; }
+.rw-quests { display: grid; gap: 12px; width: min(100%, 380px); margin: 6px 0 0; padding: 0; list-style: none; text-align: left; }
+.rw-q { display: grid; grid-template-columns: 50px minmax(0, 1fr) auto; align-items: center; gap: 13px; min-height: 76px; padding: 12px 12px 12px 12px; border: 2.5px solid #fffbf124; border-radius: 22px; background: #26262f; box-shadow: 0 5px 0 #0009; transition: background-color 260ms, border-color 260ms; }
+.rw-qi { display: grid; place-items: center; width: 50px; height: 50px; border: 2.5px solid #17171c; border-radius: 16px; background: var(--q); color: #17171c; box-shadow: 0 3px 0 #17171c; rotate: -5deg; transition: background-color 260ms, color 260ms; }
+.rw-q:nth-child(2) .rw-qi { rotate: 4deg; }
+.rw-qi .rw-icon { width: 24px; height: 24px; stroke-width: 2.4; }
+.rw-qt { display: grid; gap: 2px; min-width: 0; }
+.rw-qt b { color: #fffbf1; font-size: 1.04rem; font-weight: 900; letter-spacing: -.025em; line-height: 1.15; }
+.rw-qt small { color: #fffbf1a6; font-size: .8rem; font-weight: 650; line-height: 1.3; }
+.rw-prize { display: flex; align-items: center; gap: 6px; margin-top: 4px; color: var(--q); font-size: .74rem; font-weight: 850; }
+.rw-prize svg { flex: none; width: 18px; height: 18px; overflow: visible; }
+.rw-prize .gem-glow { display: none; }
+.rw-qgo { min-width: 58px; min-height: 44px; padding: 0 16px; border: 2.5px solid #17171c; border-radius: 99px; background: var(--q); color: #17171c; box-shadow: 0 3px 0 #17171c; font: inherit; font-size: .95rem; font-weight: 900; cursor: pointer; transition: translate 90ms var(--ease), box-shadow 90ms var(--ease); }
+.rw-qgo:active { translate: 0 3px; box-shadow: 0 0 0 #17171c; }
+.rw-qc { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #17171c; rotate: -10deg; box-shadow: 0 0 0 3px color-mix(in srgb, #17171c 30%, transparent); }
+.rw-qc .rw-icon { width: 22px; height: 22px; stroke: var(--q); stroke-width: 3.6; }
+.rw-q.done { border-color: #17171c; background: var(--q); }
+.rw-q.done .rw-qi { background: #17171c; color: var(--q); }
+.rw-q.done .rw-qt b { color: #17171c; }
+.rw-q.done .rw-qt small { justify-self: start; padding: 1px 8px; border: 2px solid #17171c; border-radius: 6px; color: #17171c; font-size: .68rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; rotate: -3deg; }
+.rw-demo { display: grid; justify-items: center; gap: 2px; width: min(100%, 380px); margin-top: 6px; padding: 14px 16px 16px; border: 2px dashed #fffbf126; border-radius: 22px; }
+.rw-demo .gem-go { margin-top: 10px; }
+@media (prefers-reduced-motion: reduce) { .rw-qmeter.full .rw-qchest svg { animation: none; } }
 /* The chest: chestSvg and the card back's chest CSS (.hook-chest: lid, seam, shine, rays all follow --charge). */
 .rw-stage { position: relative; display: grid; place-items: center; width: min(58vw, 230px); margin-top: 6px; }
+.rw-sheet[data-mode="finish"] .rw-stage { width: min(44vw, 176px); }
 .rw-sheet .hook-go.hook-chest { width: 100%; }
 .rw-sheet .hook-chest:focus-visible { outline: 3px dashed #fffbf180; outline-offset: 2px; }
 .rw-sheet.opened .hook-chest .lid { transform: translateY(-20%) rotate(-16deg); transition: transform 260ms cubic-bezier(.2,1.6,.4,1); }
@@ -1346,16 +1410,6 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 .rw-gems li { display: grid; }
 .rw-gems svg { display: block; width: 100%; height: auto; overflow: visible; }
 .rw-gems .gem-glow { display: none; }
-.rw-track { position: relative; width: min(calc(100% - 48px), 300px); margin: 12px 0 44px; }
-.rw-bar { height: 14px; overflow: hidden; border-radius: 99px; background: #fffbf11f; box-shadow: inset 0 2px 0 #0003; }
-.rw-fill { display: block; width: calc(var(--n) * 100%); min-width: 14px; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ffd92e, #ff9b4a 55%, #ff7eb6); box-shadow: inset 0 3px 0 #fff6; transform-origin: left center; }
-.rw-marks { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
-.rw-marks li { position: absolute; top: -9px; left: calc(var(--at) * 100%); display: grid; justify-items: center; gap: 2px; transform: translateX(-50%); }
-.rw-marks .rw-swatch { width: 18px; box-shadow: 0 2px 0 #0006; filter: grayscale(.9) brightness(.6); transition: filter 300ms; }
-.rw-marks li.on .rw-swatch { filter: none; }
-.rw-marks b { margin-top: 3px; font-size: .74rem; font-weight: 850; line-height: 1; color: #fffbf180; }
-.rw-marks small { font-size: .66rem; font-weight: 750; line-height: 1; color: #fffbf166; }
-.rw-marks li.on b { color: #fffbf1; }
 .rw-closest { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 12px; width: min(100%, 350px); padding: 10px 14px 10px 10px; border: 2px dashed #fffbf126; border-radius: 18px; background: none; color: #fffbf1; text-align: left; font: inherit; cursor: default; --lock: #4a4b57; --lock-edge: #0b0b0f; }
 .rw-closest .gem-art svg { display: block; width: 100%; height: auto; overflow: visible; }
 .rw-closest > span:last-child { display: grid; gap: 1px; }
@@ -1400,20 +1454,61 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 .rw-fan img { position: absolute; left: 0; top: 0; width: 92px; aspect-ratio: 9 / 16; border-radius: 10px; box-shadow: 0 0 0 2px #fffbf140, 0 14px 30px #000a; opacity: 0; transform: translate(-50%, 40%) scale(.2); }
 .rw-paid-stage .rw-chest { z-index: 1; }
 /* Home: the cabinet's bar says what gems are for, and each kept chat whose chest is still shut shows it. */
-.rw-track.rw-home { width: calc(100% - 26px); margin: 8px auto 38px; }
-.rw-home .rw-bar { height: 12px; background: var(--line); box-shadow: none; }
-.rw-home .rw-marks b { color: var(--muted); }
-.rw-home .rw-marks small { color: var(--muted); opacity: .8; }
-.rw-home .rw-marks li.on b { color: var(--text); }
-.rw-home .rw-marks .rw-swatch { filter: grayscale(.85) opacity(.6); box-shadow: none; }
-.rw-home .rw-marks li.on .rw-swatch { filter: none; }
+.rw-track { position: relative; width: min(calc(100% - 56px), 300px); margin: 34px 0 66px; --trough: #fffbf11f; --label: #fffbf1; --muted-label: #fffbf199; }
+.rw-bar { height: 16px; overflow: hidden; border-radius: 99px; background: var(--trough); box-shadow: inset 0 3px 0 #0003; }
+.rw-fill { display: block; width: calc(var(--n) * 100%); height: 100%; border-radius: inherit;
+  background: repeating-linear-gradient(-45deg, #fff4 0 7px, transparent 7px 14px) 0 0 / 19.8px 19.8px, linear-gradient(90deg, #ffd92e, #ff9b4a 55%, #ff7eb6);
+  box-shadow: inset 0 3px 0 #fff7, inset 0 -3px 0 #0002; animation: rw-stripes 900ms linear infinite; }
+@keyframes rw-stripes { to { background-position: 19.8px 0, 0 0; } }
+.rw-head { position: absolute; top: 8px; left: calc(var(--n) * 100%); width: 22px; height: 22px; border: 3px solid #17171c; border-radius: 50%; background: #fffbf1; translate: -50% -50%; box-shadow: 0 0 0 4px #ff7eb655, 0 0 16px #ff7eb6; animation: rw-knob 1600ms ease-in-out infinite; }
+@keyframes rw-knob { 50% { box-shadow: 0 0 0 7px #ff7eb622, 0 0 22px #ff7eb6; } }
+.rw-marks { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }
+.rw-marks li { position: absolute; top: 8px; left: calc(var(--at) * 100%); display: grid; justify-items: center; translate: -50% -33px; }
+.rw-cp { position: relative; display: block; width: 30px; transition: filter 300ms; }
+.rw-cp .rw-swatch { width: 100%; border-radius: 5px; box-shadow: 0 3px 0 #17171c; filter: saturate(.55) brightness(.7); transition: filter 300ms; }
+.rw-cp-lock, .rw-cp-tick { position: absolute; left: 50%; bottom: -7px; width: 18px; height: 18px; padding: 3px; translate: -50% 0; border-radius: 50%; fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.rw-cp-lock { background: #17171c; stroke: #fffbf1; }
+.rw-cp-tick { display: none; background: #3ccf6e; stroke: #17171c; stroke-width: 3.6; box-shadow: 0 0 0 2px #17171c; }
+.rw-cp-ring { position: absolute; inset: -4px; border: 3px solid var(--ys-yellow); border-radius: 8px; pointer-events: none; }
+.rw-marks b { margin-top: 12px; font-size: .78rem; font-weight: 900; letter-spacing: -.02em; line-height: 1; color: var(--muted-label); white-space: nowrap; }
+.rw-marks small { margin-top: 4px; padding: 2px 7px; border-radius: 99px; background: var(--trough); color: var(--muted-label); font-size: .66rem; font-weight: 850; line-height: 1.3; white-space: nowrap; }
+.rw-marks li.on b { color: var(--label); }
+.rw-marks li.on small { background: #3ccf6e; color: #17171c; }
+.rw-marks li.on .rw-swatch { filter: none; }
+.rw-marks li.on .rw-cp { filter: drop-shadow(0 0 10px #ffd92e99); }
+.rw-marks li.on .rw-cp-lock { display: none; }
+.rw-marks li.on .rw-cp-tick { display: block; }
+.rw-marks li.next .rw-swatch { filter: saturate(.9); }
+.rw-marks li.next .rw-cp { animation: rw-next 2400ms 600ms var(--ease) infinite; }
+.rw-marks li.next .rw-cp::after { content: ""; position: absolute; inset: -5px; border: 2.5px solid var(--ys-yellow); border-radius: 9px; animation: rw-ring 2400ms 600ms ease-out infinite; }
+.rw-marks li.next b { color: var(--label); }
+.rw-marks li.next small { background: var(--ys-yellow); color: #17171c; }
+@keyframes rw-next { 0%, 30%, 100% { transform: none; } 10% { transform: translateY(-7px) rotate(-6deg); } 20% { transform: translateY(0) rotate(3deg); } }
+@keyframes rw-ring { 0% { opacity: .9; scale: .9; } 45%, 100% { opacity: 0; scale: 1.35; } }
+.rw-track.rw-home { width: calc(100% - 44px); max-width: 560px; margin: 30px auto 64px; --trough: var(--line); --label: var(--text); --muted-label: var(--muted); }
+.rw-home .rw-bar { box-shadow: inset 0 3px 0 #0001; }
+.rw-swatch.rw-midnight::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(1.2px 1.2px at 22% 18%, #fff, transparent), radial-gradient(1px 1px at 76% 12%, #fff, transparent), radial-gradient(1.2px 1.2px at 64% 80%, #fff, transparent), radial-gradient(1px 1px at 18% 84%, #fff, transparent); animation: rw-twinkle 2.2s ease-in-out infinite alternate; }
+.rw-swatch.rw-gold { overflow: hidden; }
+.rw-swatch.rw-gold::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, #fff9 50%, transparent 65%) 0 0 / 300% 100%; animation: rw-sheen 2.6s 1s ease-in-out infinite; }
+@keyframes rw-twinkle { from { opacity: .35; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .rw-head, .rw-fill, .rw-marks li.next .rw-cp, .rw-marks li.next .rw-cp::after, .rw-swatch::after { animation: none !important; } }
 .rw-home-line { margin-top: -6px; color: var(--muted); font-size: .88rem; font-weight: 650; line-height: 1.4; }
 .rw-home-line b { color: var(--text); font-weight: 850; }
-.rw-tile-chest { position: absolute; top: 52px; right: 10px; width: 42px; pointer-events: none; }
-.rw-tile-chest svg { display: block; width: 100%; height: auto; overflow: visible; animation: chest-wiggle 2600ms 1s var(--ease) infinite; }
+.rw-tile-chest { position: absolute; top: 50px; right: 10px; display: grid; justify-items: center; width: 46px; pointer-events: none; }
+.rw-tile-chest::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 40%; width: 92px; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, #fffbf1f2, #fffbf100); animation: rw-halo 2600ms ease-in-out infinite; }
+.rw-tile-chest svg { position: relative; display: block; width: 100%; height: auto; overflow: visible; animation: rw-hop 2600ms 600ms var(--ease) infinite; transform-origin: 50% 100%; }
+.rw-spark { position: absolute; width: 11px; aspect-ratio: 1; background: #17171c; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: rw-spark 2600ms ease-in-out infinite; }
+.rw-spark:nth-of-type(1) { left: -8px; top: -4px; animation-delay: 300ms; }
+.rw-spark:nth-of-type(2) { right: -10px; top: 8px; width: 8px; animation-delay: 1100ms; }
+.rw-spark:nth-of-type(3) { left: -2px; top: 30px; width: 7px; animation-delay: 1800ms; }
+.rw-tile-pill { position: absolute; right: -4px; top: calc(100% + 3px); padding: 2px 6px; border-radius: 99px; background: #17171c; color: #ffd92e; font-size: .62rem; font-weight: 900; white-space: nowrap; animation: rw-hop-pill 2600ms 600ms var(--ease) infinite; }
+@keyframes rw-hop { 0%, 34%, 100% { transform: none; } 8% { transform: translateY(-9px) scale(.96, 1.06) rotate(-7deg); } 16% { transform: translateY(0) scale(1.08, .92); } 22% { transform: translateY(-3px) rotate(5deg); } 28% { transform: none; } }
+@keyframes rw-hop-pill { 0%, 20%, 100% { transform: none; } 12% { transform: scale(1.12); } }
+@keyframes rw-halo { 0%, 100% { opacity: .5; scale: .85; } 50% { opacity: 1; scale: 1.1; } }
+@keyframes rw-spark { 0%, 100% { opacity: 0; transform: scale(.2) rotate(0deg); } 40% { opacity: 1; transform: scale(1) rotate(90deg); } 70% { opacity: 0; transform: scale(.4) rotate(160deg); } }
 .rw-tile-chest .seam, .rw-tile-chest .shine { display: none; }
 @media (prefers-reduced-motion: reduce) {
-  .rw-look-card, .rw-holo .rw-look-card::after, .rw-swatch.rw-holo, .rw-tile-chest svg, .rw-sheet .rw-chest svg { animation: none !important; }
+  .rw-look-card, .rw-holo .rw-look-card::after, .rw-swatch.rw-holo, .rw-tile-chest svg, .rw-tile-chest::before, .rw-spark, .rw-tile-pill, .rw-sheet .rw-chest svg { animation: none !important; }
   .rw-sheet.opened .hook-chest .lid { transition: none; }
 }
 /* ===== end REWARDS: QUESTS, CHESTS, CARD LOOKS ===== */
@@ -1444,8 +1539,10 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
         <div class="actions">
           <input class="vh" type="file" id="file" accept=".zip,.txt,.json" tabindex="-1" aria-label="Chat export file">
           <button class="btn primary pick" id="pick" type="button">
+            <span class="pick-shine" aria-hidden="true"></span>
             <span id="pickText">Get my chat</span>
             <span class="pick-go" aria-hidden="true">
+              <span class="pick-cards"><i></i><i></i><i></i></span>
               <svg class="icon pick-new" viewBox="0 0 24 24"><path d="M5 12h13m-5-6 6 6-6 6"/></svg>
               <svg class="icon pick-again" viewBox="0 0 24 24"><path d="M12 16V4m-4 4 4-4 4 4M4 15v5h16v-5"/></svg>
             </span>
@@ -7461,7 +7558,7 @@ function gemView() {
   gemDialog.setAttribute('aria-labelledby', 'gemName');
   gemDialog.setAttribute('aria-describedby', 'gemHow');
   gemDialog.innerHTML = '<div class="gem-rays" aria-hidden="true"></div><p class="gem-kicker"></p><div class="gem-stage"></div>'
-    + '<h2 id="gemName"></h2><p class="gem-how" id="gemHow"></p><button class="gem-go" type="button"></button>';
+    + '<h2 id="gemName"></h2><p class="gem-how" id="gemHow"></p><div class="gem-progress"></div><button class="gem-go" type="button"></button>';
   gemDialog.querySelector('.gem-go').addEventListener('click', () => {
     feel('tap');
     if (gemDialog.dataset.mode === 'reveal' && gemQueue.length) return showGem(null);
@@ -7497,7 +7594,17 @@ function showGem(key) {
   stage.replaceChildren(art);
   if (!dialog.open) dialog.showModal();
   dialog.querySelector('.gem-go').focus({ preventScroll: true });
-  const words = [dialog.querySelector('.gem-kicker'), dialog.querySelector('h2'), dialog.querySelector('.gem-how'), dialog.querySelector('.gem-go')];
+  // Why it matters: the bar to the next card look, moving by this gem when it is new.
+  const have = gemCount(), from = reveal ? Math.max(0, have - total - 1) : have, at = reveal ? from + 1 : have;
+  const track = lookTrack(at, from), next = LOOKS.find(look => at < look.at), crossed = LOOKS.find(look => look.at && look.at === at && from < at);
+  const why = tag('p', 'gem-why', '');
+  why.innerHTML = crossed ? `That’s ${at} gems. <b>${crossed.name} cards unlocked!</b>`
+    : next ? `<b>${next.at - at} more ${next.at - at === 1 ? 'gem' : 'gems'}</b> and your cards can go <b>${next.name}</b>.` : '<b>Every gem.</b> Gold cards are yours.';
+  if (!earned) why.innerHTML = `Earn it to move the bar. ${next ? `<b>${next.at - have} more</b> for <b>${next.name}</b> cards.` : ''}`;
+  const panel = dialog.querySelector('.gem-progress');
+  panel.replaceChildren(track, why);
+  const words = [dialog.querySelector('.gem-kicker'), dialog.querySelector('h2'), dialog.querySelector('.gem-how'), panel, dialog.querySelector('.gem-go')];
+  if (reveal) fillTrack(track, from, at, reducedMotion.matches ? 0 : 1250);
   if (!earned) {
     feel('soft');
     if (reducedMotion.matches) enter(art);
@@ -7857,7 +7964,7 @@ function drawLibrary() {
     button.style.setProperty('--gem', item.gem.opal ? '#ff7eb6' : item.gem.color);
     button.setAttribute('aria-label', item.earned ? `${item.gem.name}, earned. ${item.gem.how}` : `${item.gem.name}, locked. How to earn it: ${item.gem.hint.toLowerCase()}.`);
     const art = tag('span', 'gem-art', '');
-    art.append(gemSvg(item.gem, item.earned, item.i));
+    art.append(gemSvg(item.gem, item.earned || item.show, item.i)); // show: drawn in colour as a preview, still locked
     button.append(art);
     if (withText) {
       const text = document.createElement('span');
@@ -7870,17 +7977,34 @@ function drawLibrary() {
   };
   const blocks = [];
   if (!lib.chats.length && !lib.faves.length && !earnedCount) {
-    // First visit: one compact card. The start button above stays the only thing to do.
+    // First visit: what this shelf will be, shown, not told. Example tiles (labelled), what you get, and the gems to
+    // collect. The start button above stays the only thing to do.
     const teaser = tag('div', 'lib-teaser', '');
-    const copy = document.createElement('div');
-    copy.append(tag('h2', '', 'Your chats will live here'), tag('p', '', `Every recap waits here to reopen. Finish one to open its chest of gems. Gems unlock card looks: Holo at 3, Midnight at 6, Gold for all ${GEMS.length}. Tap a gem to see how to earn it.`));
+    const shelf = tag('div', 'lib-shelf', '');
+    shelf.setAttribute('aria-hidden', 'true');
+    shelf.innerHTML = [['Flat 12', '4,179', 0, true], ['Uni lot', '12,804', 2, false], ['Family', '961', 1, false]].map(([name, big, tone, chest]) =>
+      `<span class="lib-ghost" style="--tone: ${TONES[tone]}"><b>${name}</b><strong>${big}</strong><small>messages</small>${chest ? `<span class="rw-tile-chest">${rwChest()}<i class="rw-spark"></i><i class="rw-spark"></i><i class="rw-spark"></i></span>` : ''}</span>`).join('')
+      + '<em>Example</em>';
+    const copy = tag('div', 'lib-teaser-copy', '');
+    const perks = tag('ul', 'lib-perks', '');
+    for (const [icon, text] of [['M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4', 'Every chat you recap lands here. Reopen it any time.'],
+      ['M4 10h16v9H4zM4 10l2-5h12l2 5M10 13h4', 'Each recap ends with a chest of gems to crack open.'],
+      ['M12 3l3 6 6 .8-4.5 4.2 1.1 6L12 17l-5.6 3 1.1-6L3 9.8 9 9z', `Collect gems to unlock Holo, Midnight and Gold cards.`]]) {
+      const li = document.createElement('li');
+      li.innerHTML = `<i>${ICON(`<path d="${icon}"/>`)}</i><span></span>`;
+      li.querySelector('span').textContent = text;
+      perks.append(li);
+    }
+    copy.append(tag('h2', '', 'Your chats will live here'), perks);
     const row = tag('ul', 'gem-row', '');
     row.style.setProperty('--count', GEMS.length);
     row.setAttribute('aria-label', `Gems: 0 of ${GEMS.length}`);
-    for (const item of list) { const li = document.createElement('li'); li.append(gemButton(item, '', false)); row.append(li); }
+    for (const item of list) { const li = document.createElement('li'); li.style.setProperty('--i', item.i); li.append(gemButton({ ...item, show: true }, '', false)); row.append(li); }
+    const gemsHead = tag('p', 'lib-gems-head', '');
+    gemsHead.innerHTML = `<b>${GEMS.length} gems to collect</b><span>Tap one to see how</span>`;
     const note = tag('p', 'lib-note', '');
     note.innerHTML = `${LIB_LOCK_ICON}<span>Saved only on this device.</span>`;
-    teaser.append(copy, row, note);
+    teaser.append(shelf, copy, gemsHead, row, note);
     blocks.push(teaser);
   } else {
     // My chats
@@ -8086,12 +8210,21 @@ const RW_ICONS = {
   lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
 };
 const rwIcon = (name, className = 'rw-icon') => `<svg class="${className}" viewBox="0 0 24 24" aria-hidden="true">${RW_ICONS[name]}</svg>`;
+// gem: the gem the same deed can earn (the quiz's only for a perfect score), shown as the prize while it is still to win.
 const QUESTS = {
-  quiz: { name: 'Play the chat quiz', how: 'Tap Chat quiz on the first card.', toast: 'quiz played', color: '#ffd92e' },
-  cards: { name: 'See every card', how: 'Swipe through every card.', toast: 'every card seen', color: '#74c5ff' },
-  share: { name: 'Share or save a card', how: 'Tap Share or Save on any card.', toast: 'card shared', color: '#ff7eb6' },
-  fave: { name: 'Favourite a card', how: 'Tap the heart on any card.', toast: 'card favourited', color: '#ff9b4a' },
+  quiz: { name: 'Play the chat quiz', how: 'Think you know who runs the chat? Prove it.', toast: 'quiz played', color: '#ffd92e', gem: 'quiz', prize: 'Ace it for' },
+  cards: { name: 'See every card', how: 'No skipping. Every receipt, start to finish.', toast: 'every card seen', color: '#74c5ff', gem: 'allcards', prize: 'Wins' },
+  share: { name: 'Share or save a card', how: 'Drop one in the chat. Let them see it.', toast: 'card shared', color: '#ff7eb6', gem: 'shared', prize: 'Wins' },
+  fave: { name: 'Favourite a card', how: 'Heart the one you’d frame.', toast: 'card favourited', color: '#ff9b4a', gem: 'fave', prize: 'Wins' },
 };
+// Go: take the reader to where the quest is done, from the quest list.
+function questGo(key) {
+  closeRewards();
+  const nudge = element => element && !reducedMotion.matches && element.animate([{ scale: 1 }, { scale: 1.18, offset: .3 }, { scale: .96, offset: .6 }, { scale: 1 }], { duration: 650, delay: 260, easing: SPRING, iterations: 2 });
+  if (key === 'quiz') { go(0); setTimeout(() => { if (!$('guessTalker').hidden) $('guessTalker').click(); }, 450); return; }
+  if (key === 'cards') { const unseen = state.cards.findIndex((_, i) => !viewedCards.has(i)); go(unseen < 0 ? 0 : unseen); return; }
+  nudge(key === 'share' ? $('shareCard') : heart);
+}
 
 /* ---------- state ---------- */
 function rwStore() {
@@ -8302,19 +8435,41 @@ function fillFinish(body) {
   const list = tag('ul', 'rw-quests', '');
   list.setAttribute('aria-label', `Quests, ${done} of ${keys.length} done`);
   for (const key of keys) {
-    const quest = QUESTS[key], li = tag('li', record[key] ? 'rw-q done' : 'rw-q', '');
+    const quest = QUESTS[key], gem = GEMS.find(item => item.key === quest.gem), li = tag('li', record[key] ? 'rw-q done' : 'rw-q', '');
     li.style.setProperty('--q', quest.color);
     li.innerHTML = `<span class="rw-qi">${rwIcon(key)}</span><span class="rw-qt"><b></b><small></small></span><span class="rw-qc">${rwIcon('tick')}</span>`;
     li.querySelector('b').textContent = quest.name;
     li.querySelector('small').textContent = record[key] ? 'Done' : quest.how;
+    if (gem && !gems.earned[gem.key] && !record[key]) { // the prize: the gem this deed can win
+      const prize = tag('span', 'rw-prize', '');
+      prize.append(gemSvg(gem, true), tag('span', '', `${quest.prize} ${gem.name}`));
+      li.querySelector('.rw-qt').append(prize);
+    }
+    if (!record[key]) {
+      const goButton = tag('button', 'rw-qgo', 'Go');
+      goButton.type = 'button';
+      goButton.setAttribute('aria-label', `Go: ${quest.name}`);
+      goButton.addEventListener('click', () => { feel('tap'); sfx.play('tap'); questGo(key); });
+      li.querySelector('.rw-qc').replaceWith(goButton);
+    }
     list.append(li);
   }
+  // The meter: one notch per quest, and the chest at the end of it.
+  const meter = tag('div', `rw-qmeter${done === keys.length ? ' full' : ''}`, '');
+  meter.setAttribute('aria-hidden', 'true');
+  meter.innerHTML = keys.map((key, i) => `<i class="${i < done ? 'on' : ''}" style="--q: ${QUESTS[key].color}"></i>`).join('') + `<span class="rw-qchest">${rwChest()}</span>`;
   const kicker = tag('p', 'gem-kicker', demo ? 'Sample recap' : done === keys.length ? 'Recap complete · every quest done' : 'Recap complete');
-  const title = tag('h2', 'rw-title', demo ? 'Quests' : `${state.group || 'Your group chat'}, done.`);
+  const title = tag('h2', 'rw-title', demo ? 'Side quests' : `${state.group || 'Your group chat'}, done.`);
   title.id = 'rwTitle';
-  const parts = [kicker, title, list];
+  const sub = tag('p', 'rw-sub', done === keys.length ? 'All three. Show-off.' : `${done} of ${keys.length} done. ${done ? 'Keep going.' : 'Easy ones, promise.'}`);
+  const parts = [kicker, title, sub, meter, list];
   if (demo) {
-    parts.push(tag('p', 'rw-line', 'In your own recaps, each quest helps earn gems, and the last card opens a chest of them.'));
+    const cta = tag('div', 'rw-demo', '');
+    const mine = tag('button', 'gem-go', 'Recap my chat');
+    mine.type = 'button';
+    mine.addEventListener('click', () => { feel('tap'); closeRewards(); $('another').click(); });
+    cta.append(tag('p', 'rw-line', 'This is the sample, so nothing is kept. In your own recap, quests win real gems and the last card opens a chest of them.'), mine);
+    parts.push(cta);
   } else if (opened) {
     const again = tag('button', 'gem-go', 'See my gems');
     again.type = 'button';
@@ -8340,9 +8495,10 @@ function fillFinish(body) {
   sfx.play('finale');
   if (reducedMotion.matches) { parts.forEach(part => enter(part)); return; }
   // In order: the words, each quest (the done ones tick with a rising note), then the chest drops in.
-  enter(kicker, 60); enter(title, 140);
+  enter(kicker, 60); enter(title, 140); enter(sub, 200); enter(meter, 240);
+  [...meter.querySelectorAll('i.on')].forEach((notch, i) => notch.animate([{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 420, delay: 520 + i * 260, easing: SPRING, fill: 'backwards' }));
   [...list.children].forEach((li, i) => {
-    enter(li, 300 + i * 260);
+    li.animate([{ opacity: 0, transform: 'translateY(40px) rotate(-3deg) scale(.9)' }, { opacity: 1, transform: 'none' }], { duration: 650, delay: 300 + i * 260, easing: SPRING, fill: 'backwards' });
     if (!li.classList.contains('done')) return;
     li.classList.remove('done');
     setTimeout(() => {
@@ -8353,9 +8509,9 @@ function fillFinish(body) {
       li.querySelector('.rw-qc').animate([{ transform: 'scale(0) rotate(-40deg)' }, { transform: 'scale(1.35)', offset: .45 }, { transform: 'none' }], { duration: 560, easing: SPRING });
     }, 520 + i * 260);
   });
-  parts.slice(3).forEach((part, i) => part.animate(i ? [{ opacity: 0 }, { opacity: 1 }]
+  parts.slice(5).forEach((part, i) => part.animate(!part.classList.contains('rw-stage') ? [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }]
     : [{ opacity: 0, transform: 'translateY(-60%) scale(.6) rotate(-8deg)' }, { opacity: 1, transform: 'none' }],
-  { duration: i ? 400 : 900, delay: 1150 + keys.length * 120 + i * 120, easing: SPRING, fill: 'backwards' }));
+  { duration: part.classList.contains('rw-stage') ? 900 : 500, delay: 1150 + keys.length * 120 + i * 120, easing: SPRING, fill: 'backwards' }));
 }
 
 // The chest: three taps, each a bigger jolt, more light from the seam, a higher note and a harder tap. The third
@@ -8492,48 +8648,65 @@ function fillProgress(body) {
     { duration: 700, delay: 380 + i * 160, easing: SPRING, fill: 'backwards' }));
   fillTrack(track, from, have, 700 + found * 160);
 }
-// The bar: gems so far, marked where each look unlocks. Used on the chest screen and in the home cabinet.
+// The bar: gems so far, with each look as a little card standing on it where it unlocks. The next one to win bounces
+// and says how many gems it still needs. Used on the chest screen, in the gem reveal and in the home cabinet.
 function lookTrack(have, from = have) {
   const total = GEMS.length, track = tag('div', 'rw-track', '');
   track.setAttribute('aria-hidden', 'true');
-  track.style.setProperty('--n', from / total);
   const bar = tag('div', 'rw-bar', '');
   bar.append(tag('span', 'rw-fill', ''));
+  const head = tag('span', 'rw-head', ''); // the glowing tip of the fill
   const marks = tag('ol', 'rw-marks', '');
   for (const look of LOOKS.slice(1)) {
-    const mark = tag('li', from >= look.at ? 'on' : '', '');
+    const mark = tag('li', '', '');
     mark.dataset.at = look.at;
     mark.style.setProperty('--at', look.at / total);
-    mark.innerHTML = `<i class="rw-swatch rw-${look.key}"></i><b>${look.name}</b><small>${look.at}</small>`;
+    mark.innerHTML = `<span class="rw-cp"><i class="rw-swatch rw-${look.key}"></i>${rwIcon('lock', 'rw-cp-lock')}${rwIcon('tick', 'rw-cp-tick')}</span><b>${look.name}</b><small></small>`;
     marks.append(mark);
   }
-  track.append(bar, marks);
+  track.append(bar, head, marks);
+  markTrack(track, from);
   return track;
 }
+// The bar at n gems: how full, the count at its tip, which looks are open, and which one is next with what it still needs.
+function markTrack(track, n) {
+  track.style.setProperty('--n', n / GEMS.length);
+  let next = true;
+  for (const mark of track.querySelectorAll('.rw-marks li')) {
+    const at = Number(mark.dataset.at), on = n >= at, isNext = !on && next;
+    if (!on) next = false;
+    mark.classList.toggle('on', on);
+    mark.classList.toggle('next', isNext);
+    mark.querySelector('small').textContent = on ? 'Unlocked' : isNext ? `${at - n} to go` : `${at} gems`;
+  }
+}
 function fillTrack(track, from, to, delay = 0, done = () => {}) {
-  const total = GEMS.length;
   if (from === to || reducedMotion.matches) {
-    track.style.setProperty('--n', to / total);
-    track.querySelectorAll('.rw-marks li').forEach(mark => mark.classList.toggle('on', to >= Number(mark.dataset.at)));
+    markTrack(track, to);
     return void done();
   }
   setTimeout(() => {
     if (!track.isConnected) return;
-    const fill = track.querySelector('.rw-fill'), steps = to - from;
-    track.style.setProperty('--n', to / total);
-    fill.animate([{ transform: `scaleX(${from / to})` }, { transform: 'none' }], { duration: 500 + steps * 220, easing: 'cubic-bezier(.3,.7,.2,1)' });
+    const steps = to - from, each = 520 / Math.sqrt(steps), total = GEMS.length;
     for (let g = from + 1; g <= to; g++) setTimeout(() => {
       if (!track.isConnected) return;
+      const was = g - 1;
+      for (const [el, prop] of [[track.querySelector('.rw-fill'), 'width'], [track.querySelector('.rw-head'), 'left']])
+        el.animate([{ [prop]: `${was / total * 100}%` }, { [prop]: `${g / total * 100}%` }], { duration: each * .9, easing: 'cubic-bezier(.3,.7,.2,1)' });
+      markTrack(track, g);
+      track.querySelector('.rw-head').animate([{ scale: 1 }, { scale: 1.45, offset: .4 }, { scale: 1 }], { duration: 420, easing: SPRING });
       sfx.play('tick', g * 3);
       feel('combo', Math.min(5, g - from));
       const mark = track.querySelector(`.rw-marks li[data-at="${g}"]`);
       if (!mark) return;
-      mark.classList.add('on');
       sfx.play('badge');
       feel('success');
-      mark.animate([{ transform: 'translateX(-50%) scale(.6)' }, { transform: 'translateX(-50%) scale(1.35)', offset: .45 }, { transform: 'translateX(-50%)' }], { duration: 640, easing: SPRING });
-    }, (g - from) * (500 + steps * 220) / steps);
-    setTimeout(done, 520 + steps * 220);
+      mark.querySelector('.rw-cp').animate([{ transform: 'scale(.6) rotate(-14deg)' }, { transform: 'scale(1.5) rotate(6deg)', offset: .45 }, { transform: 'none' }], { duration: 700, easing: SPRING });
+      const ring = tag('i', 'rw-cp-ring', '');
+      mark.querySelector('.rw-cp').append(ring);
+      ring.animate([{ opacity: .9, transform: 'scale(.5)' }, { opacity: 0, transform: 'scale(2.4)' }], { duration: 700, easing: 'cubic-bezier(.2,.75,.25,1)' }).onfinish = () => ring.remove();
+    }, (g - from - 1) * each);
+    setTimeout(done, steps * each + 200);
   }, delay);
 }
 
@@ -8938,13 +9111,14 @@ function rewardsCabinet(meter) {
   track.classList.add('rw-home');
   meter.replaceWith(track);
   const line = tag('p', 'rw-home-line', '');
-  line.innerHTML = next ? `Gems unlock card looks. <b>${next.at - have} more</b> for <b>${next.name}</b>.` : 'Every gem: <b>Gold cards</b> are yours. Pick a look in Settings.';
+  line.innerHTML = next ? `Every gem moves the bar. <b>${next.at - have} more</b> and your cards can go <b>${next.name}</b>.` : 'Every gem: <b>Gold cards</b> are yours. Pick a look in Settings.';
   track.after(line);
 }
 function rewardsTile(chat, open) {
   if (rwStore()[chat.sig]?.chest) return;
+  // A chest still shut: it glows, hops and throws off sparkles, with a pill that says so.
   const badge = tag('span', 'rw-tile-chest', '');
-  badge.innerHTML = rwChest();
+  badge.innerHTML = `${rwChest()}<i class="rw-spark"></i><i class="rw-spark"></i><i class="rw-spark"></i><b class="rw-tile-pill">Unopened</b>`;
   badge.setAttribute('aria-hidden', 'true');
   open.append(badge);
   open.setAttribute('aria-label', `${open.getAttribute('aria-label')}. A chest waits at its last card`);
