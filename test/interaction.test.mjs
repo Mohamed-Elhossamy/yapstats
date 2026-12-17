@@ -22,28 +22,33 @@ test('axis defaults and saved settings across iPhone, iPad, Mac and web',()=>{
     assert.equal(actual,expected);
   }
 });
-test('native cue dispatch covers intro, quiz, chest and mute without needing an audio gesture',()=>{
+test('quiet by default even after legacy opt-in, rate limiting and mute apply to native audio',()=>{
   const events=[];
+  let time=0;
   vm.runInNewContext(block('const SOUND_KEY =',"document.addEventListener('visibilitychange'")+
-    "sfx.play('typing');sfx.play('lightning');sfx.play('correct');sfx.play('burst');sfx.set(false);sfx.play('combo');",{
-      IN_APP:true,document:{hidden:false,documentElement:{dataset:{soundBank:'1'}}},performance:{now:()=>18},toApp:e=>events.push(e.name||e.type)
+    "sfx.play('typing');sfx.set(true);sfx.play('tick');sfx.play('swipe');sfx.play('correct');sfx.play('burst');advance();sfx.play('finale');sfx.set(false);advance();sfx.play('flight');",{
+      IN_APP:true,document:{hidden:false,documentElement:{dataset:{soundBank:'1'}}},performance:{now:()=>time},advance(){time+=800},
+      localStorage:{getItem:k=>k==='yapstats-sound'?'on':null},toApp:e=>events.push(e.name||e.type)
     });
-  assert.deepEqual(events,['typing','lightning','correct','burst','stopCues']);
+  assert.deepEqual(events,['correct','finale','stopCues']);
 });
-test('blocked audio session and unavailable reverb still allow dry web audio',()=>{
-  let played=0;
-  const node=()=>({connect(next){return next},gain:{setValueAtTime(){},exponentialRampToValueAtTime(){}},frequency:{setValueAtTime(){},exponentialRampToValueAtTime(){}},start(){played++},stop(){}});
+test('web sound is opt-in, never synthesizes a fallback and stops a playing clip on mute',async()=>{
+  let created=0,played=0,stopped=0;
+  const node=()=>({connect(next){return next},gain:{},start(){played++},stop(){stopped++}});
   class Context{
-    sampleRate=8000;state='running';currentTime=1;
-    createGain=node;createOscillator=node;
-    createDynamicsCompressor(){return {...node(),ratio:{},threshold:{}}}
-    createBuffer(){return {getChannelData:()=>new Float32Array(10)}}
-    createConvolver(){throw Error('unsupported')}
+    constructor(){created++}
+    state='running';createGain=node;createBufferSource=node;createOscillator=node;
+    decodeAudioData(){return Promise.resolve({})}
+    suspend(){return Promise.resolve()}
   }
-  vm.runInNewContext(block('const SOUND_KEY =',"document.addEventListener('visibilitychange'")+"sfx.wake();sfx.play('correct');",{
-    IN_APP:false,AudioContext:Context,navigator:{get audioSession(){throw Error('blocked')}},document:{hidden:false},performance:{now:()=>250}
-  });
-  assert.ok(played>0);
+  const ctx=vm.createContext({IN_APP:false,AudioContext:Context,atob,document:{hidden:false},performance:{now:()=>500}});
+  vm.runInContext(block('const SOUND_KEY =',"document.addEventListener('visibilitychange'")+"sfx.wake();sfx.play('correct');",ctx);
+  assert.equal(created,0);
+  vm.runInContext("sfx.set(true);sfx.play('correct')",ctx);
+  assert.equal(played,0);
+  await new Promise(resolve=>setImmediate(resolve));
+  vm.runInContext("sfx.play('correct');sfx.set(false)",ctx);
+  assert.equal(played,1);assert.equal(stopped,1);
 });
 test('conversation filtering, pagination, names with accents, safe labels and clearing a selection',()=>{
   const rows={children:[],append(el){this.children.push(el)},replaceChildren(){this.children=[]},querySelectorAll(){return this.children}};
