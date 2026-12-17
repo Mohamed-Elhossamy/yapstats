@@ -169,3 +169,57 @@ test('export artwork has a dedicated class and cannot inherit the invite panel p
   assert.ok(widths.length>0);
   for(const [,width] of widths) assert.ok(Number(width)>=52);
 });
+
+function recapFinish() {
+  const state={chat:{messages:[{a:'Ada'}]},year:2026,cards:[{},{}],index:2};
+  const views={gallery:{hidden:true},rewind:{hidden:true},result:{hidden:false}};
+  const effects=[], opened=[];
+  const element=()=>({
+    style:{setProperty(){}},classList:{toggle(){},add(){},remove(){}},dataset:{},children:[],
+    append(){},remove(){},setAttribute(){},focus(){},querySelector:element,querySelectorAll:()=>[],
+    addEventListener(){},getAnimations:()=>[],animate(){effects.push('animation')},
+    showModal(){this.open=true;opened.push(this)},close(){this.open=false}
+  });
+  const document={
+    hidden:false,body:element(),createElement:element,createElementNS:element,
+    querySelector:()=>opened.find(d=>d.open)||null,addEventListener(){},removeEventListener(){}
+  };
+  const start=vm.runInNewContext(block('function startFinale()','\n})();')+'\nstartFinale',{
+    state,document,tag:element,$:id=>views[id],finaleSlide:()=>state.cards.length,
+    reducedMotion:{matches:true},deckSeen:{cards:state.cards,seen:new Set([0,1])},
+    fromFile:true,fmt:String,requestedIndex:null,stripView:element(),
+    sfx:{play(){}},feel:name=>effects.push(name),clearTimeout,setTimeout:()=>1
+  });
+  return {state,views,document,opened,effects,start};
+}
+test('an inactive recap or another modal defers the finale without spending its first showing',()=>{
+  const {state,views,document,opened,effects,start}=recapFinish();
+  state.index=1;assert.equal(start(),false);state.index=2;
+  document.hidden=true;assert.equal(start(),false);document.hidden=false;
+  for (const view of [views.gallery,views.rewind]) {
+    view.hidden=false;assert.equal(start(),false);view.hidden=true;
+  }
+  const other=document.createElement('dialog');
+  other.showModal();assert.equal(start(),false);other.close();
+  assert.equal(opened.length,1);
+  assert.equal(start(),true);
+  assert.equal(opened.length,2);
+  assert.deepEqual(effects,[],'reduced motion avoids animation and the long haptic');
+});
+test('a finale plays once per chat, year and deck size even after rebuilding cards',()=>{
+  const {state,opened,start}=recapFinish();
+  function showOnce(){
+    const before=opened.length;
+    assert.equal(start(),true);
+    opened.at(-1).close();
+    state.cards=state.cards.slice();
+    assert.equal(start(),false);
+    assert.equal(opened.length,before+1);
+  }
+  showOnce();
+  state.year=2025;showOnce();
+  state.cards.push({});state.index++;showOnce();
+  const original=state.chat;
+  state.chat={messages:[{a:'Bo'}]};showOnce();
+  state.chat=original;assert.equal(start(),false);
+});
