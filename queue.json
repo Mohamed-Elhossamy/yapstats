@@ -10359,6 +10359,25 @@
     "tt",
     "x"
    ]
+  },
+  {
+   "id": "2026-12-20-2148",
+   "at": "2026-12-20T21:48:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/itt-tag-everyone-now.mp4",
+   "ig": {
+    "video": "media/2026-12-20-2148/video.mp4",
+    "caption": "In This Town, Never Tag Everyone 📣\n\nTess needs an audience for one tiny trick. Her invitation works a little too well.\n\nEvery group chat has its own rules. See who really runs yours at yapstats.tech\n\n#inthistown #animation #funny #cartoon #tagging #groupchat #yapstats"
+   },
+   "tt": {
+    "video": "media/2026-12-20-2148/video.mp4",
+    "title": "In This Town, Never Tag Everyone 📣",
+    "description": "In This Town, Never Tag Everyone 📣\n\nTess needs an audience for one tiny trick. Her invitation works a little too well.\n\nEvery group chat has its own rules. See who really runs yours at yapstats.tech\n\n#inthistown #animation #funny #cartoon #tagging #groupchat #yapstats"
+   },
+   "only": [
+    "x"
+   ]
   }
  ]
 }
