@@ -1479,6 +1479,25 @@
    ]
   },
   {
+   "id": "2026-12-20-2148",
+   "at": "2026-12-20T21:48:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/itt-tag-everyone-now.mp4",
+   "ig": {
+    "video": "media/2026-12-20-2148/video.mp4",
+    "caption": "In This Town, Never Tag Everyone 📣\n\nTess needs an audience for one tiny trick. Her invitation works a little too well.\n\nEvery group chat has its own rules. See who really runs yours at yapstats.tech\n\n#inthistown #animation #funny #cartoon #tagging #groupchat #yapstats"
+   },
+   "tt": {
+    "video": "media/2026-12-20-2148/video.mp4",
+    "title": "In This Town, Never Tag Everyone 📣",
+    "description": "In This Town, Never Tag Everyone 📣\n\nTess needs an audience for one tiny trick. Her invitation works a little too well.\n\nEvery group chat has its own rules. See who really runs yours at yapstats.tech\n\n#inthistown #animation #funny #cartoon #tagging #groupchat #yapstats"
+   },
+   "only": [
+    "x"
+   ]
+  },
+  {
    "id": "2026-12-21-0915",
    "at": "2026-12-21T09:15:00Z",
    "type": "video",
@@ -3003,6 +3022,27 @@
    ]
   },
   {
+   "id": "2026-12-31-1100",
+   "at": "2026-12-31T11:00:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/itt-unsend-v1.mp4",
+   "ig": {
+    "video": "media/2026-12-31-1100/video.mp4",
+    "caption": "In This Town, Never Delete a Text 🪧\n\nBruno needs to keep a surprise party secret. One wrong tap puts it on the town billboard.\n\nEvery group chat has its own rules. See who really runs yours at yapstats.tech\n\n#inthistown #animation #funny #cartoon #texting #yapstats #groupchat"
+   },
+   "tt": {
+    "video": "media/2026-12-31-1100/video.mp4",
+    "title": "In This Town, Never Delete a Text 🪧",
+    "description": "In This Town, Never Delete a Text 🪧\n\nBruno needs to keep a surprise party secret. One wrong tap puts it on the town billboard.\n\nEvery group chat has its own rules. See who really runs yours at yapstats.tech\n\n#inthistown #animation #funny #cartoon #texting #yapstats #groupchat"
+   },
+   "only": [
+    "ig",
+    "tt",
+    "x"
+   ]
+  },
+  {
    "id": "2026-12-31-1230",
    "at": "2026-12-31T12:30:00Z",
    "type": "video",
@@ -3057,6 +3097,27 @@
     "video": "media/2026-12-31-1830/video.mp4",
     "title": "Last chance: crown your group chat's 2026 before midnight. Every card is an award. Real…",
     "description": "Last chance: crown your group chat's 2026 before midnight. Every card is an award. Real Yapstats cards (sample chat).\n\nFree at yapstats.tech · link in bio · also on the App Store\n\n#YapAwards #groupchat #friends #yapstats"
+   },
+   "only": [
+    "ig",
+    "tt",
+    "x"
+   ]
+  },
+  {
+   "id": "2026-12-31-2000",
+   "at": "2026-12-31T20:00:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/itt-reply-lap-v1.mp4",
+   "ig": {
+    "video": "media/2026-12-31-2000/video.mp4",
+    "caption": "In This Town, Each Unanswered Text Adds One Lap 🏃\n\nPercy has the slowest legs in town and a group chat that never sleeps.\n\nEvery group chat has its own rules. See who really runs yours at yapstats.tech\n\n#inthistown #animation #funny #cartoon #groupchat #yapstats"
+   },
+   "tt": {
+    "video": "media/2026-12-31-2000/video.mp4",
+    "title": "In This Town, Each Unanswered Text Adds One Lap 🏃",
+    "description": "In This Town, Each Unanswered Text Adds One Lap 🏃\n\nPercy has the slowest legs in town and a group chat that never sleeps.\n\nEvery group chat has its own rules. See who really runs yours at yapstats.tech\n\n#inthistown #animation #funny #cartoon #groupchat #yapstats"
    },
    "only": [
     "ig",
@@ -10357,25 +10418,6 @@
    "only": [
     "ig",
     "tt",
-    "x"
-   ]
-  },
-  {
-   "id": "2026-12-20-2148",
-   "at": "2026-12-20T21:48:00Z",
-   "type": "video",
-   "ai": false,
-   "source": "videos/itt-tag-everyone-now.mp4",
-   "ig": {
-    "video": "media/2026-12-20-2148/video.mp4",
-    "caption": "In This Town, Never Tag Everyone 📣\n\nTess needs an audience for one tiny trick. Her invitation works a little too well.\n\nEvery group chat has its own rules. See who really runs yours at yapstats.tech\n\n#inthistown #animation #funny #cartoon #tagging #groupchat #yapstats"
-   },
-   "tt": {
-    "video": "media/2026-12-20-2148/video.mp4",
-    "title": "In This Town, Never Tag Everyone 📣",
-    "description": "In This Town, Never Tag Everyone 📣\n\nTess needs an audience for one tiny trick. Her invitation works a little too well.\n\nEvery group chat has its own rules. See who really runs yours at yapstats.tech\n\n#inthistown #animation #funny #cartoon #tagging #groupchat #yapstats"
-   },
-   "only": [
     "x"
    ]
   }
