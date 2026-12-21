@@ -23,6 +23,10 @@ const BUDGET = 40;               // outbound requests per run (Workers free plan
 const BUFFER_API = 'https://api.buffer.com';
 const BUFFER_UPLOADS = 'https://uploads.buffer.com';
 const LEAD = 36 * 36e5;
+// TikTok via Buffer carries every lane (7 posts a day from 20 Dec), so 36 hours ahead filled the 10-post limit and Buffer
+// refused 4 posts on 22 Dec. A day ahead keeps at most ~8 waiting; a refusal for a full queue now waits for a free slot.
+const BF_LEAD = 24 * 36e5;
+const FULL = /limit|queue is full|too many scheduled/i;
 const BUFFER_IMAGES = 10;        // Buffer takes at most 10 images per TikTok post
 // X: every queued video is also scheduled in Buffer on the X channel, in its own pass after the other steps, so an X
 // problem can never block or change ig, tt or bf. BUFFER_X_CHANNEL_ID overrides the channel.
@@ -250,7 +254,7 @@ export class SocialPoster {
         const at = Date.parse(post.at);
         const steps = [['ig', ig, this.instagramStep], ['tt', tt, this.tiktokStep]];
         if (this.env.BUFFER_API_KEY) steps[1] = ['bf', buffer, this.bufferStep];
-        if (!(at <= now) && !(buffer && at - now <= LEAD)) continue;
+        if (!(at <= now) && !(buffer && at - now <= BF_LEAD)) continue;
         const state = (await this.storage.get(`post:${post.id}`)) || {};
         const before = JSON.stringify(state);
         this.save = () => this.storage.put(`post:${post.id}`, state); // steps save before any call that can't be repeated
@@ -260,8 +264,10 @@ export class SocialPoster {
           if (at > now && key !== 'bf') continue; // only Buffer gets posts ahead of time
           if (key === 'bf' && state.tt?.stage) continue; // already sent as a TikTok draft before Buffer was switched on
           const s = state[key] ||= {};
+          // Posts Buffer refused only because its queue was full (before full queues waited) get another go.
+          if (key === 'bf' && s.stage === 'failed' && FULL.test(s.error || '') && s.assets?.length && now - at <= GRACE) Object.assign(s, { stage: 'processing', full: true, tries: 0 });
           if (['done', 'failed', 'missed', 'unknown'].includes(s.stage)) continue;
-          if ((!s.stage || s.paused) && now - at > GRACE) {
+          if ((!s.stage || s.paused || s.full) && now - at > GRACE) {
             const paused = key === 'ig' && (s.paused || this.igPaused);
             const unclear = s.stage === 'publishing'; // a publish request went out before the pause: it may be live
             s.stage = unclear ? 'unknown' : 'missed';
@@ -271,6 +277,7 @@ export class SocialPoster {
             if (paused) await this.alert(`Instagram post ${post.id} ${unclear ? 'may not be up' : 'was skipped'}`, unclear
               ? 'Instagram was paused while this post was being published. Check the profile and post it by hand if it is missing.'
               : `Instagram stayed paused for more than 3 hours after this post was due, so it was not posted${s.error ? ` (Meta: ${s.error})` : ''}. Post it by hand if you still want it up.`);
+            else if (s.full) await this.alert(`Buffer (TikTok) post ${post.id} was skipped`, `Buffer's TikTok queue stayed full until 3 hours after this post was due (${s.error}). Post it by hand if you still want it up.`);
             continue;
           }
           if (!account) { // a post already part-way through waits with the rest while Instagram is paused
@@ -287,6 +294,12 @@ export class SocialPoster {
               s.error = error.message;
               ig = null;
               await this.log(post.id, key, `waiting: Instagram is ${error.held ? 'held back by Meta' : 'paused'} (${error.message})`);
+              continue;
+            }
+            if (error.full) { // Buffer's queue is full: wait for a free slot on later ticks without using up the retries
+              if (s.error !== error.message) await this.log(post.id, key, `waiting, Buffer queue full: ${error.message}`);
+              Object.assign(s, { full: true, error: error.message });
+              await this.storage.put(`post:${post.id}`, state); // save() stored 'initiating' before the refusal rolled it back
               continue;
             }
             s.tries = (s.tries || 0) + 1;
@@ -563,15 +576,20 @@ export class SocialPoster {
       const at = Date.parse(post.at);
       const late = at <= now;
       const data = await this.bufferData(`mutation($p: CreatePostInput!) { createPost(input: $p) {
-        ... on PostActionSuccess { post { id } } ... on MutationError { message } } }`, { p: {
+        __typename ... on PostActionSuccess { post { id } } ... on MutationError { message } } }`, { p: {
         channelId: bf.channelId, schedulingType: 'automatic', mode: late ? 'shareNow' : 'customScheduled', ...(late ? {} : { dueAt: post.at }),
         text: post.tt.description, metadata: { tiktok: { title: post.tt.title, isAiGenerated: false } },
         assets: post.tt.video ? [{ video: { id: s.assets[0].id } }] : s.assets.map(a => ({ image: { id: a.id } })),
       } }).catch(error => { if (error.refused) s.stage = 'processing'; throw error; });
       const made = data.createPost;
-      if (!made?.post?.id) { s.stage = 'failed'; throw new ApiError(`Buffer refused the post: ${made?.message || 'no id'}`, false); }
+      if (!made?.post?.id) {
+        const message = `Buffer refused the post: ${made?.message || 'no id'}`;
+        if (made?.__typename === 'LimitReachedError' || FULL.test(made?.message || '')) { s.stage = 'processing'; throw Object.assign(new ApiError(message), { full: true }); }
+        s.stage = 'failed';
+        throw new ApiError(message, false);
+      }
       Object.assign(s, { stage: 'done', postId: made.post.id });
-      delete s.assets;
+      delete s.assets; delete s.full;
       await this.log(post.id, 'bf', `scheduled in Buffer for ${post.at} (${made.post.id})`);
     }
   }
@@ -651,7 +669,7 @@ export class SocialPoster {
     if (!made?.post?.id) {
       s.stage = 'processing'; // Buffer answered with a refusal, so nothing was created
       const message = `Buffer refused the ${target.name} post: ${made?.message || 'no id'}`;
-      if (made?.__typename === 'LimitReachedError' || /limit|queue is full|too many scheduled/i.test(made?.message || '')) throw Object.assign(new ApiError(message), { full: true });
+      if (made?.__typename === 'LimitReachedError' || FULL.test(made?.message || '')) throw Object.assign(new ApiError(message), { full: true });
       throw new ApiError(message, false);
     }
     Object.assign(s, { stage: 'done', postId: made.post.id });
