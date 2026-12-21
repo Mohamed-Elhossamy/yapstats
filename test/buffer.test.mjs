@@ -47,6 +47,7 @@ function fakeNet(plan = {}) {
       if (q.includes('assets(')) return reply({ data: { assets: { edges: body.variables.i.ids.map(id => ({ node: { id, status: plan.assetStatus || 'ready' } })) } } });
       if (q.includes('createPost')) {
         if (plan.refuse) return reply({ errors: [{ message: 'bad input' }] });
+        if (plan.full) return reply({ data: { createPost: { __typename: 'LimitReachedError', message: 'Scheduled posts limit reached' } } });
         if (plan.createThrows) throw new Error('socket hang up');
         return reply({ data: { createPost: { post: { id: 'BP' + ++n } } } });
       }
@@ -111,6 +112,41 @@ test('a refused create is retried; a lost reply is never resent', async () => {
   const calls = fakeNet();
   await p.run(T0 + 10 * 60_000);
   assert.equal(creates(calls).filter(c => c.body.variables.p.dueAt === '2026-12-07T18:30:00Z').length, 0);
+});
+
+test('a full Buffer queue waits for a free slot instead of failing, and posts refused for it before are retried', async () => {
+  fakeNet({ full: true });
+  const { p, s } = await poster();
+  await p.run(T0);
+  await p.run(T0 + 5 * 60_000);
+  const st = s.map.get('post:2026-12-07-1830').bf;
+  assert.equal(st.stage, 'processing');
+  assert.equal(st.full, true);
+  assert.ok(!st.tries);
+  // A post failed by the old code for a full queue goes back to waiting and is created once there is room.
+  s.map.set('post:2026-12-07-2100', { bf: { stage: 'failed', error: 'Buffer refused the post: Scheduled posts limit reached', assets: [{ id: 'OLD', ready: true }], tries: 1 } });
+  const calls = fakeNet();
+  await p.run(T0 + 10 * 60_000);
+  assert.equal(s.map.get('post:2026-12-07-1830').bf.stage, 'done');
+  assert.equal(s.map.get('post:2026-12-07-2100').bf.stage, 'done');
+  assert.deepEqual(creates(calls).find(c => c.body.variables.p.dueAt === '2026-12-07T21:00:00Z').body.variables.p.assets, [{ image: { id: 'OLD' } }]);
+});
+
+test('a post still waiting on a full queue 3 hours after its time is skipped with an email', async () => {
+  fakeNet({ full: true });
+  const { p, s } = await poster();
+  await p.run(T0);
+  await p.run(Date.parse('2026-12-07T21:31:00Z'));
+  assert.equal(s.map.get('post:2026-12-07-1830').bf.stage, 'missed');
+});
+
+test('TikTok posts go to Buffer only a day ahead', async () => {
+  const calls = fakeNet();
+  const { p, s } = await poster();
+  await p.run(Date.parse('2026-12-09T18:00:00Z')); // 2026-12-10-1830 is 24.5 hours away
+  assert.equal(s.map.has('post:2026-12-10-1830') && s.map.get('post:2026-12-10-1830').bf?.stage === 'done', false);
+  await p.run(Date.parse('2026-12-09T19:00:00Z'));
+  assert.equal(s.map.get('post:2026-12-10-1830').bf.stage, 'done');
 });
 
 test('slideshows over 10 images keep intro, people, divider, awards and closing', () => {
