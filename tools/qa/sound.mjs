@@ -44,10 +44,10 @@ assert.ok((await audio()).noises > swiped.noises); ok('turning a card makes a so
 
 // off in Settings: silent from then on, and remembered
 await page.click('#settings summary'); await page.waitForTimeout(200);
-assert.equal((await page.textContent('.sound-setting span')).trim(), 'Sounds on');
-await page.click('.sound-setting'); await page.waitForTimeout(150);
-assert.equal((await page.textContent('.sound-setting span')).trim(), 'Sounds off');
-assert.equal(await page.evaluate(() => localStorage.getItem('yapstats-sound')), 'off'); ok('Settings turns sounds off and remembers it');
+assert.equal((await page.textContent('.sound-setting.sound-toggle span')).trim(), 'Sounds on');
+await page.click('.sound-setting.sound-toggle'); await page.waitForTimeout(150);
+assert.equal((await page.textContent('.sound-setting.sound-toggle span')).trim(), 'Sounds off');
+assert.equal(await page.evaluate(() => localStorage.getItem('yapstats-felt-sound')), 'off'); ok('Settings turns sounds off and remembers it');
 await page.click('#settings summary');
 const off = await audio();
 for (let i = 0; i < 3; i++) { await page.focus('#cards'); await page.keyboard.press('ArrowRight'); await page.waitForTimeout(600); }
@@ -55,13 +55,13 @@ assert.deepEqual(await audio(), off); ok('with sounds off, nothing plays');
 
 await page.reload(); await page.waitForTimeout(600);
 await page.tap('h1'); await page.setInputFiles('#file', 'flat7-chat.txt'); await page.waitForSelector('#rewind:not([hidden])');
-assert.equal(await page.getAttribute('.rewind-sound', 'aria-pressed'), 'false');
+assert.equal(await page.getAttribute('#rewind .rewind-sound', 'aria-pressed'), 'false');
 await page.waitForTimeout(2500);
 assert.deepEqual(await audio(), { contexts: 0, tones: 0, noises: 0 }); ok('after a reload sounds stay off: no audio is even set up');
 // the intro's speaker button turns them back on without moving the intro on
 const screen = await page.evaluate(() => document.getElementById('rewindStage').innerText);
-await page.tap('.rewind-sound'); await page.waitForTimeout(150);
-assert.equal(await page.getAttribute('.rewind-sound', 'aria-pressed'), 'true');
+await page.tap('#rewind .rewind-sound'); await page.waitForTimeout(150);
+assert.equal(await page.getAttribute('#rewind .rewind-sound', 'aria-pressed'), 'true');
 assert.equal(await page.evaluate(() => document.getElementById('rewindStage').innerText), screen);
 const enabled = await audio(); assert.ok(enabled.tones + enabled.noises > 0); ok('the intro speaker button turns sounds on, and the intro stays on its screen');
 
