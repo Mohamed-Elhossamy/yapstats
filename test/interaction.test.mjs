@@ -22,7 +22,7 @@ test('axis defaults and saved settings across iPhone, iPad, Mac and web',()=>{
     assert.equal(actual,expected);
   }
 });
-test('quiet by default even after legacy opt-in, rate limiting and mute apply to native audio',()=>{
+test('native audio defaults on with individual cue limits and mute',()=>{
   const events=[];
   let time=0;
   vm.runInNewContext(block('const SOUND_KEY =',"document.addEventListener('visibilitychange'")+
@@ -30,9 +30,9 @@ test('quiet by default even after legacy opt-in, rate limiting and mute apply to
       IN_APP:true,document:{hidden:false,documentElement:{dataset:{soundBank:'1'}}},performance:{now:()=>time},advance(){time+=800},
       localStorage:{getItem:k=>k==='yapstats-sound'?'on':null},toApp:e=>events.push(e.name||e.type)
     });
-  assert.deepEqual(events,['correct','finale','stopCues']);
+  assert.deepEqual(events,['typing','tick','swipe','correct','burst','finale','stopCues']);
 });
-test('web sound is opt-in, never synthesizes a fallback and stops a playing clip on mute',async()=>{
+test('web plays the first cue after decode and stops on mute',async()=>{
   let created=0,played=0,stopped=0;
   const node=()=>({connect(next){return next},gain:{},start(){played++},stop(){stopped++}});
   class Context{
@@ -43,11 +43,11 @@ test('web sound is opt-in, never synthesizes a fallback and stops a playing clip
   }
   const ctx=vm.createContext({IN_APP:false,AudioContext:Context,atob,document:{hidden:false},performance:{now:()=>500}});
   vm.runInContext(block('const SOUND_KEY =',"document.addEventListener('visibilitychange'")+"sfx.wake();sfx.play('correct');",ctx);
-  assert.equal(created,0);
-  vm.runInContext("sfx.set(true);sfx.play('correct')",ctx);
+  assert.equal(created,1);
+  // No additional gesture should be needed.
   assert.equal(played,0);
   await new Promise(resolve=>setImmediate(resolve));
-  vm.runInContext("sfx.play('correct');sfx.set(false)",ctx);
+  vm.runInContext("sfx.set(false)",ctx);
   assert.equal(played,1);assert.equal(stopped,1);
 });
 test('conversation filtering, pagination, names with accents, safe labels and clearing a selection',()=>{
@@ -227,4 +227,28 @@ test('a finale plays once per chat, year and deck size even after rebuilding car
   const original=state.chat;
   state.chat={messages:[{a:'Bo'}]};showOnce();
   state.chat=original;assert.equal(start(),false);
+});
+test('both mute keys work and the current choice wins on upgrade',()=>{
+  for(const [current,legacy,enabled] of [[null,null,true],[null,'off',false],['off','on',false],['on','off',true]]){
+    const events=[];
+    vm.runInNewContext(block('const SOUND_KEY =',"document.addEventListener('visibilitychange'")+
+      "sfx.play('charge',2);sfx.play('charge',3);sfx.play('combo',4)",{
+      IN_APP:true, document:{hidden:false,documentElement:{dataset:{soundBank:'1'}}},performance:{now:()=>0},
+      localStorage:{getItem:k=>k==='yapstats-sound'?legacy:current}, toApp:m=>events.push(m.name+m.level)
+    });
+    assert.deepEqual(events,enabled?['charge2','charge3','combo4']:[]);
+  }
+});
+test('mute during first decode cancels pending playback',async()=>{
+  let started=false;
+  class Context {
+    state='running';
+    decodeAudioData(){return Promise.resolve({})}
+    createBufferSource(){started=true}
+    suspend(){return Promise.resolve()}
+  }
+  vm.runInNewContext(block('const SOUND_KEY =',"document.addEventListener('visibilitychange'")+
+    "sfx.play('pop');sfx.set(false)",{IN_APP:false,document:{hidden:false},performance:{now:()=>0},atob,AudioContext:Context});
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(started,false);
 });
