@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="google-site-verification" content="FoYI_OkL-LZCcm1XIKG5K9ccwXiT-C5OTZuSLFCnlmQ">
 <meta name="apple-itunes-app" content="app-id=6839611903">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src data:; script-src 'sha256-bigzA7eyWgUayyIXpYcOt/mJ5BjQsCJKEHJLxzi247k='; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src data:; script-src 'sha256-UDi+sBGoZoZH9z7qCIxwA0BKhmKuUm3v4jIbDQMjm2E='; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Free WhatsApp chat analyser for groups: see who sends the most messages, busiest hour and top emojis as cards to share. Your chat stays on your device.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='y' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffe45c'/%3E%3Cstop offset='1' stop-color='%23ffc62a'/%3E%3C/linearGradient%3E%3Cg id='b'%3E%3Crect x='22.5' y='23.5' width='58' height='40' rx='10'/%3E%3Cpath d='M28.5 59.5V79.5L46.5 61.5z'/%3E%3C/g%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23y)'/%3E%3Cuse href='%23b' x='4' y='4' fill='%23c4961e'/%3E%3Cuse href='%23b' fill='%2317171c'/%3E%3Cg fill='%23ffd633'%3E%3Crect x='33.9' y='36.5' width='7.2' height='16' rx='3.6'/%3E%3Crect x='47.9' y='30.5' width='7.2' height='22' rx='3.6'/%3E%3Crect x='61.9' y='38.5' width='7.2' height='14' rx='3.6'/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
@@ -254,7 +254,7 @@ mark { display: inline-block; padding: .02em .22em; border-radius: 8px; backgrou
 .slide .card, .gallery-item .card { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; background: var(--surface); }
 .slide .card { width: min(100%, 395px, max(118px, calc((100svh - var(--story-chrome)) * .5625))); border-radius: clamp(12px, 3vw, 24px); cursor: grab; transition: translate 310ms var(--ease); }
 /* A thin lit edge in the loading bar's yellow and pink. It turns slowly on the card in hand and rests on the others. */
-.slide .card { border: 2px solid transparent; object-fit: cover; box-shadow: 0 0 14px #ffab6052;
+.slide .card { border: 2px solid transparent; object-fit: contain; box-shadow: 0 0 14px #ffab6052;
   background: linear-gradient(var(--surface), var(--surface)) padding-box, conic-gradient(from var(--spin), #ffd92e, #ff7eb6, #ffd92e, #ff7eb6, #ffd92e) border-box; }
 .slide:not([aria-hidden]) .card { animation: app-card 420ms var(--ease), pack-spin 6s linear infinite; }
 .slide.hooked .card { animation: pack-spin 6s linear infinite; } /* under a hook screen the card holds still, so it never swells out past the cover; it swells as the cover lifts */
@@ -1653,6 +1653,86 @@ html:not(.is-app) .story-nav #next:enabled:active {translate:0 2px;box-shadow:0 
 .is-app #result .viewer[data-highlights] .story-nav {margin-top:13px}
 .is-app #result .viewer[data-highlights] #storyCount {background:transparent}
 .is-app .rw-strip[data-keys="chest"] {color:var(--text);font:800 .88rem/1.2 var(--sans);text-decoration:underline;text-underline-offset:4px;padding-inline:8px}
+/* Keep keyboard focus on the content instead of the clipped scroll viewport. */
+#cards:focus {outline:none}
+#cards:focus-visible .slide:not([aria-hidden]) .card {outline:3px solid #347bdf;outline-offset:-4px}
+#cards:focus-visible .slide:not([aria-hidden]) .pack--slide {outline:3px solid #ffda32;outline-offset:-4px}
+#result .cards:not(.dragging,.settling) .slide[aria-hidden] {visibility:hidden !important}
+#result .cards.vertical {overflow-clip-margin:0}
+#result .cards .card {box-shadow:0 3px 8px #1b142119}
+#result .cards {border-radius:0}
+#result .slide {padding-block:5px 9px}
+#result .viewer .story-nav {margin-top:6px}
+#result .viewer[data-highlights] #storyCount {background:transparent}
+#result .viewer[data-highlights] #bulkActions:not([hidden]) ~ #storyTools {margin-top:10px}
+/* The app paints underneath system bars. Only in-flow content needs these insets.
+   Fixed overlays already apply their own safe padding. */
+.is-app body {
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.is-app .result::before {box-shadow:none}
+.is-app .viewer::before {inset:4% 2% 12%;opacity:.15}
+.is-app #result .viewer .story-nav {margin-top:4px}
+.is-app #result .story-count {background:none;padding:2px 0;font-size:.84rem}
+.is-app #result #storyTools:not([hidden]) {
+  display:grid;grid-template-columns:1fr 1.12fr 46px 1.18fr;
+  gap:clamp(6px,2vw,10px);margin-block:10px 0;padding-bottom:5px
+}
+.is-app #result .viewer[data-highlights] #storyTools:not([hidden]) {grid-template-columns:1fr 54px 1fr}
+.is-app #result #storyTools .btn {min-width:0;padding:8px 3px;min-height:46px;gap:5px;font-size:clamp(.78rem,3.45vw,.93rem);border-radius:15px}
+.is-app #result #storyTools .btn::before {width:17px;height:17px}
+.is-app #result .viewer[data-highlights] #storyTools .btn:not(.done) {background:var(--surface-raised);box-shadow:none}
+.is-app #result .viewer[data-highlights] #bulkActions {margin-top:10px}
+.is-app #result #storyTools .story-fave {padding:0}
+.is-app #result #storyTools #guessTalker {font-size:.82rem}
+.is-app #landing .hero {padding-bottom:12px}
+.is-app #landing .fan {max-width:min(80%,380px)}
+@media(max-width:760px) {
+  .is-app #landing #hero {min-height:calc(100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 66px);padding-block:6px 12px}
+  .is-app #landing .fan {flex:1 0 auto;margin-block:18px 15px;width:min(80%,372px,max(92px,calc((100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 452px)*1.1)))}
+}
+@media(min-width:761px) and (orientation:landscape) {
+  .is-app #landing #hero {display:grid;grid-template-columns:1fr 1fr;gap:clamp(26px,5vw,80px)}
+  .is-app #landing .hero-copy {display:flex;flex-direction:column;align-items:stretch}
+  .is-app #landing .fan {width:min(78%,430px,62svh);max-width:none}
+}
+.hook p {font-size:clamp(1.12rem,9.7cqi,2.7rem);text-wrap:balance;max-width:80cqi;letter-spacing:-.04em;line-height:1.08}
+.is-app .pack--slide .pack-ticket {width:min(42%,50cqh);max-width:118px}
+.pack-ticket:not(:last-child) b {display:none}
+.pack-ticket:not(:last-child)::after {content:'';height:46%;width:90%;opacity:.65;background:repeating-linear-gradient(to bottom,#17171c 0 5%,transparent 5% 25%);border-radius:3px}
+.pack-ticket:last-child b {font-size:clamp(.85rem,3.7vw,1.25rem);line-height:1.05;text-wrap:balance}
+.pack-ticket:last-child {padding:10px}
+.is-app .pack--slide .pack-ticket:last-child {width:min(46%,54cqh)}
+.is-app .pack--slide .pack-ticket:first-child {--ticket-x:-48%}
+.is-app .pack--slide .pack-ticket:nth-child(2) {--ticket-x:48%}
+.is-app .pack--slide .pack-ticket:not(:last-child) span {font-size:.52rem}
+@media (pointer:coarse) {
+  .is-app:not([data-device="Mac"]) #cards:focus-visible .slide:not([aria-hidden]) :is(.card,.pack--slide) {outline:none}
+}
+.is-app #result .viewer[data-highlights] #storyCount {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0}
+.is-app #result .viewer[data-highlights] #bulkActions:not([hidden]) {margin-top:6px}
+.is-app .rewind-top {top:calc(env(safe-area-inset-top) + 10px)}
+.is-app .quiz-top {padding-top:calc(env(safe-area-inset-top) + 10px)}
+.is-app .ys-wrap[open] {padding-top:calc(env(safe-area-inset-top) + 10px);padding-bottom:calc(env(safe-area-inset-bottom) + 12px)}
+.is-app .pack--slide {overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.is-app .pack--slide .pack-art {overflow:clip}
+.is-app .rw-body {overflow:visible;align-content:safe center;padding-top:52px}
+.is-app .rw-sheet[open] {grid-template-rows:auto}
+@media(max-width:410px) {
+  .is-app #result #storyTools .btn::before {display:none}
+  .is-app #result #storyTools:not([hidden]) {grid-template-columns:1fr 1fr 44px 1.17fr}
+  .is-app #result #storyTools .btn {letter-spacing:-.02em}
+}
+@media(max-width:365px) {
+  .is-app #result #send::before {display:none}
+  .is-app #result #storyTools #guessTalker {font-size:.75rem}
+}
+@media(max-height:710px) {
+  .is-app .pack--slide {padding:12px;gap:6px}
+  .is-app .pack--slide .pack-art {display:none}
+  .is-app .pack--slide .pack-details {font-size:.85rem}
+  .is-app #result #storyTools:not([hidden]) {margin-top:6px}
+}
 </style>
 </head>
 <body>
@@ -3353,7 +3433,7 @@ function buildHighlights(stats, meta, show) {
     draw(c) {
       frame(c, { title: meta.group }, meta);
       poster(c, 441, YELLOW);
-      text(c, `That was your ${meta.period}`, LEAD, 478, { max: LEAD_WIDTH, size: 56, min: 40, weight: 800 });
+      text(c, meta.period, LEAD, 478, { max: LEAD_WIDTH, size: 56, min: 40, weight: 800 });
       text(c, 'Group Chat', LEAD, 610, { max: LEAD_WIDTH, size: 124, min: 70, weight: 900 });
       text(c, 'Rewind', LEAD, 736, { max: LEAD_WIDTH, size: 124, min: 70, weight: 900 });
 
@@ -5519,9 +5599,11 @@ if (IN_APP) {
   // The height the page really has, without the status bar and home indicator. Layout that must fit one screen uses it.
   const fitScreen = () => {
     if (/^(?:INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)) return; // the keyboard is up: keep the layout still
-    document.documentElement.style.setProperty('--app-h', `${innerHeight}px`);
-    document.documentElement.classList.toggle('short', innerHeight < 740); // iPhone mini and SE
-    document.documentElement.classList.toggle('tiny', innerHeight < 700); // iPhone SE
+    const style = getComputedStyle(document.body);
+    const usable = innerHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+    document.documentElement.style.setProperty('--app-h', `calc(${innerHeight}px - env(safe-area-inset-top) - env(safe-area-inset-bottom))`);
+    document.documentElement.classList.toggle('short', usable < 740); // iPhone mini and SE
+    document.documentElement.classList.toggle('tiny', usable < 700); // iPhone SE
   };
   // A card screen never scrolls. When a line or a row of buttons appears under the cards (the last card's end actions,
   // a status note), the cards give up exactly that much height (--story-extra). The all-cards grid is the one view that scrolls.
@@ -8745,7 +8827,7 @@ function fillFinish(body) {
   }
   body.replaceChildren(...parts);
   (body.querySelector('.rw-chest, .gem-go') || rw.sheet.querySelector('.rw-x')).focus({ preventScroll: true });
-  if (IN_APP && !list.isConnected) {
+  if (IN_APP && !parts.includes(list)) {
     sfx.play('hook');
     return;
   }
