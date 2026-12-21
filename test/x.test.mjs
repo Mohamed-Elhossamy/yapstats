@@ -179,3 +179,29 @@ test('X text does not leave "at" dangling when the site moves to the end', () =>
   const t = xText('find your speed replier at yapstats.tech\n#groupchat #fyp');
   assert.equal(t, 'find your speed replier\n\n#groupchat #fyp yapstats.tech');
 });
+
+test('X is booked at most 3 hours ahead', async () => {
+  const calls = fakeNet();
+  const { p } = poster();
+  await p.run(Date.parse('2026-12-07T09:25:00Z'));
+  assert.equal(xCreates(calls).length, 0);
+  await p.run(Date.parse('2026-12-07T09:30:00Z'));
+  assert.equal(xCreates(calls).length, 1);
+});
+
+test("a hand-queued 'clip' limited to X uses its own https video link and reaches no other network", async () => {
+  const clip = { id: '2026-12-07-1315', at: '2026-12-07T13:15:00Z', type: 'clip', only: ['x'], ai: false,
+    ig: { video: 'https://media.example.com/clip.mp4', caption: 'Clip #minecraft #gaming' } };
+  queue.posts.push(clip);
+  try {
+    const calls = fakeNet();
+    const { p, s } = poster();
+    await p.run(T0);
+    await p.run(Date.parse('2026-12-07T13:20:00Z'));
+    const mine = c => c.body?.variables?.p?.dueAt === clip.at;
+    assert.equal(xCreates(calls).filter(mine).length, 1);
+    assert.equal(calls.filter(mine).length, 1);
+    assert.equal(calls.filter(c => c.body?.url === clip.ig.video).length, 1);
+    assert.deepEqual(Object.keys(s.map.get('post:2026-12-07-1315')), ['x']);
+  } finally { queue.posts.pop(); }
+});

@@ -23,6 +23,7 @@ const BUDGET = 40;               // outbound requests per run (Workers free plan
 const BUFFER_API = 'https://api.buffer.com';
 const BUFFER_UPLOADS = 'https://uploads.buffer.com';
 const LEAD = 36 * 36e5;
+const X_LEAD = 3 * 36e5;          // X holds 10 too but gets far more videos: book late, so slots go to whatever is due next
 // TikTok via Buffer carries every lane (7 posts a day from 20 Dec), so 36 hours ahead filled the 10-post limit and Buffer
 // refused 4 posts on 22 Dec. A day ahead keeps at most ~8 waiting; a refusal for a full queue now waits for a free slot.
 const BF_LEAD = 24 * 36e5;
@@ -374,7 +375,7 @@ export class SocialPoster {
     return !probe.error && probe._status < 400;
   }
 
-  mediaUrl(path) { return `${this.env.SITE_ORIGIN}/s/${path}`; }
+  mediaUrl(path) { return /^https:\/\//.test(path) ? path : `${this.env.SITE_ORIGIN}/s/${path}`; }
 
   // Instagram: create containers, wait for FINISHED, publish once.
   async instagramStep(post, s, ig, now) {
@@ -599,7 +600,7 @@ export class SocialPoster {
   // Each video network has its own state key (x, yt), so one network can never block or change ig, tt, bf or the other.
   videoTargets() {
     return [
-      { key: 'x', name: 'X', channelId: (this.env.BUFFER_X_CHANNEL_ID || X_CHANNEL).trim(),
+      { key: 'x', name: 'X', lead: X_LEAD, channelId: (this.env.BUFFER_X_CHANNEL_ID || X_CHANNEL).trim(),
         payload: post => ({ text: xText(post.ig.caption) }) },
       { key: 'yt', name: 'YouTube', channelId: (this.env.BUFFER_YT_CHANNEL_ID || YT_CHANNEL).trim(),
         payload: post => ({ text: ytDescription(post.ig.caption), metadata: { youtube: { type: 'short', title: ytTitle(post),
@@ -614,10 +615,12 @@ export class SocialPoster {
   async videoPass(target, posts, bf, now, done) {
     const { key, name, channelId } = target;
     for (const post of posts) {
-      if (post.type !== 'video' || !post.ig?.video) continue; // carousels and image posts stay off X and YouTube
+      // Carousels and image posts stay off X and YouTube. A 'clip' is a video queued by hand: the planner sync drops
+      // future 'video' posts that are not in SCHEDULE.csv, so clips need their own type.
+      if (!['video', 'clip'].includes(post.type) || !post.ig?.video) continue;
       if (Array.isArray(post.only) && !post.only.includes(key)) continue;
       const at = Date.parse(post.at);
-      if (!(at - now <= LEAD)) continue;
+      if (!(at - now <= (target.lead || LEAD))) continue;
       const state = (await this.storage.get(`post:${post.id}`)) || {};
       const before = JSON.stringify(state);
       const s = state[key] || {};
