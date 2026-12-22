@@ -3858,6 +3858,27 @@
    ]
   },
   {
+   "id": "2027-01-01-1100",
+   "at": "2027-01-01T11:00:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/itt-leave-chat-v1.mp4",
+   "ig": {
+    "video": "media/2027-01-01-1100/video.mp4",
+    "caption": "In This Town, Leaving A Chat Takes Its Picture 🚪\n\nEtta found out what the town chat keeps for itself. Then she found out who can leave.\n\nEvery group chat has its own rules. See who really runs yours at yapstats.tech\n\n#inthistown #animation #funny #cartoon #groupchat #yapstats"
+   },
+   "tt": {
+    "video": "media/2027-01-01-1100/video.mp4",
+    "title": "In This Town, Leaving A Chat Takes Its Picture 🚪",
+    "description": "In This Town, Leaving A Chat Takes Its Picture 🚪\n\nEtta found out what the town chat keeps for itself. Then she found out who can leave.\n\nEvery group chat has its own rules. See who really runs yours at yapstats.tech\n\n#inthistown #animation #funny #cartoon #groupchat #yapstats"
+   },
+   "only": [
+    "ig",
+    "tt",
+    "x"
+   ]
+  },
+  {
    "id": "2027-01-01-1230",
    "at": "2027-01-01T12:30:00Z",
    "type": "video",
@@ -3871,6 +3892,27 @@
     "video": "media/2027-01-01-1230/video.mp4",
     "title": "who sent the first message of 2026? 8:22am on New Year's Day. Priya, obviously ☀️",
     "description": "who sent the first message of 2026? 8:22am on New Year's Day. Priya, obviously ☀️\nand yes, she had the last word too. sample chat, made-up names. First & last word is in the Full recap.\nfree recap at yapstats.tech · link in bio · also on the App Store\n#groupchat #newyear #friendgroup #yapstats #fyp"
+   },
+   "only": [
+    "ig",
+    "tt",
+    "x"
+   ]
+  },
+  {
+   "id": "2027-01-01-1400",
+   "at": "2027-01-01T14:00:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/itt-outside-thread-v1.mp4",
+   "ig": {
+    "video": "media/2027-01-01-1400/video.mp4",
+    "caption": "In This Town, Never Reply Outside the Thread 🧵\n\nEvery stray reply loosens a real knot. Keira finds a use for her worst habit.\n\nEvery group chat has its own rules. See who really runs yours at yapstats.tech\n\n#inthistown #animation #funny #cartoon #texting #yapstats #groupchat"
+   },
+   "tt": {
+    "video": "media/2027-01-01-1400/video.mp4",
+    "title": "In This Town, Never Reply Outside the Thread 🧵",
+    "description": "In This Town, Never Reply Outside the Thread 🧵\n\nEvery stray reply loosens a real knot. Keira finds a use for her worst habit.\n\nEvery group chat has its own rules. See who really runs yours at yapstats.tech\n\n#inthistown #animation #funny #cartoon #texting #yapstats #groupchat"
    },
    "only": [
     "ig",
