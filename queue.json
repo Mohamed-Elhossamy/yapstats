@@ -1896,6 +1896,20 @@
    }
   },
   {
+   "id": "2026-12-22-1432",
+   "at": "2026-12-22T14:32:00Z",
+   "type": "clip",
+   "only": [
+    "x"
+   ],
+   "ai": false,
+   "source": "four/gift",
+   "ig": {
+    "video": "https://media.zernio.com/media/1797949006124_b93096a2bfec6f7f_gift-22dec.mp4",
+    "caption": "Three Guesses to Find Her Christmas Gift\n\n#christmas #gift"
+   }
+  },
+  {
    "id": "2026-12-22-1510",
    "at": "2026-12-22T15:10:00Z",
    "type": "clip",
