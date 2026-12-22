@@ -1876,6 +1876,26 @@
    ]
   },
   {
+   "id": "2026-12-22-1416",
+   "at": "2026-12-22T14:16:00Z",
+   "type": "clip",
+   "only": [
+    "ig",
+    "tt"
+   ],
+   "ai": false,
+   "source": "four/gift",
+   "ig": {
+    "video": "https://media.zernio.com/media/1797949006124_b93096a2bfec6f7f_gift-22dec.mp4",
+    "caption": "Three Guesses to Find Her Christmas Gift\n\nWho runs your group chat? yapstats.tech\n\n#christmas #gift #surprise"
+   },
+   "tt": {
+    "video": "https://media.zernio.com/media/1797949006124_b93096a2bfec6f7f_gift-22dec.mp4",
+    "title": "Three Guesses to Find Her Christmas Gift",
+    "description": "Three Guesses to Find Her Christmas Gift\n\nWho runs your group chat? yapstats.tech\n\n#christmas #gift #surprise"
+   }
+  },
+  {
    "id": "2026-12-22-1510",
    "at": "2026-12-22T15:10:00Z",
    "type": "clip",
@@ -2029,6 +2049,27 @@
    }
   },
   {
+   "id": "2026-12-22-2210",
+   "at": "2026-12-22T22:10:00Z",
+   "type": "clip",
+   "only": [
+    "ig",
+    "tt",
+    "x"
+   ],
+   "ai": false,
+   "source": "four/lights",
+   "ig": {
+    "video": "https://media.zernio.com/media/1797949016652_65573cf22a4edb97_lights-22dec.mp4",
+    "caption": "Late Night Lip Sync\n\nWho runs your group chat? yapstats.tech\n\n#lipsync #latenight #music"
+   },
+   "tt": {
+    "video": "https://media.zernio.com/media/1797949016652_65573cf22a4edb97_lights-22dec.mp4",
+    "title": "Late Night Lip Sync",
+    "description": "Late Night Lip Sync\n\nWho runs your group chat? yapstats.tech\n\n#lipsync #latenight #music"
+   }
+  },
+  {
    "id": "2026-12-22-2245",
    "at": "2026-12-22T22:45:00Z",
    "type": "clip",
@@ -2068,6 +2109,27 @@
    "ig": {
     "video": "https://media.zernio.com/media/1797885994084_b0c15c73acc019f6_minecraft-bloodhounds-hunt-down-a-bastion-and-get-lost.mp4",
     "caption": "Minecraft Bloodhounds Hunt Down a Bastion… and Get Lost\n\n#minecraft #gaming"
+   }
+  },
+  {
+   "id": "2026-12-23-0740",
+   "at": "2026-12-23T07:40:00Z",
+   "type": "clip",
+   "only": [
+    "ig",
+    "tt",
+    "x"
+   ],
+   "ai": false,
+   "source": "four/mirror",
+   "ig": {
+    "video": "https://media.zernio.com/media/1797949019776_85f35851c881b378_mirror-22dec.mp4",
+    "caption": "Mirror Lip Sync\n\nWho runs your group chat? yapstats.tech\n\n#lipsync #mirror #music"
+   },
+   "tt": {
+    "video": "https://media.zernio.com/media/1797949019776_85f35851c881b378_mirror-22dec.mp4",
+    "title": "Mirror Lip Sync",
+    "description": "Mirror Lip Sync\n\nWho runs your group chat? yapstats.tech\n\n#lipsync #mirror #music"
    }
   },
   {
@@ -2116,6 +2178,27 @@
    "ig": {
     "video": "https://media.zernio.com/media/1797886030730_b1ceec624cad6b3c_this-zombie-snow-fight-went-horribly-wrong.mp4",
     "caption": "This Zombie Snow Fight Went Horribly Wrong\n\n#minecraft #gaming"
+   }
+  },
+  {
+   "id": "2026-12-23-1035",
+   "at": "2026-12-23T10:35:00Z",
+   "type": "clip",
+   "only": [
+    "ig",
+    "tt",
+    "x"
+   ],
+   "ai": true,
+   "source": "four/blonde",
+   "ig": {
+    "video": "https://media.zernio.com/media/1797949023432_c2230b4a09ebf233_blonde-22dec.mp4",
+    "caption": "Wait for the Smile at the End\n\nWho runs your group chat? yapstats.tech\n\n#lipsync #smile #latenight"
+   },
+   "tt": {
+    "video": "https://media.zernio.com/media/1797949023432_c2230b4a09ebf233_blonde-22dec.mp4",
+    "title": "Wait for the Smile at the End",
+    "description": "Wait for the Smile at the End\n\nWho runs your group chat? yapstats.tech\n\n#lipsync #smile #latenight"
    }
   },
   {
