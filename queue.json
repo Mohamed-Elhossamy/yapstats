@@ -4067,6 +4067,27 @@
    ]
   },
   {
+   "id": "2027-01-01-2000",
+   "at": "2027-01-01T20:00:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/itt-tied-polls-v1.mp4",
+   "ig": {
+    "video": "media/2027-01-01-2000/video.mp4",
+    "caption": "In This Town, Tied Polls Make Both Choices Happen 🗳️\n\nOlive cast the last vote. Nobody agreed on where the parade should go.\n\nEvery group chat has its own rules. See who really runs yours at yapstats.tech\n\n#inthistown #animation #funny #cartoon #polls #yapstats #groupchat"
+   },
+   "tt": {
+    "video": "media/2027-01-01-2000/video.mp4",
+    "title": "In This Town, Tied Polls Make Both Choices Happen 🗳️",
+    "description": "In This Town, Tied Polls Make Both Choices Happen 🗳️\n\nOlive cast the last vote. Nobody agreed on where the parade should go.\n\nEvery group chat has its own rules. See who really runs yours at yapstats.tech\n\n#inthistown #animation #funny #cartoon #polls #yapstats #groupchat"
+   },
+   "only": [
+    "ig",
+    "tt",
+    "x"
+   ]
+  },
+  {
    "id": "2027-01-01-2100",
    "at": "2027-01-01T21:00:00Z",
    "type": "editorial",
@@ -4107,6 +4128,27 @@
    ]
   },
   {
+   "id": "2027-01-02-1100",
+   "at": "2027-01-02T11:00:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/itt-archive-museum-v1.mp4",
+   "ig": {
+    "video": "media/2027-01-02-1100/video.mp4",
+    "caption": "In This Town, Never Archive a Group Chat 🏛️\n\nGus has one empty room to fill. His family chat is a little too big for it.\n\nEvery group chat has its own rules. See who really runs yours at yapstats.tech\n\n#inthistown #animation #funny #cartoon #groupchat #yapstats"
+   },
+   "tt": {
+    "video": "media/2027-01-02-1100/video.mp4",
+    "title": "In This Town, Never Archive a Group Chat 🏛️",
+    "description": "In This Town, Never Archive a Group Chat 🏛️\n\nGus has one empty room to fill. His family chat is a little too big for it.\n\nEvery group chat has its own rules. See who really runs yours at yapstats.tech\n\n#inthistown #animation #funny #cartoon #groupchat #yapstats"
+   },
+   "only": [
+    "ig",
+    "tt",
+    "x"
+   ]
+  },
+  {
    "id": "2027-01-02-1230",
    "at": "2027-01-02T12:30:00Z",
    "type": "video",
@@ -4120,6 +4162,27 @@
     "video": "media/2027-01-02-1230/video.mp4",
     "title": "\"just friends.\" the chat says married: messages on 341 of 365 days 💍 every chat has a…",
     "description": "\"just friends.\" the chat says married: messages on 341 of 365 days 💍 every chat has a pair like this.\nThe card on the phone is an illustrative sample; the card after it is a real Yapstats card from our sample chat. Made-up names.\n\nfree recap at yapstats.tech · link in bio · also on the App Store\n\n#groupchat #bestfriends #justfriends #fyp #yapstats"
+   },
+   "only": [
+    "ig",
+    "tt",
+    "x"
+   ]
+  },
+  {
+   "id": "2027-01-02-1400",
+   "at": "2027-01-02T14:00:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/itt-three-question-marks-v1.mp4",
+   "ig": {
+    "video": "media/2027-01-02-1400/video.mp4",
+    "caption": "In This Town, You Only Get Three Question Marks ❓\n\nPia saved her last question for hide-and-seek. She should have picked her words more carefully.\n\nEvery group chat has its own rules. See who really runs yours at yapstats.tech\n\n#inthistown #animation #funny #cartoon #texting #yapstats #groupchat"
+   },
+   "tt": {
+    "video": "media/2027-01-02-1400/video.mp4",
+    "title": "In This Town, You Only Get Three Question Marks ❓",
+    "description": "In This Town, You Only Get Three Question Marks ❓\n\nPia saved her last question for hide-and-seek. She should have picked her words more carefully.\n\nEvery group chat has its own rules. See who really runs yours at yapstats.tech\n\n#inthistown #animation #funny #cartoon #texting #yapstats #groupchat"
    },
    "only": [
     "ig",
