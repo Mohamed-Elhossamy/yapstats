@@ -24,9 +24,9 @@ const BUFFER_API = 'https://api.buffer.com';
 const BUFFER_UPLOADS = 'https://uploads.buffer.com';
 const LEAD = 36 * 36e5;
 const X_LEAD = 3 * 36e5;          // X holds 10 too but gets far more videos: book late, so slots go to whatever is due next
-// TikTok via Buffer carries every lane (7 posts a day from 20 Dec), so 36 hours ahead filled the 10-post limit and Buffer
-// refused 4 posts on 22 Dec. A day ahead keeps at most ~8 waiting; a refusal for a full queue now waits for a free slot.
-const BF_LEAD = 24 * 36e5;
+// TikTok via Buffer carries every lane (8 posts a day from 23 Dec 2026). A day ahead kept 8 of Buffer's 10 places taken, so
+// the game clips booked by hand had no room. 4 hours ahead keeps about 3 waiting; a post is still sent up to GRACE late.
+const BF_LEAD = 4 * 36e5;
 const FULL = /limit|queue is full|too many scheduled/i;
 const BUFFER_IMAGES = 10;        // Buffer takes at most 10 images per TikTok post
 // X: every queued video is also scheduled in Buffer on the X channel, in its own pass after the other steps, so an X

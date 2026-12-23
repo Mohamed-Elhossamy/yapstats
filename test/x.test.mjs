@@ -21,9 +21,9 @@ const queue = { posts: [
   { id: '2026-12-07-1230', at: '2026-12-07T12:30:00Z', type: 'video', ai: false,
     ig: { video: 'media/2026-12-07-1230/video.mp4', caption },
     tt: { video: 'media/2026-12-07-1230/video.mp4', title: 'v', description: caption } },
-  { id: '2026-12-07-2100', at: '2026-12-07T21:00:00Z', type: 'slideshow', ai: false,
-    ig: { media: ['media/2026-12-07-2100/ig-01.jpg', 'media/2026-12-07-2100/ig-02.jpg'], caption: 'c' },
-    tt: { media: ['media/2026-12-07-2100/tt-01.jpg', 'media/2026-12-07-2100/tt-02.jpg'], title: 's', description: 'c' } },
+  { id: '2026-12-07-1545', at: '2026-12-07T15:45:00Z', type: 'slideshow', ai: false,
+    ig: { media: ['media/2026-12-07-1545/ig-01.jpg', 'media/2026-12-07-1545/ig-02.jpg'], caption: 'c' },
+    tt: { media: ['media/2026-12-07-1545/tt-01.jpg', 'media/2026-12-07-1545/tt-02.jpg'], title: 's', description: 'c' } },
   { id: '2026-12-07-1500', at: '2026-12-07T15:00:00Z', type: 'carousel', ai: false,
     ig: { media: ['media/2026-12-07-1500/ig-01.jpg'], caption: 'c' },
     tt: { media: ['media/2026-12-07-1500/tt-01.jpg'], title: 'c', description: 'c' } },
@@ -100,7 +100,7 @@ test('videos go to the X channel once, at their queue time; slideshows and carou
   const st = s.map.get('post:2026-12-07-1230');
   assert.equal(st.x.stage, 'done');
   assert.equal(st.bf.stage, 'done');
-  assert.equal(s.map.get('post:2026-12-07-2100').x, undefined);
+  assert.equal(s.map.get('post:2026-12-07-1545').x, undefined);
   assert.equal(s.map.get('post:2026-12-07-1500').x, undefined);
   const log = s.map.get('log').map(l => l.message);
   assert.ok(log.some(m => m.startsWith('X: scheduled in Buffer for 2026-12-07T12:30:00Z')));

@@ -22,9 +22,9 @@ const queue = { posts: [
   { id: '2026-12-07-1230', at: '2026-12-07T12:30:00Z', type: 'video', ai: false,
     ig: { video: 'media/2026-12-07-1230/video.mp4', caption },
     tt: { video: 'media/2026-12-07-1230/video.mp4', title: 'v', description: caption } },
-  { id: '2026-12-07-2100', at: '2026-12-07T21:00:00Z', type: 'slideshow', ai: false,
-    ig: { media: ['media/2026-12-07-2100/ig-01.jpg'], caption: 'c' },
-    tt: { media: ['media/2026-12-07-2100/tt-01.jpg'], title: 's', description: 'c' } },
+  { id: '2026-12-07-1545', at: '2026-12-07T15:45:00Z', type: 'slideshow', ai: false,
+    ig: { media: ['media/2026-12-07-1545/ig-01.jpg'], caption: 'c' },
+    tt: { media: ['media/2026-12-07-1545/tt-01.jpg'], title: 's', description: 'c' } },
 ] };
 
 function fakeNet(plan = {}) {
@@ -72,7 +72,7 @@ test('YouTube: each video becomes one public Short at its queue time; slideshows
   const st = s.map.get('post:2026-12-07-1230');
   assert.equal(st.yt.stage, 'done');
   assert.equal(st.x.stage, 'done');
-  assert.equal(s.map.get('post:2026-12-07-2100').yt, undefined);
+  assert.equal(s.map.get('post:2026-12-07-1545').yt, undefined);
 });
 
 test('YouTube queue full waits for a slot without using retries; X and TikTok go ahead', async () => {
