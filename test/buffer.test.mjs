@@ -14,7 +14,7 @@ function storage() {
 }
 
 const env = { SITE_ORIGIN: 'https://yapstats.tech', SOCIAL_KEY: 'k'.repeat(24), BUFFER_API_KEY: 'BKEY' };
-const T0 = Date.parse('2026-12-07T12:00:00Z');
+const T0 = Date.parse('2026-12-07T17:30:00Z');
 const tt = n => Array.from({ length: n }, (_, i) => `media/2026-12-07-2100/tt-${String(i + 1).padStart(2, '0')}.jpg`);
 const queue = { posts: [
   { id: '2026-12-07-1830', at: '2026-12-07T18:30:00Z', type: 'video', ai: false,
@@ -64,7 +64,7 @@ async function poster() {
 }
 const creates = calls => calls.filter(c => c.body?.query?.includes('createPost') && c.body.variables.p.channelId === 'TTCH'); // TikTok only; X and YouTube have their own tests
 
-test('with a Buffer key, posts within 36 hours are scheduled once in Buffer at their queue time; TikTok drafts stop', async () => {
+test('with a Buffer key, posts within 4 hours are scheduled once in Buffer at their queue time; TikTok drafts stop', async () => {
   const calls = fakeNet();
   const { p, s } = await poster();
   await p.run(T0);
@@ -79,7 +79,7 @@ test('with a Buffer key, posts within 36 hours are scheduled once in Buffer at t
   assert.ok(video.assets[0].video.id);
   assert.equal(made[1].body.variables.p.assets.length, 9); // 14 slides trimmed (reveal cards dropped) to fit Buffer's 10
   assert.equal(s.map.get('post:2026-12-07-1830').bf.stage, 'done');
-  assert.equal(s.map.has('post:2026-12-10-1830'), false); // more than 36 hours away
+  assert.equal(s.map.has('post:2026-12-10-1830'), false); // days away
   assert.ok(calls.every(c => !c.url.includes('tiktokapis')));
   const upload = calls.find(c => c.url.endsWith('/uploads/url'));
   assert.equal(upload.body.url, 'https://yapstats.tech/s/media/2026-12-07-1830/video.mp4');
@@ -140,12 +140,12 @@ test('a post still waiting on a full queue 3 hours after its time is skipped wit
   assert.equal(s.map.get('post:2026-12-07-1830').bf.stage, 'missed');
 });
 
-test('TikTok posts go to Buffer only a day ahead', async () => {
+test('TikTok posts go to Buffer only 4 hours ahead', async () => {
   const calls = fakeNet();
   const { p, s } = await poster();
-  await p.run(Date.parse('2026-12-09T18:00:00Z')); // 2026-12-10-1830 is 24.5 hours away
+  await p.run(Date.parse('2026-12-10T14:00:00Z')); // 2026-12-10-1830 is 4.5 hours away
   assert.equal(s.map.has('post:2026-12-10-1830') && s.map.get('post:2026-12-10-1830').bf?.stage === 'done', false);
-  await p.run(Date.parse('2026-12-09T19:00:00Z'));
+  await p.run(Date.parse('2026-12-10T14:35:00Z'));
   assert.equal(s.map.get('post:2026-12-10-1830').bf.stage, 'done');
 });
 
@@ -166,7 +166,7 @@ test('a post already sent as a TikTok draft is not sent to Buffer as well', asyn
 
 test('an Instagram-only post (only: ["ig"]) is never sent to Buffer: no TikTok, X or YouTube copy', async () => {
   const original = queue.posts.slice();
-  queue.posts.splice(0, queue.posts.length, { id: '2026-12-07-1500', at: '2026-12-07T15:00:00Z', type: 'video', only: ['ig'], ai: false,
+  queue.posts.splice(0, queue.posts.length, { id: '2026-12-07-2000', at: '2026-12-07T20:00:00Z', type: 'video', only: ['ig'], ai: false,
     ig: { video: 'media/2026-12-07-1830/video.mp4', caption: 'again' } });
   try {
     const calls = fakeNet();
@@ -175,7 +175,7 @@ test('an Instagram-only post (only: ["ig"]) is never sent to Buffer: no TikTok, 
     await p.run(T0 + 3.2 * 36e5);
     assert.equal(calls.filter(c => c.body?.query?.includes('createPost')).length, 0);
     assert.equal(calls.filter(c => c.url === 'https://uploads.buffer.com/uploads/url').length, 0);
-    const state = s.map.get('post:2026-12-07-1500') || {};
+    const state = s.map.get('post:2026-12-07-2000') || {};
     assert.equal(state.bf, undefined);
     assert.equal(state.x, undefined);
     assert.equal(state.yt, undefined);
