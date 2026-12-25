@@ -4405,6 +4405,27 @@
    ]
   },
   {
+   "id": "2027-01-03-2000",
+   "at": "2027-01-03T20:00:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/itt-four-members-v1.mp4",
+   "ig": {
+    "video": "media/2027-01-03-2000/video.mp4",
+    "caption": "In This Town, Doors Only Open for Four 🔢\n\nUna needs a chat of four to get through any door. Her fourth member has other plans.\n\nEvery group chat has its own rules. See who really runs yours at yapstats.tech\n\n#inthistown #animation #funny #cartoon #groupchat #yapstats"
+   },
+   "tt": {
+    "video": "media/2027-01-03-2000/video.mp4",
+    "title": "In This Town, Doors Only Open for Four 🔢",
+    "description": "In This Town, Doors Only Open for Four 🔢\n\nUna needs a chat of four to get through any door. Her fourth member has other plans.\n\nEvery group chat has its own rules. See who really runs yours at yapstats.tech\n\n#inthistown #animation #funny #cartoon #groupchat #yapstats"
+   },
+   "only": [
+    "ig",
+    "tt",
+    "x"
+   ]
+  },
+  {
    "id": "2027-01-03-2100",
    "at": "2027-01-03T21:00:00Z",
    "type": "editorial + CTA",
@@ -4447,6 +4468,27 @@
    ]
   },
   {
+   "id": "2027-01-04-1100",
+   "at": "2027-01-04T11:00:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/itt-contact-voice-v1.mp4",
+   "ig": {
+    "video": "media/2027-01-04-1100/video.mp4",
+    "caption": "In This Town, Sharing a Contact Lends You Their Voice 🎤\n\nSula borrows a voice for one big moment. Grandma borrows the whole choir.\n\nEvery group chat has its own rules. See who really runs yours at yapstats.tech\n\n#inthistown #animation #funny #cartoon #texting #yapstats #groupchat"
+   },
+   "tt": {
+    "video": "media/2027-01-04-1100/video.mp4",
+    "title": "In This Town, Sharing a Contact Lends You Their Voice 🎤",
+    "description": "In This Town, Sharing a Contact Lends You Their Voice 🎤\n\nSula borrows a voice for one big moment. Grandma borrows the whole choir.\n\nEvery group chat has its own rules. See who really runs yours at yapstats.tech\n\n#inthistown #animation #funny #cartoon #texting #yapstats #groupchat"
+   },
+   "only": [
+    "ig",
+    "tt",
+    "x"
+   ]
+  },
+  {
    "id": "2027-01-04-1230",
    "at": "2027-01-04T12:30:00Z",
    "type": "video",
@@ -4460,6 +4502,27 @@
     "video": "media/2027-01-04-1230/video.mp4",
     "title": "he says he's low-key. 5,112 messages this year 📣 every group chat has one.",
     "description": "he says he's low-key. 5,112 messages this year 📣 every group chat has one.\nThe card on the phone is an illustrative sample; the card after it is a real Yapstats card from our sample chat. Made-up names.\n\nfree recap at yapstats.tech · link in bio · also on the App Store\n\n#groupchat #lads #lowkey #fyp #yapstats"
+   },
+   "only": [
+    "ig",
+    "tt",
+    "x"
+   ]
+  },
+  {
+   "id": "2027-01-04-1400",
+   "at": "2027-01-04T14:00:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/itt-phone-torch-v1.mp4",
+   "ig": {
+    "video": "media/2027-01-04-1400/video.mp4",
+    "caption": "In This Town, Your Phone Torch Finds What You Lost 🔦\n\nMarnie only wants her lost parade ticket back. Grandad has been missing something much louder.\n\nEvery group chat has its own rules. See who really runs yours at yapstats.tech\n\n#inthistown #animation #funny #cartoon #phone #yapstats #groupchat"
+   },
+   "tt": {
+    "video": "media/2027-01-04-1400/video.mp4",
+    "title": "In This Town, Your Phone Torch Finds What You Lost 🔦",
+    "description": "In This Town, Your Phone Torch Finds What You Lost 🔦\n\nMarnie only wants her lost parade ticket back. Grandad has been missing something much louder.\n\nEvery group chat has its own rules. See who really runs yours at yapstats.tech\n\n#inthistown #animation #funny #cartoon #phone #yapstats #groupchat"
    },
    "only": [
     "ig",
