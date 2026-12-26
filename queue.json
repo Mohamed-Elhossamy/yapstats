@@ -4572,6 +4572,27 @@
    ]
   },
   {
+   "id": "2027-01-04-2000",
+   "at": "2027-01-04T20:00:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/itt-reminder-early-v1.mp4",
+   "ig": {
+    "video": "media/2027-01-04-2000/video.mp4",
+    "caption": "In This Town, Every Reminder Starts It Early ⏰\n\nNova keeps getting to events an hour late. Then Grandma plans next year's festival.\n\nEvery group chat has its own rules. See who really runs yours at yapstats.tech\n\n#inthistown #animation #funny #cartoon #groupchat #yapstats"
+   },
+   "tt": {
+    "video": "media/2027-01-04-2000/video.mp4",
+    "title": "In This Town, Every Reminder Starts It Early ⏰",
+    "description": "In This Town, Every Reminder Starts It Early ⏰\n\nNova keeps getting to events an hour late. Then Grandma plans next year's festival.\n\nEvery group chat has its own rules. See who really runs yours at yapstats.tech\n\n#inthistown #animation #funny #cartoon #groupchat #yapstats"
+   },
+   "only": [
+    "ig",
+    "tt",
+    "x"
+   ]
+  },
+  {
    "id": "2027-01-04-2100",
    "at": "2027-01-04T21:00:00Z",
    "type": "carousel",
@@ -4618,6 +4639,27 @@
    ]
   },
   {
+   "id": "2027-01-05-1100",
+   "at": "2027-01-05T11:00:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/itt-bold-words-v1.mp4",
+   "ig": {
+    "video": "media/2027-01-05-1100/video.mp4",
+    "caption": "In This Town, Bold Words Weigh a Ton 🅱️\n\nOrla needs one heavy word to save the parade float. Grandma finds the bold button too.\n\nEvery group chat has its own rules. See who really runs yours at yapstats.tech\n\n#inthistown #animation #funny #cartoon #texting #yapstats #groupchat"
+   },
+   "tt": {
+    "video": "media/2027-01-05-1100/video.mp4",
+    "title": "In This Town, Bold Words Weigh a Ton 🅱️",
+    "description": "In This Town, Bold Words Weigh a Ton 🅱️\n\nOrla needs one heavy word to save the parade float. Grandma finds the bold button too.\n\nEvery group chat has its own rules. See who really runs yours at yapstats.tech\n\n#inthistown #animation #funny #cartoon #texting #yapstats #groupchat"
+   },
+   "only": [
+    "ig",
+    "tt",
+    "x"
+   ]
+  },
+  {
    "id": "2027-01-05-1230",
    "at": "2027-01-05T12:30:00Z",
    "type": "video",
@@ -4631,6 +4673,27 @@
     "video": "media/2027-01-05-1230/video.mp4",
     "title": "63 deleted messages and not one explanation 👀 what did Callum take back? we'll never know.",
     "description": "63 deleted messages and not one explanation 👀 what did Callum take back? we'll never know.\nReal Yapstats card from a sample chat, made-up names. Message eraser is in the Full recap.\nfree recap at yapstats.tech · link in bio · also on the App Store\n\n#groupchat #deletedmessages #friendgroup #fyp #yapstats"
+   },
+   "only": [
+    "ig",
+    "tt",
+    "x"
+   ]
+  },
+  {
+   "id": "2027-01-05-1400",
+   "at": "2027-01-05T14:00:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/itt-zip-fair-v1.mp4",
+   "ig": {
+    "video": "media/2027-01-05-1400/video.mp4",
+    "caption": "In This Town, Zip Files Shrink the Real Thing 🗜️\n\nRhea learns what zipping does to the funfair. The mayor learns it too.\n\nEvery group chat has its own rules. See who really runs yours at yapstats.tech\n\n#inthistown #animation #funny #cartoon #texting #yapstats #groupchat"
+   },
+   "tt": {
+    "video": "media/2027-01-05-1400/video.mp4",
+    "title": "In This Town, Zip Files Shrink the Real Thing 🗜️",
+    "description": "In This Town, Zip Files Shrink the Real Thing 🗜️\n\nRhea learns what zipping does to the funfair. The mayor learns it too.\n\nEvery group chat has its own rules. See who really runs yours at yapstats.tech\n\n#inthistown #animation #funny #cartoon #texting #yapstats #groupchat"
    },
    "only": [
     "ig",
