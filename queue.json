@@ -4908,6 +4908,27 @@
    ]
   },
   {
+   "id": "2027-01-06-2000",
+   "at": "2027-01-06T20:00:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/itt-snooze-bed-v1.mp4",
+   "ig": {
+    "video": "media/2027-01-06-2000/video.mp4",
+    "caption": "In This Town, Hitting Snooze Rolls Your Bed Away 🛏️\n\nNessa sleeps all the way to the town photo. Then the photographer hits snooze.\n\nEvery group chat has its own rules. See who really runs yours at yapstats.tech\n\n#inthistown #animation #funny #cartoon #phone #yapstats #groupchat"
+   },
+   "tt": {
+    "video": "media/2027-01-06-2000/video.mp4",
+    "title": "In This Town, Hitting Snooze Rolls Your Bed Away 🛏️",
+    "description": "In This Town, Hitting Snooze Rolls Your Bed Away 🛏️\n\nNessa sleeps all the way to the town photo. Then the photographer hits snooze.\n\nEvery group chat has its own rules. See who really runs yours at yapstats.tech\n\n#inthistown #animation #funny #cartoon #phone #yapstats #groupchat"
+   },
+   "only": [
+    "ig",
+    "tt",
+    "x"
+   ]
+  },
+  {
    "id": "2027-01-06-2100",
    "at": "2027-01-06T21:00:00Z",
    "type": "slideshow",
