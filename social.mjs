@@ -40,7 +40,9 @@ const YT_DESCRIPTION = 4500;     // YouTube allows 5,000 bytes; leave room for m
 const X_LIMIT = 280;
 const X_LINK = 23;               // X counts every link as 23 characters
 const SITE = 'yapstats.tech';
-// AI label: never set on any network, whatever a queue entry's `ai` field says (Mohamed, 12 Dec 2026: off all the time, never select it).
+// AI label: Instagram only, on posts that show AI women: the queue entry says `ig.aiLabel: true` (Mohamed, 28 Dec 2026; the
+// planner's ai_label.py sets it). TikTok, X and YouTube never get one, and the older top-level `ai` field is still ignored.
+const igLabel = post => (post.ig.aiLabel === true ? { is_ai_generated: 'true' } : {});
 
 const html = (title, body, status = 200) => new Response(
   `<!doctype html><meta name="viewport" content="width=device-width"><title>${title}</title><body style="font:18px system-ui;padding:24px;max-width:640px"><h1>${title}</h1><p>${body}</p></body>`,
@@ -416,7 +418,7 @@ export class SocialPoster {
     };
     if (!s.stage && post.ig.video) {
       const body = await check(await this.form(`${base}/media`, { media_type: 'REELS', video_url: this.mediaUrl(post.ig.video), caption: post.ig.caption,
-        share_to_feed: 'true', access_token: ig.token }));
+        share_to_feed: 'true', ...igLabel(post), access_token: ig.token }));
       Object.assign(s, { stage: 'wait', container: body.id, since: now });
       await this.save();
     }
@@ -424,7 +426,7 @@ export class SocialPoster {
       const media = post.ig.media;
       if (media.length === 1) {
         const body = await check(await this.form(`${base}/media`, { image_url: this.mediaUrl(media[0]), caption: post.ig.caption,
-          access_token: ig.token }));
+          ...igLabel(post), access_token: ig.token }));
         Object.assign(s, { stage: 'wait', container: body.id, since: now });
       } else {
         s.stage = 'children';
@@ -435,7 +437,7 @@ export class SocialPoster {
           await this.save();
         }
         const body = await check(await this.form(`${base}/media`, { media_type: 'CAROUSEL', children: s.children.join(','), caption: post.ig.caption,
-          access_token: ig.token }));
+          ...igLabel(post), access_token: ig.token }));
         Object.assign(s, { stage: 'wait', container: body.id, since: now });
       }
       await this.save(); // keep the container id even if a later step stops the run
@@ -453,6 +455,12 @@ export class SocialPoster {
       const published = await check(await this.form(`${base}/media_publish`, { creation_id: s.container, access_token: ig.token }));
       Object.assign(s, { stage: 'done', mediaId: published.id });
       await this.log(post.id, 'ig', `published ${published.id}`);
+      if (post.ig.aiLabel === true) { // read the label back; the post is already out, so this can only be reported
+        try {
+          const live = await this.get(`${IG_API}/${published.id}?` + new URLSearchParams({ fields: 'is_ai_generated', access_token: ig.token }));
+          await this.log(post.id, 'ig', live.is_ai_generated === true ? 'AI label is on' : `AI label not confirmed: ${metaError(live.error, live._status)}`);
+        } catch (error) { await this.log(post.id, 'ig', `AI label not checked: ${error.message}`); }
+      }
     }
   }
 
