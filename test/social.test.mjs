@@ -86,7 +86,7 @@ test('a due carousel is published once on Instagram and sent once to TikTok draf
   assert.equal(calls.filter(c => c.url.includes('/media_publish')).length, 1);
   assert.equal(calls.filter(c => c.url.includes('/content/init/')).length, 1);
   const carousel = calls.find(c => c.body?.media_type === 'CAROUSEL');
-  assert.equal('is_ai_generated' in carousel.body, false); // AI label never set, even with ai: true in the queue
+  assert.equal('is_ai_generated' in carousel.body, false); // the old top-level ai field never sets the label
   assert.equal(carousel.body.children.split(',').length, 2);
   const children = calls.filter(c => c.body?.is_carousel_item);
   assert.ok(children.every(c => c.body.image_url.startsWith('https://yapstats.tech/s/media/') && !('is_ai_generated' in c.body)));
@@ -391,13 +391,32 @@ test('a post limited to Instagram (an Instagram-only repost) never reaches TikTo
   assert.equal(calls.filter(c => c.url.includes('tiktokapis')).length, 0);
 });
 
-test('no network ever gets an AI label, even when a queue entry says ai: true', async () => {
+test('Instagram gets the AI label only when the queue entry says ig.aiLabel; TikTok, X and YouTube never do', async () => {
+  const run = async (index, times) => {
+    const calls = fakeNet();
+    const start = Date.parse(queue.posts[index].at);
+    const { p, s } = await poster(start);
+    for (const [i, x] of queue.posts.entries()) if (i !== index) await s.put(`post:${x.id}`, { ig: { stage: 'done' }, tt: { stage: 'done' } });
+    queue.posts[index].ig.aiLabel = true;
+    try { for (const m of times) await p.run(start + m * 60_000); } finally { delete queue.posts[index].ig.aiLabel; }
+    assert.equal(s.map.get(`post:${queue.posts[index].id}`).ig.stage, 'done');
+    return calls;
+  };
+  const labelled = calls => calls.filter(c => c.body && 'is_ai_generated' in c.body);
+  for (const [index, kind] of [[0, 'CAROUSEL'], [1, undefined], [2, 'REELS']]) {
+    const calls = await run(index, [1, 6, 11]);
+    assert.equal(labelled(calls).length, 1); // the post itself, never a carousel's children
+    assert.equal(labelled(calls)[0].body.is_ai_generated, 'true');
+    assert.equal(labelled(calls)[0].body.media_type, kind);
+    assert.equal(labelled(calls)[0].body.is_carousel_item, undefined);
+    assert.equal(calls.filter(c => c.body && 'is_aigc' in c.body).length, 0);
+  }
   const { p } = await poster();
-  const yt = p.videoTargets().find(t => t.key === 'yt').payload({ ai: true, ig: { caption: 'cap yapstats.tech' }, tt: { title: 't' } });
-  assert.equal(yt.metadata.youtube.isAiGenerated, undefined);
+  const post = { ai: true, ig: { caption: 'cap yapstats.tech', aiLabel: true }, tt: { title: 't' } };
+  for (const t of p.videoTargets()) assert.doesNotMatch(JSON.stringify(t.payload(post)), /isAiGenerated|synthetic|aigc/i);
   const { readFile } = await import('node:fs/promises');
   const code = await readFile(new URL('../social.mjs', import.meta.url), 'utf8');
-  assert.doesNotMatch(code, /is_ai_generated|is_aigc|post\.ai\b|isAiGenerated:\s*(true|!)/);
+  assert.doesNotMatch(code, /is_aigc|post\.ai\b|isAiGenerated:\s*(true|!)/);
 });
 
 // 12 Dec 2026: Meta answered the 21:00 carousel with "Application request limit reached" (code 4, is_transient false) and
