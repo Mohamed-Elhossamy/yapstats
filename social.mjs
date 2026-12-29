@@ -17,6 +17,12 @@ const PROBE_EVERY = 15 * 60_000; // while Instagram is paused, test the account 
 const WAIT_LIMIT = 2 * 36e5;     // give up on a container/draft still processing after 2 hours
 const RUNWAY = 7 * 864e5;        // email once a day when less than a week of posts is left
 const BUDGET = 40;               // outbound requests per run (Workers free plan allows 50)
+const LOCK = 4 * 60_000;         // a run holds the lock this long, so the next cron tick (5 min) can start if it died
+const RUN_TIME = 3 * 60_000;     // start no new request after this, so a slow run always ends before its lock does
+const REQUEST_TIME = 30_000;     // give up on a request that has not answered
+const MAIL_TIME = 10_000;
+const MAIL_KEEP = 3 * 864e5;     // keep trying to send an alert email for this long
+const MAIL_RETRIES = 5;          // waiting alert emails sent per run (they are outside BUDGET)
 // Buffer (optional): when BUFFER_API_KEY is set, TikTok posts go through Buffer, whose audited TikTok app publishes them
 // publicly at the scheduled time, so no phone is needed. The TikTok inbox drafts stop. Buffer's free plan holds 10 queued
 // posts per channel, so posts are handed over only LEAD ahead of their time (3 posts a day -> at most ~5 waiting).
@@ -207,15 +213,19 @@ export class SocialPoster {
 
   /* ---------- HTTP helpers (counted against the run's budget) ---------- */
 
+  // The request was not sent, so whatever it would have created does not exist: `refused` lets the step roll back.
   spend() {
-    if (this.budget !== undefined && --this.budget < 0) throw new ApiError('request budget used up for this run');
+    if (this.budget === undefined || (--this.budget >= 0 && Date.now() < this.deadline)) return;
+    throw Object.assign(new ApiError('request budget used up for this run'), { refused: true });
   }
 
   async request(url, init) {
     this.spend();
-    let response;
-    try { response = await fetch(url, init); } catch (error) { throw new ApiError(`network: ${error.message}`); }
-    const text = await response.text();
+    let response, text;
+    try {
+      response = await fetch(url, { ...init, signal: AbortSignal.timeout(REQUEST_TIME) });
+      text = await response.text();
+    } catch (error) { throw new ApiError(`network: ${error.message}`); }
     let body;
     try { body = JSON.parse(text); } catch { body = { raw: text.slice(0, 300) }; }
     body._status = response.status;
@@ -239,9 +249,12 @@ export class SocialPoster {
   async run(now) {
     const lock = await this.storage.get('lock');
     if (lock && lock > now) return { skipped: 'another run is in progress' };
-    await this.storage.put('lock', now + 4 * 60_000);
+    await this.storage.put('lock', now + LOCK);
     this.budget = BUDGET;
+    this.deadline = Date.now() + RUN_TIME;
+    const missed = [];
     try {
+      await this.resendAlerts();
       const queue = await this.get(`${RAW}queue.json?t=${Math.floor(now / 60_000)}`);
       if (!Array.isArray(queue.posts)) {
         await this.alert('queue unreadable', `queue.json on the social-queue branch could not be read (HTTP ${queue._status}). Nothing posts until it is fixed.`, 'queue-unreadable');
@@ -281,6 +294,13 @@ export class SocialPoster {
               ? 'Instagram was paused while this post was being published. Check the profile and post it by hand if it is missing.'
               : `Instagram stayed paused for more than 3 hours after this post was due, so it was not posted${s.error ? ` (Meta: ${s.error})` : ''}. Post it by hand if you still want it up.`);
             else if (s.full) await this.alert(`Buffer (TikTok) post ${post.id} was skipped`, `Buffer's TikTok queue stayed full until 3 hours after this post was due (${s.error}). Post it by hand if you still want it up.`);
+            else missed.push(`${post.id}: ${key === 'ig' ? 'Instagram' : 'TikTok'}`);
+            continue;
+          }
+          if (s.stage === 'initiating') { // an earlier run was cut off (e.g. by a deploy) while the post was being created
+            s.stage = 'unknown';
+            await this.log(post.id, key, 'unknown: the poster was cut off while creating this post');
+            await this.alert(`TikTok post ${post.id} may not be up`, `The poster was cut off while sending this post, so it may or may not have gone through. It is not sent again, to avoid a duplicate. Check ${key === 'bf' ? 'Buffer' : 'the TikTok inbox'} and post it by hand if it is missing.`);
             continue;
           }
           if (!account) { // a post already part-way through waits with the rest while Instagram is paused
@@ -291,7 +311,11 @@ export class SocialPoster {
             await step.call(this, post, s, account, now);
             if (s.paused) { delete s.paused; delete s.error; }
           } catch (error) {
-            if (error.message.startsWith('request budget')) { await this.storage.put(`post:${post.id}`, state); return { stopped: 'budget', done }; }
+            if (error.message.startsWith('request budget')) {
+              if (s.stage === 'initiating') delete s.stage; // a TikTok draft that was never sent (Buffer steps roll back themselves)
+              await this.storage.put(`post:${post.id}`, state);
+              return { stopped: 'budget', done };
+            }
             if (error.account || error.held) { // the account was refused or held back, not the post: it waits, and nothing else goes to Instagram this run
               s.paused = true;
               s.error = error.message;
@@ -322,6 +346,7 @@ export class SocialPoster {
       if (buffer) await this.xPass(queue.posts, buffer, now, done);
       return { ok: true, touched: done, budgetLeft: this.budget };
     } finally {
+      if (missed.length) await this.alert(`${missed.length} missed`, `These were more than 3 hours late when the poster got to them, so they were not posted. The poster was probably down or not connected.\n\n${missed.join('\n')}\n\nPost them by hand if you still want them up.`);
       await this.storage.delete('lock');
       this.budget = undefined;
     }
@@ -704,12 +729,30 @@ export class SocialPoster {
       if (last && Date.now() - last < 864e5) return;
       await this.storage.put(`alert:${onceKey}`, Date.now());
     }
+    const mail = { id: crypto.randomUUID(), t: Date.now(), subject, text };
+    if (!await this.email(mail)) await this.storage.put('mails', [...(await this.storage.get('mails')) || [], mail].slice(-20));
+  }
+
+  // True once Resend has accepted the email. The key makes Resend drop a repeat of one that did get through.
+  async email({ id, subject, text }) {
+    const env = this.env;
     try {
-      await fetch('https://api.resend.com/emails', { method: 'POST',
-        headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
+      const response = await fetch('https://api.resend.com/emails', { method: 'POST', signal: AbortSignal.timeout(MAIL_TIME),
+        headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json', 'idempotency-key': `yapstats-alert/${id}` },
         body: JSON.stringify({ from: env.EMAIL_FROM, to: [env.SOCIAL_ALERT_EMAIL], subject: `Yapstats poster: ${subject}`,
           text: `${text}\n\nStatus: ${env.SITE_ORIGIN}/social/status?key=…` }) });
-    } catch { /* alerts are best effort */ }
+      return response.ok;
+    } catch { return false; }
+  }
+
+  // Alert emails that failed wait in `mails`; each run tries the oldest few and stops at the first that fails again.
+  async resendAlerts() {
+    const saved = await this.storage.get('mails');
+    if (!saved) return;
+    const waiting = saved.filter(mail => Date.now() - mail.t < MAIL_KEEP);
+    for (let i = 0; i < MAIL_RETRIES && waiting.length && await this.email(waiting[0]); i++) waiting.shift();
+    if (waiting.length) await this.storage.put('mails', waiting);
+    else await this.storage.delete('mails');
   }
 
   async status(now = Date.now()) {
