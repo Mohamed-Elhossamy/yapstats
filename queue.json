@@ -5260,15 +5260,16 @@
    "at": "2027-01-08T18:30:00Z",
    "type": "video",
    "ai": false,
-   "source": "old/night-owl.mp4",
+   "source": "videos/ugc-talk-yapper-group-chat-v1.mp4",
    "ig": {
     "video": "media/2027-01-08-1830/video.mp4",
-    "caption": "Who asks the group chat everything?\n\nFree at yapstats.tech · link in bio · also on the App Store\n\n#groupchat #friends #bestfriends #yapstats"
+    "caption": "Still arguing about who runs the group chat? Just check 📱\n\nTunde sent 1,445 messages. That's 35% of the whole thing.\n\nTag your Tunde.\n\nSample chat, made-up names, AI presenter. Free recap at yapstats.tech\n\n#groupchat #friends #relatable #yapstats #fyp",
+    "aiLabel": true
    },
    "tt": {
     "video": "media/2027-01-08-1830/video.mp4",
-    "title": "Who asks the group chat everything?",
-    "description": "Who asks the group chat everything?\n\nFree at yapstats.tech · link in bio · also on the App Store\n\n#groupchat #friends #bestfriends #yapstats"
+    "title": "Still arguing about who runs the group chat? Just check 📱",
+    "description": "Still arguing about who runs the group chat? Just check 📱\n\nTunde sent 1,445 messages. That's 35% of the whole thing.\n\nTag your Tunde.\n\nSample chat, made-up names, AI presenter. Free recap at yapstats.tech\n\n#groupchat #friends #relatable #yapstats #fyp"
    },
    "only": [
     "ig",
