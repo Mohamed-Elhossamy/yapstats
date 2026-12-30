@@ -6056,6 +6056,28 @@
    ]
   },
   {
+   "id": "2027-01-09-1915",
+   "at": "2027-01-09T19:15:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/ugc-talk-rooftop-awards-v1.mp4",
+   "ig": {
+    "video": "media/2027-01-09-1915/video.mp4",
+    "caption": "wait, it gives the group chat AWARDS?? 🏆\nSample chat, made-up names. yapstats.tech, link in bio.\n#groupchat #groupchatmemes #yapstats",
+    "aiLabel": true
+   },
+   "tt": {
+    "video": "media/2027-01-09-1915/video.mp4",
+    "title": "wait, it gives the group chat AWARDS?? 🏆",
+    "description": "wait, it gives the group chat AWARDS?? 🏆\nSample chat, made-up names. yapstats.tech, link in bio.\n#groupchat #groupchatmemes #yapstats"
+   },
+   "only": [
+    "ig",
+    "tt",
+    "x"
+   ]
+  },
+  {
    "id": "2027-01-09-2000",
    "at": "2027-01-09T20:00:00Z",
    "type": "video",
@@ -6421,6 +6443,28 @@
     "video": "media/2027-01-11-1830/video.mp4",
     "title": "When does your group chat wake up?",
     "description": "When does your group chat wake up?\n\nFree at yapstats.tech · link in bio · also on the App Store\n\n#groupchat #friends #bestfriends #yapstats"
+   },
+   "only": [
+    "ig",
+    "tt",
+    "x"
+   ]
+  },
+  {
+   "id": "2027-01-11-1915",
+   "at": "2027-01-11T19:15:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/ugc-talk-hotel-35-v1.mp4",
+   "ig": {
+    "video": "media/2027-01-11-1915/video.mp4",
+    "caption": "one person was 35% of the whole chat?? 💀\nSample chat, made-up names. yapstats.tech, link in bio.\n#groupchat #groupchatmemes #yapstats",
+    "aiLabel": true
+   },
+   "tt": {
+    "video": "media/2027-01-11-1915/video.mp4",
+    "title": "one person was 35% of the whole chat?? 💀",
+    "description": "one person was 35% of the whole chat?? 💀\nSample chat, made-up names. yapstats.tech, link in bio.\n#groupchat #groupchatmemes #yapstats"
    },
    "only": [
     "ig",
