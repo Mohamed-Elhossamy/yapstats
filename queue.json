@@ -3974,15 +3974,15 @@
    "at": "2026-12-31T20:00:00Z",
    "type": "video",
    "ai": false,
-   "source": "videos/itt-reply-lap-v1.mp4",
+   "source": "videos/itt-freeze-reply-v1.mp4",
    "ig": {
     "video": "media/2026-12-31-2000/video.mp4",
-    "caption": "In This Town, Each Unanswered Text Adds One Lap 🏃\n\nPercy has the slowest legs in town and a group chat that never sleeps.\n\nEvery group chat has its own rules. See who really runs yours at yapstats.tech\n\n#inthistown #animation #funny #cartoon #groupchat #yapstats"
+    "caption": "In This Town, You Freeze Until Somebody Texts Back 🧊\n\nIn this town, you freeze until somebody texts back. Simon always replies late, and at midnight the whole town texts Happy New Year.\n\nEvery group chat has its own rules. See who really runs yours at yapstats.tech\n\n#inthistown #animation #funny #cartoon #groupchat #yapstats"
    },
    "tt": {
     "video": "media/2026-12-31-2000/video.mp4",
-    "title": "In This Town, Each Unanswered Text Adds One Lap 🏃",
-    "description": "In This Town, Each Unanswered Text Adds One Lap 🏃\n\nPercy has the slowest legs in town and a group chat that never sleeps.\n\nEvery group chat has its own rules. See who really runs yours at yapstats.tech\n\n#inthistown #animation #funny #cartoon #groupchat #yapstats"
+    "title": "In This Town, You Freeze Until Somebody Texts Back 🧊",
+    "description": "In This Town, You Freeze Until Somebody Texts Back 🧊\n\nIn this town, you freeze until somebody texts back. Simon always replies late, and at midnight the whole town texts Happy New Year.\n\nEvery group chat has its own rules. See who really runs yours at yapstats.tech\n\n#inthistown #animation #funny #cartoon #groupchat #yapstats"
    },
    "only": [
     "ig",
@@ -6004,6 +6004,27 @@
    "only": [
     "ig",
     "tt"
+   ]
+  },
+  {
+   "id": "2027-01-10-1100",
+   "at": "2027-01-10T11:00:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/itt-reply-lap-v1.mp4",
+   "ig": {
+    "video": "media/2027-01-10-1100/video.mp4",
+    "caption": "In This Town, Each Unanswered Text Adds One Lap 🏃\n\nPercy has the slowest legs in town and a group chat that never sleeps.\n\nEvery group chat has its own rules. See who really runs yours at yapstats.tech\n\n#inthistown #animation #funny #cartoon #groupchat #yapstats"
+   },
+   "tt": {
+    "video": "media/2027-01-10-1100/video.mp4",
+    "title": "In This Town, Each Unanswered Text Adds One Lap 🏃",
+    "description": "In This Town, Each Unanswered Text Adds One Lap 🏃\n\nPercy has the slowest legs in town and a group chat that never sleeps.\n\nEvery group chat has its own rules. See who really runs yours at yapstats.tech\n\n#inthistown #animation #funny #cartoon #groupchat #yapstats"
+   },
+   "only": [
+    "ig",
+    "tt",
+    "x"
    ]
   },
   {
