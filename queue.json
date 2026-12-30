@@ -5585,6 +5585,28 @@
    ]
   },
   {
+   "id": "2027-01-07-1915",
+   "at": "2027-01-07T19:15:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/ugc-react-gym-reply-v1.mp4",
+   "ig": {
+    "video": "media/2027-01-07-1915/video.mp4",
+    "caption": "guess who it is. their typical reply time is under a minute 😭\nSample chat, made-up names. yapstats.tech, link in bio.\n#groupchat #groupchatmemes #yapstats",
+    "aiLabel": true
+   },
+   "tt": {
+    "video": "media/2027-01-07-1915/video.mp4",
+    "title": "guess who it is. their typical reply time is under a minute 😭",
+    "description": "guess who it is. their typical reply time is under a minute 😭\nSample chat, made-up names. yapstats.tech, link in bio.\n#groupchat #groupchatmemes #yapstats"
+   },
+   "only": [
+    "ig",
+    "tt",
+    "x"
+   ]
+  },
+  {
    "id": "2027-01-07-2000",
    "at": "2027-01-07T20:00:00Z",
    "type": "video",
