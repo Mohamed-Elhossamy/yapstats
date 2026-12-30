@@ -4655,6 +4655,28 @@
    ]
   },
   {
+   "id": "2027-01-03-1915",
+   "at": "2027-01-03T19:15:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/ugc-talk-braids-emoji-v2.mp4",
+   "ig": {
+    "video": "media/2027-01-03-1915/video.mp4",
+    "caption": "359 of one emoji?? 😂 (Sample chat, made-up names.)\nWhat is your chat's most used emoji?\nFree to start at yapstats.tech.\n#groupchat #friends #relatable #yapstats #emoji #fyp",
+    "aiLabel": true
+   },
+   "tt": {
+    "video": "media/2027-01-03-1915/video.mp4",
+    "title": "359 of one emoji?? 😂 (Sample chat, made-up names.)",
+    "description": "359 of one emoji?? 😂 (Sample chat, made-up names.)\nWhat is your chat's most used emoji?\nFree to start at yapstats.tech.\n#groupchat #friends #relatable #yapstats #emoji #fyp"
+   },
+   "only": [
+    "ig",
+    "tt",
+    "x"
+   ]
+  },
+  {
    "id": "2027-01-03-2000",
    "at": "2027-01-03T20:00:00Z",
    "type": "video",
