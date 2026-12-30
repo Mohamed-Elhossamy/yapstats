@@ -5088,15 +5088,16 @@
    "at": "2027-01-05T18:30:00Z",
    "type": "video",
    "ai": false,
-   "source": "old/emoji.mp4",
+   "source": "videos/ugc-talk-green-top35-v1.mp4",
    "ig": {
     "video": "media/2027-01-05-1830/video.mp4",
-    "caption": "What word does your group chat say most?\n\nFree at yapstats.tech\n\n#groupchat #friends #bestfriends #yapstats"
+    "caption": "35% of the messages from one person 😭 (Sample chat, made-up names.)\nWho's your Chloe?\nFree to start at yapstats.tech.\n#groupchat #friends #relatable #yapstats #grwm #fyp",
+    "aiLabel": true
    },
    "tt": {
     "video": "media/2027-01-05-1830/video.mp4",
-    "title": "What word does your group chat say most?",
-    "description": "What word does your group chat say most?\n\nFree at yapstats.tech\n\n#groupchat #friends #bestfriends #yapstats"
+    "title": "35% of the messages from one person 😭 (Sample chat, made-up names.)",
+    "description": "35% of the messages from one person 😭 (Sample chat, made-up names.)\nWho's your Chloe?\nFree to start at yapstats.tech.\n#groupchat #friends #relatable #yapstats #grwm #fyp"
    },
    "only": [
     "ig",
@@ -13038,12 +13039,12 @@
    "source": "old/emoji.mp4",
    "ig": {
     "video": "media/2027-03-16-1830/video.mp4",
-    "caption": "What word does your group chat say most?\n\nFree at yapstats.tech\n\n#groupchat #friends #bestfriends #yapstats"
+    "caption": "What word does your group chat say most?\n\nFree at yapstats.tech · link in bio · also on the App Store\n\n#groupchat #friends #bestfriends #yapstats"
    },
    "tt": {
     "video": "media/2027-03-16-1830/video.mp4",
     "title": "What word does your group chat say most?",
-    "description": "What word does your group chat say most?\n\nFree at yapstats.tech\n\n#groupchat #friends #bestfriends #yapstats"
+    "description": "What word does your group chat say most?\n\nFree at yapstats.tech · link in bio · also on the App Store\n\n#groupchat #friends #bestfriends #yapstats"
    },
    "only": [
     "ig",
