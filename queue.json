@@ -6235,6 +6235,28 @@
    ]
   },
   {
+   "id": "2027-01-10-1915",
+   "at": "2027-01-10T19:15:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/ugc-react-gym-chill-v1.mp4",
+   "ig": {
+    "video": "media/2027-01-10-1915/video.mp4",
+    "caption": "4,179 messages and it said CHILL?? 😭\nSample chat, made-up names. yapstats.tech, link in bio.\n#groupchat #groupchatmemes #yapstats",
+    "aiLabel": true
+   },
+   "tt": {
+    "video": "media/2027-01-10-1915/video.mp4",
+    "title": "4,179 messages and it said CHILL?? 😭",
+    "description": "4,179 messages and it said CHILL?? 😭\nSample chat, made-up names. yapstats.tech, link in bio.\n#groupchat #groupchatmemes #yapstats"
+   },
+   "only": [
+    "ig",
+    "tt",
+    "x"
+   ]
+  },
+  {
    "id": "2027-01-10-2000",
    "at": "2027-01-10T20:00:00Z",
    "type": "video",
@@ -6313,6 +6335,28 @@
     "video": "media/2027-01-11-1230/video.mp4",
     "title": "POV: ten minutes away from your phone. 16 messages in that one stretch. Sample chat,…",
     "description": "POV: ten minutes away from your phone. 16 messages in that one stretch. Sample chat, made-up names. The chat blew up is in the Full recap. What's your chat's record?\n\nfree recap at yapstats.tech · link in bio · also on the App Store\n\n#groupchat #pov #notifications #fyp #yapstats"
+   },
+   "only": [
+    "ig",
+    "tt",
+    "x"
+   ]
+  },
+  {
+   "id": "2027-01-11-1315",
+   "at": "2027-01-11T13:15:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/ugc-react-braids-emoji-v1.mp4",
+   "ig": {
+    "video": "media/2027-01-11-1315/video.mp4",
+    "caption": "one emoji got sent 359 times. which one?? 👀\nSample chat, made-up names. yapstats.tech, link in bio.\n#groupchat #groupchatmemes #yapstats",
+    "aiLabel": true
+   },
+   "tt": {
+    "video": "media/2027-01-11-1315/video.mp4",
+    "title": "one emoji got sent 359 times. which one?? 👀",
+    "description": "one emoji got sent 359 times. which one?? 👀\nSample chat, made-up names. yapstats.tech, link in bio.\n#groupchat #groupchatmemes #yapstats"
    },
    "only": [
     "ig",
