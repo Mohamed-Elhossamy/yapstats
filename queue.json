@@ -5088,16 +5088,16 @@
    "at": "2027-01-05T18:30:00Z",
    "type": "video",
    "ai": false,
-   "source": "videos/ugc-react-orange-milk-v1.mp4",
+   "source": "videos/ugc-talk-green-top35-v1.mp4",
    "ig": {
     "video": "media/2027-01-05-1830/video.mp4",
-    "caption": "guess the word said 211 times in here 👀\nSample chat, made-up names. yapstats.tech, link in bio.\n#groupchat #groupchatmemes #yapstats",
+    "caption": "35% of the messages from one person 😭 (Sample chat, made-up names.)\nWho's your Chloe?\nFree to start at yapstats.tech.\n#groupchat #friends #relatable #yapstats #grwm #fyp",
     "aiLabel": true
    },
    "tt": {
     "video": "media/2027-01-05-1830/video.mp4",
-    "title": "guess the word said 211 times in here 👀",
-    "description": "guess the word said 211 times in here 👀\nSample chat, made-up names. yapstats.tech, link in bio.\n#groupchat #groupchatmemes #yapstats"
+    "title": "35% of the messages from one person 😭 (Sample chat, made-up names.)",
+    "description": "35% of the messages from one person 😭 (Sample chat, made-up names.)\nWho's your Chloe?\nFree to start at yapstats.tech.\n#groupchat #friends #relatable #yapstats #grwm #fyp"
    },
    "only": [
     "ig",
@@ -6168,6 +6168,28 @@
     "title": "271 messages with a question mark. second place: 151.",
     "description": "271 messages with a question mark. second place: 151.\nswipe for the clues 👀\nsample chat, made-up names. Question asker is in the Full recap.\nfree recap at yapstats.tech · link in bio · also on the App Store\n\n#groupchat #guesswho #friendgroup #fyp #yapstats"
    }
+  },
+  {
+   "id": "2027-01-10-1315",
+   "at": "2027-01-10T13:15:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/ugc-react-orange-milk-v1.mp4",
+   "ig": {
+    "video": "media/2027-01-10-1315/video.mp4",
+    "caption": "guess the word said 211 times in here 👀\nSample chat, made-up names. yapstats.tech, link in bio.\n#groupchat #groupchatmemes #yapstats",
+    "aiLabel": true
+   },
+   "tt": {
+    "video": "media/2027-01-10-1315/video.mp4",
+    "title": "guess the word said 211 times in here 👀",
+    "description": "guess the word said 211 times in here 👀\nSample chat, made-up names. yapstats.tech, link in bio.\n#groupchat #groupchatmemes #yapstats"
+   },
+   "only": [
+    "ig",
+    "tt",
+    "x"
+   ]
   },
   {
    "id": "2027-01-10-1615",
