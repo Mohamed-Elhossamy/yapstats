@@ -3948,6 +3948,28 @@
    ]
   },
   {
+   "id": "2026-12-31-1915",
+   "at": "2026-12-31T19:15:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/ugc-talk-brown-84-days-v1.mp4",
+   "ig": {
+    "video": "media/2026-12-31-1915/video.mp4",
+    "caption": "84 days straight and not one quiet day 😭\n\nWhat's your chat's longest streak?\n\nSample chat, made-up names. Free to start at yapstats.tech, longest streak is in the full recap.\n\n#groupchat #newyearseve #friends #relatable #yapstats #fyp",
+    "aiLabel": true
+   },
+   "tt": {
+    "video": "media/2026-12-31-1915/video.mp4",
+    "title": "84 days straight and not one quiet day 😭",
+    "description": "84 days straight and not one quiet day 😭\n\nWhat's your chat's longest streak?\n\nSample chat, made-up names. Free to start at yapstats.tech, longest streak is in the full recap.\n\n#groupchat #newyearseve #friends #relatable #yapstats #fyp"
+   },
+   "only": [
+    "ig",
+    "tt",
+    "x"
+   ]
+  },
+  {
    "id": "2026-12-31-2000",
    "at": "2026-12-31T20:00:00Z",
    "type": "video",
