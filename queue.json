@@ -5478,6 +5478,28 @@
    ]
   },
   {
+   "id": "2027-01-07-1315",
+   "at": "2027-01-07T13:15:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/ugc-new-sofa-v1.mp4",
+   "ig": {
+    "video": "media/2027-01-07-1315/video.mp4",
+    "caption": "If this group chat was a place, it would be the sofa, two episodes in. (Sample chat, made-up names.)\n\nWhere does your group chat live?\n\nFree to start at yapstats.tech, where your chat lives is in the full recap.\n\n#groupchat #friends #relatable #sofa #yapstats #groupchatdrama #fyp",
+    "aiLabel": true
+   },
+   "tt": {
+    "video": "media/2027-01-07-1315/video.mp4",
+    "title": "If this group chat was a place, it would be the sofa, two episodes in. (Sample chat,…",
+    "description": "If this group chat was a place, it would be the sofa, two episodes in. (Sample chat, made-up names.)\n\nWhere does your group chat live?\n\nFree to start at yapstats.tech, where your chat lives is in the full recap.\n\n#groupchat #friends #relatable #sofa #yapstats #groupchatdrama #fyp"
+   },
+   "only": [
+    "ig",
+    "tt",
+    "x"
+   ]
+  },
+  {
    "id": "2027-01-07-1400",
    "at": "2027-01-07T14:00:00Z",
    "type": "video",
