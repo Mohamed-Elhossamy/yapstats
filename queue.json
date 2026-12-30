@@ -12220,6 +12220,27 @@
    ]
   },
   {
+   "id": "2027-03-16-1830",
+   "at": "2027-03-16T18:30:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "old/emoji.mp4",
+   "ig": {
+    "video": "media/2027-03-16-1830/video.mp4",
+    "caption": "What word does your group chat say most?\n\nFree at yapstats.tech · link in bio · also on the App Store\n\n#groupchat #friends #bestfriends #yapstats"
+   },
+   "tt": {
+    "video": "media/2027-03-16-1830/video.mp4",
+    "title": "What word does your group chat say most?",
+    "description": "What word does your group chat say most?\n\nFree at yapstats.tech · link in bio · also on the App Store\n\n#groupchat #friends #bestfriends #yapstats"
+   },
+   "only": [
+    "ig",
+    "tt",
+    "x"
+   ]
+  },
+  {
    "id": "2027-03-17-0915",
    "at": "2027-03-17T09:15:00Z",
    "type": "video",
