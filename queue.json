@@ -4415,6 +4415,28 @@
    ]
   },
   {
+   "id": "2027-01-02-1915",
+   "at": "2027-01-02T19:15:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/ugc-talk-gym-181-v3.mp4",
+   "ig": {
+    "video": "media/2027-01-02-1915/video.mp4",
+    "caption": "181 messages in ONE day 💀 It was a Saturday, obviously. (Sample chat, made-up names.)\nWhat was your chat's most chaotic day?\nFree to start at yapstats.tech.\n#groupchat #friends #relatable #yapstats #gymtok #fyp",
+    "aiLabel": true
+   },
+   "tt": {
+    "video": "media/2027-01-02-1915/video.mp4",
+    "title": "181 messages in ONE day 💀 It was a Saturday, obviously. (Sample chat, made-up names.)",
+    "description": "181 messages in ONE day 💀 It was a Saturday, obviously. (Sample chat, made-up names.)\nWhat was your chat's most chaotic day?\nFree to start at yapstats.tech.\n#groupchat #friends #relatable #yapstats #gymtok #fyp"
+   },
+   "only": [
+    "ig",
+    "tt",
+    "x"
+   ]
+  },
+  {
    "id": "2027-01-02-2000",
    "at": "2027-01-02T20:00:00Z",
    "type": "video",
