@@ -6559,6 +6559,28 @@
    ]
   },
   {
+   "id": "2027-01-12-1315",
+   "at": "2027-01-12T13:15:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/ugc-talk-never-reply-fast-v1.mp4",
+   "ig": {
+    "video": "media/2027-01-12-1315/video.mp4",
+    "caption": "rule one: never reply fast. Maisie did not get the memo 💀\nSample chat, made-up names. Free to start at yapstats.tech, fastest replier is in the full recap. Link in bio.\n#groupchat #groupchatmemes #yapstats",
+    "aiLabel": true
+   },
+   "tt": {
+    "video": "media/2027-01-12-1315/video.mp4",
+    "title": "rule one: never reply fast. Maisie did not get the memo 💀",
+    "description": "rule one: never reply fast. Maisie did not get the memo 💀\nSample chat, made-up names. Free to start at yapstats.tech, fastest replier is in the full recap. Link in bio.\n#groupchat #groupchatmemes #yapstats"
+   },
+   "only": [
+    "ig",
+    "tt",
+    "x"
+   ]
+  },
+  {
    "id": "2027-01-12-1615",
    "at": "2027-01-12T16:15:00Z",
    "type": "video",
