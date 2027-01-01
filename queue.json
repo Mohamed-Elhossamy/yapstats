@@ -7592,6 +7592,28 @@
    ]
   },
   {
+   "id": "2027-01-18-1915",
+   "at": "2027-01-18T19:15:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/ugc-talk-i-killed-the-group-chat-v2.mp4",
+   "ig": {
+    "video": "media/2027-01-18-1915/video.mp4",
+    "caption": "tag the Jake 👀 who goes quiet first in yours?\nSample chat, made-up names. Free to start at yapstats.tech, link in bio.\n#groupchat #groupchatmemes #yapstats",
+    "aiLabel": true
+   },
+   "tt": {
+    "video": "media/2027-01-18-1915/video.mp4",
+    "title": "tag the Jake 👀 who goes quiet first in yours?",
+    "description": "tag the Jake 👀 who goes quiet first in yours?\nSample chat, made-up names. Free to start at yapstats.tech, link in bio.\n#groupchat #groupchatmemes #yapstats"
+   },
+   "only": [
+    "ig",
+    "tt",
+    "x"
+   ]
+  },
+  {
    "id": "2027-01-18-2100",
    "at": "2027-01-18T21:00:00Z",
    "type": "carousel",
@@ -7651,6 +7673,28 @@
     "video": "media/2027-01-19-1230/video.mp4",
     "title": "\"nothing happened.\" saturday: 412 messages, 11.4× a normal day 🥂",
     "description": "\"nothing happened.\" saturday: 412 messages, 11.4× a normal day 🥂\nThe card on the phone is an illustrative sample; the card after it is a real Yapstats card from our sample chat. Made-up names.\n\nfree recap at yapstats.tech · link in bio · also on the App Store\n\n#groupchat #wedding #lads #fyp #yapstats"
+   },
+   "only": [
+    "ig",
+    "tt",
+    "x"
+   ]
+  },
+  {
+   "id": "2027-01-19-1315",
+   "at": "2027-01-19T13:15:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/ugc-talk-chief-yapper-linkedin-v2.mp4",
+   "ig": {
+    "video": "media/2027-01-19-1315/video.mp4",
+    "caption": "tag your Chief Yapper 👑 would they put it on their LinkedIn?\nSample chat, made-up names. Free to start at yapstats.tech, link in bio.\n#groupchat #groupchatmemes #yapstats",
+    "aiLabel": true
+   },
+   "tt": {
+    "video": "media/2027-01-19-1315/video.mp4",
+    "title": "tag your Chief Yapper 👑 would they put it on their LinkedIn?",
+    "description": "tag your Chief Yapper 👑 would they put it on their LinkedIn?\nSample chat, made-up names. Free to start at yapstats.tech, link in bio.\n#groupchat #groupchatmemes #yapstats"
    },
    "only": [
     "ig",
