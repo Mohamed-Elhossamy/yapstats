@@ -7829,6 +7829,28 @@
    ]
   },
   {
+   "id": "2027-01-19-1915",
+   "at": "2027-01-19T19:15:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/ugc-talk-ex-came-first-v1.mp4",
+   "ig": {
+    "video": "media/2027-01-19-1915/video.mp4",
+    "caption": "tag your ex. actually don't 👀\nSample chat, made-up names. Free to start at yapstats.tech, link in bio.\n#groupchat #groupchatmemes #yapstats",
+    "aiLabel": true
+   },
+   "tt": {
+    "video": "media/2027-01-19-1915/video.mp4",
+    "title": "tag your ex. actually don't 👀",
+    "description": "tag your ex. actually don't 👀\nSample chat, made-up names. Free to start at yapstats.tech, link in bio.\n#groupchat #groupchatmemes #yapstats"
+   },
+   "only": [
+    "ig",
+    "tt",
+    "x"
+   ]
+  },
+  {
    "id": "2027-01-19-2100",
    "at": "2027-01-19T21:00:00Z",
    "type": "editorial + CTA",
@@ -7904,6 +7926,28 @@
    }
   },
   {
+   "id": "2027-01-20-1315",
+   "at": "2027-01-20T13:15:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/ugc-talk-who-did-this-v1.mp4",
+   "ig": {
+    "video": "media/2027-01-20-1315/video.mp4",
+    "caption": "who started it? be honest 👀\nSample chat, made-up names. Free to start at yapstats.tech, link in bio.\n#groupchat #groupchatmemes #yapstats",
+    "aiLabel": true
+   },
+   "tt": {
+    "video": "media/2027-01-20-1315/video.mp4",
+    "title": "who started it? be honest 👀",
+    "description": "who started it? be honest 👀\nSample chat, made-up names. Free to start at yapstats.tech, link in bio.\n#groupchat #groupchatmemes #yapstats"
+   },
+   "only": [
+    "ig",
+    "tt",
+    "x"
+   ]
+  },
+  {
    "id": "2027-01-20-1615",
    "at": "2027-01-20T16:15:00Z",
    "type": "video",
@@ -7937,6 +7981,28 @@
     "video": "media/2027-01-20-1830/video.mp4",
     "title": "Who replies before you've locked your phone?",
     "description": "Who replies before you've locked your phone?\n\nFree at yapstats.tech · link in bio · also on the App Store\n\n#groupchat #friends #bestfriends #yapstats"
+   },
+   "only": [
+    "ig",
+    "tt",
+    "x"
+   ]
+  },
+  {
+   "id": "2027-01-20-1915",
+   "at": "2027-01-20T19:15:00Z",
+   "type": "video",
+   "ai": false,
+   "source": "videos/ugc-talk-quiet-one-framed-v1.mp4",
+   "ig": {
+    "video": "media/2027-01-20-1915/video.mp4",
+    "caption": "tag the quiet one 🤫 they earned it\nSample chat, made-up names. Free to start at yapstats.tech, link in bio.\n#groupchat #groupchatmemes #yapstats",
+    "aiLabel": true
+   },
+   "tt": {
+    "video": "media/2027-01-20-1915/video.mp4",
+    "title": "tag the quiet one 🤫 they earned it",
+    "description": "tag the quiet one 🤫 they earned it\nSample chat, made-up names. Free to start at yapstats.tech, link in bio.\n#groupchat #groupchatmemes #yapstats"
    },
    "only": [
     "ig",
